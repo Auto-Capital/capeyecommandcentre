@@ -119,6 +119,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js?v=nov26k"></script>
 <script src="./ac-data.js?v=nov26k"></script>
 <script src="firebase-init.js?v=nov26k"></script>
 <script>
@@ -134,13 +138,22 @@ var editId=null;
 function loadEntries(){ try { return JSON.parse(localStorage.getItem(LS)||'[]'); } catch(e){ return []; } }
 function saveEntries(a){ try { localStorage.setItem(LS, JSON.stringify(a)); } catch(e){} }
 
-// Live Firestore sync (shared across devices).
+// Live Firestore sync (shared across devices). Retries until Firebase is ready,
+// so the listener always attaches even if FS is still initialising on load.
+var _calLiveAttached=false, _calLiveTries=0;
 function attachLive(){
-  if (typeof FS==='undefined' || !FS) return;
-  FS.collection('staff_calendar').onSnapshot(function(snap){
-    var arr=[]; snap.forEach(function(d){ arr.push(Object.assign({id:d.id}, d.data())); });
-    saveEntries(arr); render();
-  }, function(){});
+  if (_calLiveAttached) return;
+  if (typeof FS==='undefined' || !FS){
+    if (_calLiveTries++ < 40){ setTimeout(attachLive, 250); }  // keep trying ~10s
+    return;
+  }
+  _calLiveAttached=true;
+  try {
+    FS.collection('staff_calendar').onSnapshot(function(snap){
+      var arr=[]; snap.forEach(function(d){ arr.push(Object.assign({id:d.id}, d.data())); });
+      saveEntries(arr); render();
+    }, function(err){ console.warn('[CapEye] calendar sync error', err); _calLiveAttached=false; });
+  } catch(e){ _calLiveAttached=false; }
 }
 
 function fillStaff(){
