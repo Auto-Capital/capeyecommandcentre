@@ -229,17 +229,22 @@ input, select, textarea {
 var CURRENT_VEHICLE = null;
 var CURRENT_REG = null;
 
-// Find a vehicle by registration across baked stock + Firestore-added vehicles.
+// Find a vehicle by registration across the FULL list — imported stock
+// (ac_vehicles via getVehicles), baked stock, and Firestore-added vehicles.
+// Space-insensitive so "YK73 DKW" matches "YK73DKW".
 function findVehicleByReg(reg){
   if(!reg) return null;
-  reg = reg.toUpperCase();
-  var v = AC_VEHICLES.find(function(x){ return (x.registration||'').toUpperCase()===reg; });
-  if (v) return JSON.parse(JSON.stringify(v));
-  try {
-    var added = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
-    var a = added.find(function(x){ return (x.registration||x._id||'').toUpperCase()===reg; });
-    if (a) return JSON.parse(JSON.stringify(a));
-  } catch(e){}
+  var want = reg.toUpperCase().replace(/\s+/g,'');
+  var norm = function(s){ return String(s||'').toUpperCase().replace(/\s+/g,''); };
+  var pools = [];
+  try { if (typeof getVehicles==='function') pools.push(getVehicles()); } catch(e){}
+  pools.push(AC_VEHICLES);
+  try { pools.push(JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]')); } catch(e){}
+  for (var i=0;i<pools.length;i++){
+    var list = pools[i]||[];
+    var hit = list.find(function(x){ return norm(x.registration)===want || norm(x._id)===want; });
+    if (hit) return JSON.parse(JSON.stringify(hit));
+  }
   return null;
 }
 

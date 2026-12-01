@@ -569,7 +569,7 @@ function renderTable() {
     const statusCls = v.status==='In Stock'?'status-in':v.status==='Sold'?'status-sold':'status-out';
     const mot = getMOTDaysLeft(v.mot);
     const motCls = mot <= 60 ? 'color:#ef4444;font-weight:700' : mot <= 180 ? 'color:#f59e0b;font-weight:600' : '';
-    return `<tr onclick="location.href='vehicle-overview.html?reg=${v.registration}'">
+    return `<tr onclick="location.href='vehicle-overview.html?reg='+encodeURIComponent('${(v.registration||'').trim()}')">
       <td>${v.urgent?'<span class="urgent-dot"></span>':''}</td>
       <td class="reg">${v.registration}</td>
       <td>${v.make} ${v.model} <span style="color:var(--ink3)">${v.variant||''}</span></td>
