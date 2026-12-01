@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Nov 26k — Workflow</title>
+<title>CapEye Nov 26l — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26k"></script>
-<script src="ac-data.js?v=nov26k"></script>
-<script src="firebase-init.js?v=nov26k"></script>
-<script src="jobs-sync.js?v=nov26k"></script>
-<script src="live-sync.js?v=nov26k"></script>
+<script src="firebase-config.js?v=nov26l"></script>
+<script src="ac-data.js?v=nov26l"></script>
+<script src="firebase-init.js?v=nov26l"></script>
+<script src="jobs-sync.js?v=nov26l"></script>
+<script src="live-sync.js?v=nov26l"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26k"></script>
-<script src="notifications-sync.js?v=nov26k"></script>
+<script src="notifications.js?v=nov26l"></script>
+<script src="notifications-sync.js?v=nov26l"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -370,7 +370,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=nov26k">
+<link rel="stylesheet" href="mobile-responsive.css?v=nov26l">
 </head><body>
 
 <nav class="nav">
@@ -618,7 +618,28 @@ input, select, textarea {
 </div>
 
 <script>
-const vehicles = JSON.parse(JSON.stringify(AC_VEHICLES));
+// Read the FULL vehicle list — baked stock PLUS anything imported (ac_vehicles)
+// or added in-app (ce_vehicle_additions) — so the stock picker and pipeline
+// show imported vehicles, matching Inventory/Dashboard. Merged by stockNo/reg.
+function _wfAllVehicles(){
+  var base = [];
+  try { if (typeof getVehicles==='function') base = getVehicles(); } catch(e){}
+  if (!base || !base.length) { try { base = JSON.parse(JSON.stringify(AC_VEHICLES)); } catch(e){ base=[]; } }
+  else { base = JSON.parse(JSON.stringify(base)); }
+  // Merge in any app/platform additions not already present.
+  try {
+    var seenReg = {}, seenStock = {};
+    base.forEach(function(v){ if(v.registration) seenReg[(v.registration||'').toUpperCase()]=1; if(v.stockNo) seenStock[v.stockNo]=1; });
+    var added = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
+    added.forEach(function(a){
+      var reg=(a.registration||a._id||'').toUpperCase(), st=a.stockNo;
+      if ((reg && seenReg[reg]) || (st && seenStock[st])) return;
+      base.push(a); if(reg) seenReg[reg]=1; if(st) seenStock[st]=1;
+    });
+  } catch(e){}
+  return base;
+}
+const vehicles = _wfAllVehicles();
 // Ready for Sale = "Prep for Sale" stage (id 7) completed, not yet Sold (id 8).
 function isReadyForSaleWF(stockNo){
   try { var wf = getWorkflow(stockNo); return !!(wf[7] && wf[7].completed) && !(wf[8] && wf[8].completed); }
@@ -2029,6 +2050,6 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=nov26k"></script>
+<script src="mobile-menu.js?v=nov26l"></script>
 </body>
 </html>
