@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Nov 26l — Inventory</title>
+<title>CapEye Nov 26m — Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26l"></script>
-<script src="ac-data.js?v=nov26l"></script>
-<script src="firebase-init.js?v=nov26l"></script>
-<script src="live-sync.js?v=nov26l"></script>
-<script src="jobs-sync.js?v=nov26l"></script>
+<script src="firebase-config.js?v=nov26m"></script>
+<script src="ac-data.js?v=nov26m"></script>
+<script src="firebase-init.js?v=nov26m"></script>
+<script src="live-sync.js?v=nov26m"></script>
+<script src="jobs-sync.js?v=nov26m"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26l"></script>
-<script src="notifications-sync.js?v=nov26l"></script>
+<script src="notifications.js?v=nov26m"></script>
+<script src="notifications-sync.js?v=nov26m"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -298,7 +298,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=nov26l">
+<link rel="stylesheet" href="mobile-responsive.css?v=nov26m">
 </head><body>
 <nav class="nav">
   <a class="nav-brand" href="index.html"><img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'"><span class="nav-mark" style="margin-left:4px">CE</span></a>
@@ -519,23 +519,32 @@ function renderTable() {
   const fLocation = document.getElementById('f-location') ? document.getElementById('f-location').value : '';
 
   let filtered = vehicles.filter(v => {
-    if (search && !`${v.registration} ${v.make} ${v.model} ${v.colour}`.toLowerCase().includes(search)) return false;
+    if (search && !`${v.registration} ${v.stockNo||''} ${v.make} ${v.model} ${v.variant||''} ${v.colour}`.toLowerCase().includes(search)) return false;
     // Stage filter — match the vehicle's current workflow stage.
     if (fStage === 'Sold' && !(v.status === 'Sold' || v.workflowStage === 'Sold')) return false;
     if (fStage && fStage !== 'Sold' && v.workflowStage !== fStage) return false;
-    // Status filter — "Ready for Sale" is a flag set when Advertising completes.
-    if (fStatus === 'Ready for Sale') { if (!v.readyForSale) return false; }
+    // Status filter — match the same way the dashboard decides status, so a
+    // vehicle whose Sold/Ready state comes from the live workflow (not the raw
+    // status field) still shows under its tile.
+    if (fStatus === 'Ready for Sale') { if (!(v.readyForSale || v.status==='Ready for Sale')) return false; }
+    else if (fStatus === 'Sold') { if (!(v.status==='Sold' || v.workflowStage==='Sold')) return false; }
     else if (fStatus && v.status !== fStatus) return false;
     if (fNoPrice && (v.price && v.price > 0)) return false;
     if (fLocation && (v.location||'') !== fLocation) return false;
-    // Computed filters passed from the dashboard tiles.
+    // Computed filters passed from the dashboard tiles — use the SHARED helpers
+    // (isOverdue in firebase-init.js) so the list matches the tile count exactly.
     if (_specialFilter === 'urgent' && !v.urgent) return false;
     if (_specialFilter === 'mot') { var md = getMOTDaysLeft(v.mot); if (md === null || md === undefined || md > 30) return false; }
     if (_specialFilter === 'overdue') {
-      var days = v.daysInStage || v.daysInStock || 0;
-      try { if (v.stageStarted) days = Math.floor((Date.now()-new Date(v.stageStarted.split('/').reverse().join('-')).getTime())/86400000); } catch(e){}
-      if (!(days >= 14)) return false;   // 14+ days in current stage = overdue
+      var od = (typeof isOverdue==='function') ? isOverdue(v) : ((v.daysInStage||v.daysInStock||0) >= 14);
+      if (!od) return false;
     }
+    if (_specialFilter === 'sold') { if (!(v.status==='Sold' || v.workflowStage==='Sold')) return false; }
+    if (_specialFilter === 'readyforsale' || _specialFilter === 'ready') { if (!(v.readyForSale || v.status==='Ready for Sale')) return false; }
+    if (_specialFilter === 'prep' || _specialFilter === 'prepforsale') { if (v.workflowStage !== 'Prep for Sale') return false; }
+    if (_specialFilter === 'offsite') { if (!/off.?site/i.test(v.status||'') && !/off.?site/i.test(v.location||'')) return false; }
+    if (_specialFilter === 'instock') { if (v.status !== 'In Stock') return false; }
+    if (_specialFilter === 'reserved') { if (!/reserved/i.test(v.status||'')) return false; }
     return true;
   });
 
@@ -662,21 +671,18 @@ document.addEventListener("DOMContentLoaded", function() {
     if (p.get('status') && document.getElementById('f-status')) document.getElementById('f-status').value = p.get('status');
     if (p.get('stage') && document.getElementById('f-stage')) document.getElementById('f-stage').value = p.get('stage');
     if (p.get('noprice')==='1' && document.getElementById('f-no-price')) document.getElementById('f-no-price').value = 'yes';
-    // Overdue / Urgent / MOT are computed filters (no dropdown) — held in a flag.
-    _specialFilter = p.get('filter') || '';
-    if (_specialFilter){
-      var lbl = {overdue:'Overdue',urgent:'Urgent',mot:'MOT due / expired'}[_specialFilter];
-      var h = document.getElementById('row-count');
-    }
+    // Computed filters passed from the dashboard tiles (no dropdown) — held in a flag.
+    _specialFilter = (p.get('filter') || '').toLowerCase();
   } catch(e){}
   renderTable();
   // Pull live workflow + vehicle data from Firestore, then rebuild the live
   // stages and re-render — so a van moved to Advertising/Sold elsewhere shows.
   if (window.CE_LIVE) {
-    CE_LIVE.bootstrap(AC_VEHICLES).then(function(){
+    var _invList = (function(){ try { return (typeof getVehicles==='function' && getVehicles().length) ? getVehicles() : AC_VEHICLES; } catch(e){ return AC_VEHICLES; } })();
+    CE_LIVE.bootstrap(_invList).then(function(){
       vehicles = buildLiveVehicles();
       renderTable();
-      CE_LIVE.attachListeners(AC_VEHICLES, function(){
+      CE_LIVE.attachListeners(_invList, function(){
         vehicles = buildLiveVehicles();
         renderTable();
       });
@@ -774,6 +780,6 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=nov26l"></script>
+<script src="mobile-menu.js?v=nov26m"></script>
 </body>
 </html>

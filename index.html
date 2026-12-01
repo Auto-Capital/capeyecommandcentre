@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Nov 26l — Dashboard</title>
+<title>CapEye Nov 26m — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -30,11 +30,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26l"></script>
-<script src="ac-data.js?v=nov26l"></script>
-<script src="firebase-init.js?v=nov26l"></script>
-<script src="jobs-sync.js?v=nov26l"></script>
-<script src="live-sync.js?v=nov26l"></script>
+<script src="firebase-config.js?v=nov26m"></script>
+<script src="ac-data.js?v=nov26m"></script>
+<script src="firebase-init.js?v=nov26m"></script>
+<script src="jobs-sync.js?v=nov26m"></script>
+<script src="live-sync.js?v=nov26m"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -47,8 +47,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26l"></script>
-<script src="notifications-sync.js?v=nov26l"></script>
+<script src="notifications.js?v=nov26m"></script>
+<script src="notifications-sync.js?v=nov26m"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -250,7 +250,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=nov26l">
+<link rel="stylesheet" href="mobile-responsive.css?v=nov26m">
 </head>
 <body>
 
@@ -820,22 +820,26 @@ function buildKPIs() {
   var v = getLiveVehicles();
   var inStock  = v.filter(function(x){ return x.status==='In Stock'; }).length;
   var sold     = ceSoldCount();   // authoritative, from the sales register
-  var offSite  = v.filter(function(x){ return x.status==='Off-site'; }).length;
+  var offSite  = v.filter(function(x){ return /off.?site/i.test(x.status||''); }).length;
   function readyFlag(x){ try{ var wf=JSON.parse(localStorage.getItem('ac_wf_'+x.stockNo)||'{}'); return !!(wf[7]&&wf[7].completed)&&!(wf[8]&&wf[8].completed);}catch(e){return false;} }
   var ready    = v.filter(readyFlag).length;
   var prep     = v.filter(function(x){ return x.workflowStage==='Prep for Sale'; }).length;
   var overdue  = v.filter(function(x){ return isOverdue(x); }).length;
   var urgent   = v.filter(function(x){ return x.urgent; }).length;
+  var reserved = v.filter(function(x){ return /reserved/i.test(x.status||''); }).length;
   var noPrice  = v.filter(function(x){ return (!x.price||x.price===0) && x.status==='In Stock'; }).length;
   var motAlert = v.filter(function(x){ var m=getMOTDaysLeft(x.mot); return m<=60&&m>0; }).length;
 
-  // Each KPI links to inventory pre-filtered (?status= or ?stage=).
+  // Each KPI links to inventory pre-filtered. Use ?filter= values that the
+  // inventory page resolves with the SAME shared logic, so the list always
+  // matches the tile count.
   var kpis = [
-    {v:inStock, l:'In Stock',       c:'#3b82f6', link:'inventory.html?status=In%20Stock'},
-    {v:ready,   l:'Ready for Sale', c:'#10b981', link:'inventory.html?status=Ready%20for%20Sale'},
-    {v:prep,    l:'Prep for Sale',  c:'#8b5cf6', link:'inventory.html?stage=Prep%20for%20Sale'},
-    {v:sold,    l:'Sold',           c:'#64748b', link:'inventory.html?status=Sold'},
-    {v:offSite, l:'Off-Site',       c:'#f97316', link:'inventory.html?status=Off-site'},
+    {v:inStock, l:'In Stock',       c:'#3b82f6', link:'inventory.html?filter=instock'},
+    {v:ready,   l:'Ready for Sale', c:'#10b981', link:'inventory.html?filter=ready'},
+    {v:prep,    l:'Prep for Sale',  c:'#8b5cf6', link:'inventory.html?filter=prep'},
+    {v:sold,    l:'Sold',           c:'#64748b', link:'inventory.html?filter=sold'},
+    {v:offSite, l:'Off-Site',       c:'#f97316', link:'inventory.html?filter=offsite'},
+    {v:reserved,l:'Reserved',       c:'#0ea5e9', link:'inventory.html?filter=reserved'},
     {v:overdue, l:'Overdue',        c:'#ef4444', link:'inventory.html?filter=overdue'},
     {v:urgent,  l:'Urgent',         c:'#C8102E', link:'inventory.html?filter=urgent'},
     {v:noPrice, l:'No Price',       c:'#f59e0b', link:'inventory.html?noprice=1'},
@@ -1091,7 +1095,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=nov26l"></script>
+<script src="mobile-menu.js?v=nov26m"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">

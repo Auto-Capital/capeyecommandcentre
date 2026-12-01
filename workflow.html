@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Nov 26l — Workflow</title>
+<title>CapEye Nov 26m — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26l"></script>
-<script src="ac-data.js?v=nov26l"></script>
-<script src="firebase-init.js?v=nov26l"></script>
-<script src="jobs-sync.js?v=nov26l"></script>
-<script src="live-sync.js?v=nov26l"></script>
+<script src="firebase-config.js?v=nov26m"></script>
+<script src="ac-data.js?v=nov26m"></script>
+<script src="firebase-init.js?v=nov26m"></script>
+<script src="jobs-sync.js?v=nov26m"></script>
+<script src="live-sync.js?v=nov26m"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26l"></script>
-<script src="notifications-sync.js?v=nov26l"></script>
+<script src="notifications.js?v=nov26m"></script>
+<script src="notifications-sync.js?v=nov26m"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -370,7 +370,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=nov26l">
+<link rel="stylesheet" href="mobile-responsive.css?v=nov26m">
 </head><body>
 
 <nav class="nav">
@@ -791,10 +791,11 @@ function buildMyQueue() {
 /* ── VEHICLE SEARCH / LOAD ── */
 function searchVehicle() {
   const stock = document.getElementById('stockNoInput').value.trim().toUpperCase();
-  const reg   = document.getElementById('regInput').value.trim().toUpperCase();
+  const reg   = document.getElementById('regInput').value.trim().toUpperCase().replace(/\s+/g,'');
   const sel   = document.getElementById('vehicleSelect').value;
-  let v = stock ? vehicles.find(x=>x.stockNo.toUpperCase()===stock)
-        : reg   ? vehicles.find(x=>x.registration.toUpperCase()===reg)
+  var norm = function(s){ return String(s||'').toUpperCase().replace(/\s+/g,''); };
+  let v = stock ? vehicles.find(x=>norm(x.stockNo)===norm(stock))
+        : reg   ? vehicles.find(x=>norm(x.registration)===reg)
         : sel   ? vehicles.find(x=>x.stockNo===sel) : null;
   if (v) loadVehicle(v.stockNo);
   else showToast('Vehicle not found — check stock number or registration','error');
@@ -2050,6 +2051,6 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=nov26l"></script>
+<script src="mobile-menu.js?v=nov26m"></script>
 </body>
 </html>
