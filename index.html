@@ -10,13 +10,20 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- ── MAINTENANCE SWITCH ───────────────────────────────────────────────
      To put the WHOLE site into maintenance: upload a file named
-     "maintenance.flag" to the site root (any content, even empty).
-     To bring it back: delete maintenance.flag.
-     index.html is never renamed. When the flag is absent this does nothing. -->
+     "maintenance.flag" to the site root (any content).  Remove it to go live.
+     BYPASS (for testing while maintenance is on): open any page with ?keith in
+     the URL once (e.g. capeye.co.uk/staff-app.html?keith) — that device is then
+     let through for the rest of the session. Anyone already signed in as Keith
+     is also let through automatically. Everyone else sees the maintenance page. -->
 <script>
 (function(){
   try {
     if (location.pathname.indexOf('capeye-maintenance')>-1) return; // don't loop on the maint page
+    // Bypass: ?keith in the URL sets a session pass.
+    if (/[?&]keith\b/i.test(location.search)){ try{ sessionStorage.setItem('ce_maint_bypass','1'); }catch(e){} }
+    var bypass = false;
+    try { bypass = sessionStorage.getItem('ce_maint_bypass')==='1' || localStorage.getItem('ac_staff_id')==='keith'; } catch(e){}
+    if (bypass) return;
     var xhr=new XMLHttpRequest();
     xhr.open('HEAD','maintenance.flag?t='+Date.now(),false); // sync, runs before the page paints
     xhr.send(null);
@@ -24,7 +31,7 @@
   } catch(e){}
 })();
 </script>
-<title>CapEye Nov 26o — Dashboard</title>
+<title>CapEye Nov 26q — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -46,11 +53,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26o"></script>
-<script src="ac-data.js?v=nov26o"></script>
-<script src="firebase-init.js?v=nov26o"></script>
-<script src="jobs-sync.js?v=nov26o"></script>
-<script src="live-sync.js?v=nov26o"></script>
+<script src="firebase-config.js?v=nov26q"></script>
+<script src="ac-data.js?v=nov26q"></script>
+<script src="firebase-init.js?v=nov26q"></script>
+<script src="jobs-sync.js?v=nov26q"></script>
+<script src="live-sync.js?v=nov26q"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -63,8 +70,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26o"></script>
-<script src="notifications-sync.js?v=nov26o"></script>
+<script src="notifications.js?v=nov26q"></script>
+<script src="notifications-sync.js?v=nov26q"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -266,7 +273,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=nov26o">
+<link rel="stylesheet" href="mobile-responsive.css?v=nov26q">
 </head>
 <body>
 
@@ -1111,7 +1118,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=nov26o"></script>
+<script src="mobile-menu.js?v=nov26q"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
