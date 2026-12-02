@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=nov26mb">
+<link rel="manifest" href="staff-manifest.json?v=nov26ob">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -27,19 +27,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEye Nov 26m — Staff App</title>
+<title>CapEye Nov 26o — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26m"></script>
-<script src="./ac-data.js?v=nov26m"></script>
-<script src="firebase-init.js?v=nov26m"></script>
-<script src="jobs-sync.js?v=nov26m"></script>
+<script src="firebase-config.js?v=nov26o"></script>
+<script src="./ac-data.js?v=nov26o"></script>
+<script src="firebase-init.js?v=nov26o"></script>
+<script src="jobs-sync.js?v=nov26o"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26m"></script>
-<script src="notifications-sync.js?v=nov26m"></script>
+<script src="notifications.js?v=nov26o"></script>
+<script src="notifications-sync.js?v=nov26o"></script>
 <style>
 :root{
   --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
@@ -309,8 +309,12 @@ html,
           <button onclick="openVehicleFinder('inspect')" style="flex:1;background:#001a4d;color:#fff;border:none;border-radius:14px;padding:16px 10px;font-size:15px;font-weight:800;cursor:pointer"><i class="fas fa-clipboard-check"></i> Intake</button>
         </div>
         <!-- Full-access only: assign a task to any staff member on the go -->
-        <div id="dashNewTask" style="display:none;margin-bottom:18px">
+        <div id="dashNewTask" style="display:none;margin-bottom:10px">
           <button onclick="openNewTask()" style="width:100%;background:#0d9488;color:#fff;border:none;border-radius:14px;padding:14px 10px;font-size:15px;font-weight:800;cursor:pointer"><i class="fas fa-plus"></i> New Task — assign to staff</button>
+        </div>
+        <!-- Full-access only: Ask Cappy AI assistant -->
+        <div id="dashAskCap" style="display:none;margin-bottom:18px">
+          <button onclick="openAskCap()" style="width:100%;background:linear-gradient(135deg,#001a4d,#0a2a66);color:#fff;border:none;border-radius:14px;padding:14px 10px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px"><i class="fas fa-robot"></i> Ask Cappy</button>
         </div>
 
         <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Your Tasks</div>
@@ -861,6 +865,9 @@ function buildDash() {
   // New Task button: full-access people only.
   var ntWrap = document.getElementById('dashNewTask');
   if (ntWrap) ntWrap.style.display = ceAmFull() ? 'block' : 'none';
+  // Ask Cap voice assistant: managers / admins only.
+  var acWrap = document.getElementById('dashAskCap');
+  if (acWrap) acWrap.style.display = ceAmFull() ? 'block' : 'none';
 
   // Show up to 3 pending tasks on dash
   document.getElementById('dashTasks').innerHTML = pending.slice(0,3).map(t=>renderTaskCard(t,true)).join('')
@@ -1295,6 +1302,389 @@ function startJob(jobId){
   if (typeof CE_JOBS!=='undefined' && CE_JOBS.start){ try { CE_JOBS.start(jobId, currentStaff); } catch(e){} }
   showToast('▶️ Job started');
   buildTasks();
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   ASK CAP — voice assistant for managers/admins. Listens by voice (or typed),
+   understands the common questions, and answers from CapEye's OWN data.
+   No external API: speech → text via the browser, then a local interpreter.
+   ════════════════════════════════════════════════════════════════════ */
+
+// Resolve a vehicle's live stage + location, consistent with the pipeline.
+function _acStageOf(v){
+  try {
+    var wf = JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
+    if (wf[8] && wf[8].completed) return 'Sold';
+    if (wf[7] && wf[7].completed) return 'Ready for Sale';
+    if (wf.currentStage) return wf.currentStage;
+    var done = Object.keys(wf).map(Number).filter(function(n){ return wf[n]&&wf[n].completed; });
+    if (done.length){
+      var max=Math.max.apply(null,done);
+      var next=(typeof AC_WORKFLOW_STAGES!=='undefined')?AC_WORKFLOW_STAGES.find(function(s){return s.id===max+1;}):null;
+      if (next) return next.name;
+      return 'Ready for Sale';
+    }
+  } catch(e){}
+  return v.workflowStage || 'Intake';
+}
+function _acDaysInStage(v){
+  try {
+    var wf = JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
+    var t = wf.currentStageAt || (wf[1]&&wf[1].inspectedAt) || v.stageStarted;
+    if (t){ var d=new Date(t); if(!isNaN(d)) return Math.floor((Date.now()-d.getTime())/86400000); }
+  } catch(e){}
+  return null;
+}
+// Who is this vehicle currently assigned to? (open staff_jobs for its stock)
+function _acAssignee(v){
+  try {
+    if (typeof CE_JOBS==='undefined') return null;
+    var jobs = (CE_JOBS.all()||[]).filter(function(j){ return String(j.stockNo)===String(v.stockNo) && j.status!=='done' && j.status!=='Done'; });
+    if (!jobs.length) return null;
+    var names = jobs.map(function(j){ return j.assignedTo; }).filter(function(x){ return x && x!=='Management'; });
+    names = names.filter(function(v,i,a){ return a.indexOf(v)===i; });
+    return names.length ? names.join(', ') : null;
+  } catch(e){ return null; }
+}
+// All vehicles the app knows about (imports included).
+function _acAll(){ try { return (typeof vehicles!=='undefined' && vehicles && vehicles.length) ? vehicles : (typeof getVehicles==='function'?getVehicles():[]); } catch(e){ return []; } }
+
+// Normalise a spoken UK reg: "yankee foxtrot seven four..." is too much; we keep
+// it simple — strip spaces/punctuation, uppercase, and also map common
+// speech-to-text slips (letter O vs zero handled by trying both).
+function _acNormReg(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function _acFindVehicle(text){
+  var all=_acAll(); if(!all.length) return null;
+  var raw=_acNormReg(text);
+  // 1) direct contains match on reg or stock no
+  var hit = all.find(function(v){ var r=_acNormReg(v.registration); return r && raw.indexOf(r)>-1; });
+  if (hit) return hit;
+  hit = all.find(function(v){ var s=_acNormReg(v.stockNo); return s && s.length>=4 && raw.indexOf(s)>-1; });
+  if (hit) return hit;
+  // 2) try swapping O<->0 and I<->1 (common mis-hearings)
+  var alt = raw.replace(/O/g,'0').replace(/I/g,'1');
+  hit = all.find(function(v){ var r=_acNormReg(v.registration).replace(/O/g,'0').replace(/I/g,'1'); return r && alt.indexOf(r)>-1; });
+  if (hit) return hit;
+  // 3) look for a UK-plate-shaped token in the text and fuzzy match
+  var m = raw.match(/[A-Z]{2}[0-9]{2}[A-Z]{3}/);
+  if (m){ hit = all.find(function(v){ return _acNormReg(v.registration)===m[0]; }); if(hit) return hit; }
+  return null;
+}
+
+// Map spoken words → a canonical stage or location keyword.
+var _AC_STAGE_WORDS = {
+  'intake':'Intake','pre inspection':'Intake','preinspection':'Intake',
+  'bodywork':'Bodywork','body work':'Bodywork','bodyshop':'Bodywork','body shop':'Bodywork',
+  'dent':'Dent Repair','dent repair':'Dent Repair','dentmaster':'Dent Repair','jay':'Dent Repair',
+  'mechanical':'Mechanical','mechanic':'Mechanical','workshop':'Mechanical','motor':'Mechanical',
+  'external':'External Work','external work':'External Work',
+  'valet':'Valeting','valeting':'Valeting','valet ing':'Valeting','clean':'Valeting',
+  'prep':'Prep for Sale','prep for sale':'Prep for Sale','advertising':'Prep for Sale',
+  'ready':'Ready for Sale','ready for sale':'Ready for Sale',
+  'sold':'Sold'
+};
+function _acStageFromText(t){
+  t=' '+t.toLowerCase()+' ';
+  // longest keys first so "dent repair" beats "dent"
+  var keys=Object.keys(_AC_STAGE_WORDS).sort(function(a,b){return b.length-a.length;});
+  for (var i=0;i<keys.length;i++){ if (t.indexOf(' '+keys[i]+' ')>-1 || t.indexOf(keys[i])>-1) return _AC_STAGE_WORDS[keys[i]]; }
+  return null;
+}
+function _acLocationFromText(t){
+  if (typeof AC_LOCATIONS==='undefined') return null;
+  var low=t.toLowerCase();
+  var hit = AC_LOCATIONS.find(function(L){ return low.indexOf(L.toLowerCase())>-1; });
+  if (hit) return hit;
+  if (/stanmore/.test(low)) return 'Stanmore';   // any Stanmore location
+  return null;
+}
+
+// Build the full status report card for one vehicle.
+function _acVehicleCard(v){
+  var stage=_acStageOf(v), days=_acDaysInStage(v), who=_acAssignee(v);
+  var loc=v.location||'—', price=v.price?('£'+Number(v.price).toLocaleString()):'No price';
+  var badge = {'Intake':'#6366f1','Bodywork':'#f97316','Dent Repair':'#fb923c','Mechanical':'#ef4444','External Work':'#dc2626','Valeting':'#10b981','Prep for Sale':'#8b5cf6','Ready for Sale':'#16a34a','Sold':'#64748b'}[stage]||'#64748b';
+  var atStanmore = /stanmore/i.test(loc);
+  return '<div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:16px;margin-top:12px">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+
+      '<span style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:3px 10px;border-radius:5px;font-size:15px">'+(v.registration||'')+'</span>'+
+      '<span style="background:'+badge+'22;color:'+badge+';font-weight:800;font-size:12px;padding:4px 11px;border-radius:20px">'+stage+'</span>'+
+    '</div>'+
+    '<div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:10px">'+(v.make||'')+' '+(v.model||'')+'</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">'+
+      _acKV('Location', loc + (atStanmore?' ✅':'')) +
+      _acKV('Days in stage', days===null?'—':(days+'d')) +
+      _acKV('Assigned to', who||'—') +
+      _acKV('Price', price) +
+      _acKV('Stock no', v.stockNo||'—') +
+      _acKV('Status', v.status||'In Stock') +
+    '</div>'+
+    (atStanmore?'':'<div style="margin-top:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;font-size:12px;color:#9a3412">⚠ Not at Stanmore — location is "'+loc+'"</div>')+
+  '</div>';
+}
+function _acKV(k,v){ return '<div><div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase">'+k+'</div><div style="color:#1e293b;font-weight:600">'+v+'</div></div>'; }
+
+// Build a count+list answer for a stage or location query.
+function _acListCard(title, list){
+  if (!list.length) return '<div style="margin-top:12px;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:16px;color:#64748b;font-size:14px">No vehicles found for <b>'+title+'</b>.</div>';
+  var rows = list.slice(0,40).map(function(v){
+    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9">'+
+      '<span style="font-family:\'Courier New\',monospace;font-weight:700;background:#f5c518;color:#000;padding:2px 7px;border-radius:4px;font-size:12px">'+(v.registration||'')+'</span>'+
+      '<span style="flex:1;font-size:13px;color:#1e293b">'+(v.make||'')+' '+(v.model||'')+'</span>'+
+      '<span style="font-size:12px;color:#64748b">'+(v.location||'—')+'</span>'+
+    '</div>';
+  }).join('');
+  return '<div style="margin-top:12px;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:16px">'+
+    '<div style="font-size:28px;font-weight:800;color:#001a4d;line-height:1">'+list.length+'</div>'+
+    '<div style="font-size:13px;color:#64748b;font-weight:700;margin-bottom:8px">'+title+'</div>'+
+    rows + (list.length>40?'<div style="font-size:12px;color:#94a3b8;margin-top:8px">…and '+(list.length-40)+' more</div>':'')+
+  '</div>';
+}
+
+// The interpreter: text question → {spoken answer, html card}.
+function _acAnswer(q){
+  var text=(q||'').trim(); if(!text) return {say:'I didn\'t catch that — try again.', html:''};
+  var low=text.toLowerCase();
+  var all=_acAll();
+
+  // 1) A specific vehicle? (status/where is/find + a reg)
+  var veh=_acFindVehicle(text);
+  var asksVehicle = /\b(status|where|find|locate|report|reg|registration|this vehicle|the van|v5|on)\b/.test(low) || veh;
+  if (veh && asksVehicle){
+    var st=_acStageOf(veh), loc=veh.location||'unknown location';
+    return { say: veh.registration+' — '+(veh.make||'')+' '+(veh.model||'')+' — is at '+st+(loc?(', '+loc):'')+'.',
+             html: _acVehicleCard(veh) };
+  }
+
+  // 2) Count / list by STAGE
+  var stage=_acStageFromText(low);
+  var asksCount = /\bhow many\b|\bcount\b|\bnumber of\b|\bhow much\b|\blist\b|\bshow me\b|\bwhat.?s in\b|\bwhich\b/.test(low);
+  if (stage && (asksCount || /\bin\b|\bat\b|\bwith\b/.test(low))){
+    var inStage = all.filter(function(v){ return _acStageOf(v)===stage; });
+    return { say: inStage.length+' vehicle'+(inStage.length===1?'':'s')+' in '+stage+'.', html:_acListCard('In '+stage, inStage) };
+  }
+
+  // 3) Count / list by LOCATION (incl. Stanmore)
+  var locq=_acLocationFromText(low);
+  if (locq){
+    var atLoc = all.filter(function(v){ return locq==='Stanmore' ? /stanmore/i.test(v.location||'') : (v.location===locq); });
+    return { say: atLoc.length+' vehicle'+(atLoc.length===1?'':'s')+' at '+locq+'.', html:_acListCard('At '+locq, atLoc) };
+  }
+
+  // 4) Common fixed queries
+  if (/overdue/.test(low)){
+    var od = all.filter(function(v){ var d=_acDaysInStage(v); return d!==null && d>3 && _acStageOf(v)!=='Sold' && _acStageOf(v)!=='Ready for Sale'; });
+    return { say: od.length+' vehicle'+(od.length===1?'':'s')+' overdue.', html:_acListCard('Overdue (3+ days in stage)', od) };
+  }
+  if (/reserved/.test(low)){
+    var rv = all.filter(function(v){ return /reserved/i.test(v.status||''); });
+    return { say: rv.length+' reserved vehicle'+(rv.length===1?'':'s')+'.', html:_acListCard('Reserved', rv) };
+  }
+  if (/ready for sale|ready to sell/.test(low)){
+    var rfs = all.filter(function(v){ return _acStageOf(v)==='Ready for Sale'; });
+    return { say: rfs.length+' ready for sale.', html:_acListCard('Ready for Sale', rfs) };
+  }
+  if (/how many.*(stock|total|vehicles|vans)|total stock/.test(low)){
+    var inst = all.filter(function(v){ return (v.status||'In Stock')==='In Stock'; });
+    return { say: inst.length+' vehicles in stock.', html:_acListCard('In stock', inst) };
+  }
+
+  // 5) Nothing matched — but if we found a reg anywhere, answer on it.
+  if (veh) return { say: veh.registration+' is at '+_acStageOf(veh)+'.', html:_acVehicleCard(veh) };
+
+  return { say: 'I can tell you a vehicle\'s status (say its registration), or counts by stage or location — e.g. "how many in valeting" or "what\'s at Stanmore".', html:'' };
+}
+
+/* ── Ask Cappy: AI brain (Gemini) + local filter engine + voice ──
+   Keys live in localStorage (ce_ai_key = Gemini, ce_tts_key/ce_tts_voice =
+   ElevenLabs). NO stock data is ever sent to the AI — only the QUESTION is sent,
+   and the AI returns a structured filter that CapEye runs locally. Without a
+   key, it falls back to the built-in pattern engine (_acAnswer). */
+var AC_NAME = 'Cappy';
+function _acGetKey(){ try { return localStorage.getItem('ce_ai_key')||''; } catch(e){ return ''; } }
+function _acGetTTS(){ try { return { key:localStorage.getItem('ce_tts_key')||'', voice:localStorage.getItem('ce_tts_voice')||'' }; } catch(e){ return {key:'',voice:''}; } }
+
+// Turn a free-form question into a structured filter via Gemini. Returns a
+// promise of { intent, filter, speak } or null if the AI couldn't help.
+function _acGeminiParse(question){
+  var key=_acGetKey(); if(!key) return Promise.resolve(null);
+  var sys = "You convert a used-vehicle dealership question into JSON. Vehicles have: registration, make, model, variant, colour, mileage (number), price (number), year (number, from reg), status, location, stage (one of Intake, Bodywork, Dent Repair, Mechanical, External Work, Valeting, Prep for Sale, Ready for Sale, Sold), daysInStage (number). "+
+    "Locations include Stanmore Retail, Stanmore 2, Stanmore PDI, Main Yard, Showroom, Workshop - Bay 1, Workshop - Bay 2, Valeting, Bodywork, Jay - Dentmaster, External Garage, MOT Centre, Off-site. "+
+    "Return ONLY JSON: {\"intent\":\"vehicle\"|\"count\"|\"list\",\"filter\":{...},\"speak\":\"short spoken reply template; use {n} for count\"}. "+
+    "filter keys (all optional): make, model, colour, variant (string contains, case-insensitive), stage, location (string equals or 'Stanmore' for any Stanmore), status, reg (exact registration), mileageMax, mileageMin, priceMax, priceMin, yearMin, yearMax, daysMin, daysMax. "+
+    "Examples: 'white ford transit under 30000 miles' -> {\"intent\":\"list\",\"filter\":{\"make\":\"ford\",\"model\":\"transit\",\"colour\":\"white\",\"mileageMax\":30000},\"speak\":\"{n} matching vehicles.\"}. "+
+    "'how many vans here more than 30 days' -> {\"intent\":\"count\",\"filter\":{\"daysMin\":30},\"speak\":\"{n} vehicles here over 30 days.\"}. "+
+    "'status of AB12CDE' -> {\"intent\":\"vehicle\",\"filter\":{\"reg\":\"AB12CDE\"},\"speak\":\"\"}.";
+  var url='https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+encodeURIComponent(key);
+  var body={ contents:[{parts:[{text:sys+"\n\nQuestion: "+question}]}], generationConfig:{temperature:0,maxOutputTokens:300} };
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      try {
+        var txt=j.candidates[0].content.parts[0].text;
+        var m=txt.match(/\{[\s\S]*\}/); if(!m) return null;
+        return JSON.parse(m[0]);
+      } catch(e){ return null; }
+    }).catch(function(){ return null; });
+}
+
+// Run a structured filter locally against CapEye's own vehicle data.
+function _acRunFilter(f){
+  var all=_acAll(); var S=function(x){return String(x||'').toLowerCase();};
+  function yearOf(v){ var m=String(v.registration||'').match(/\b(\d{2})\b/); if(m){ var n=+m[1]; return n>=50?2000+n:2000+n; } return null; } // rough from plate
+  return all.filter(function(v){
+    if (f.reg && _acNormReg(v.registration)!==_acNormReg(f.reg)) return false;
+    if (f.make && S(v.make).indexOf(S(f.make))<0) return false;
+    if (f.model && S(v.model).indexOf(S(f.model))<0) return false;
+    if (f.variant && S(v.variant).indexOf(S(f.variant))<0) return false;
+    if (f.colour && S(v.colour).indexOf(S(f.colour))<0) return false;
+    if (f.status && S(v.status).indexOf(S(f.status))<0) return false;
+    if (f.stage){ if (_acStageOf(v)!==f.stage) return false; }
+    if (f.location){ if (f.location==='Stanmore'){ if(!/stanmore/i.test(v.location||'')) return false; } else if (S(v.location).indexOf(S(f.location))<0) return false; }
+    if (f.mileageMax!=null && !(Number(v.mileage)<=f.mileageMax)) return false;
+    if (f.mileageMin!=null && !(Number(v.mileage)>=f.mileageMin)) return false;
+    if (f.priceMax!=null && !(Number(v.price)<=f.priceMax)) return false;
+    if (f.priceMin!=null && !(Number(v.price)>=f.priceMin)) return false;
+    if (f.daysMin!=null){ var d=_acDaysInStage(v); if(d==null||d<f.daysMin) return false; }
+    if (f.daysMax!=null){ var d2=_acDaysInStage(v); if(d2==null||d2>f.daysMax) return false; }
+    if (f.yearMin!=null){ var y=yearOf(v); if(y==null||y<f.yearMin) return false; }
+    if (f.yearMax!=null){ var y2=yearOf(v); if(y2==null||y2>f.yearMax) return false; }
+    return true;
+  });
+}
+
+// Speak a line — ElevenLabs if a key+voice is set, else the browser voice.
+function _acSpeak(text){
+  if(!text) return;
+  var tts=_acGetTTS();
+  if (tts.key && tts.voice){
+    try {
+      fetch('https://api.elevenlabs.io/v1/text-to-speech/'+tts.voice,{method:'POST',
+        headers:{'xi-api-key':tts.key,'Content-Type':'application/json'},
+        body:JSON.stringify({text:text,model_id:'eleven_turbo_v2_5',voice_settings:{stability:0.5,similarity_boost:0.75}})})
+        .then(function(r){ return r.ok?r.blob():null; })
+        .then(function(b){ if(!b){ _acBrowserSpeak(text); return; } var a=new Audio(URL.createObjectURL(b)); a.play(); })
+        .catch(function(){ _acBrowserSpeak(text); });
+      return;
+    } catch(e){}
+  }
+  _acBrowserSpeak(text);
+}
+function _acBrowserSpeak(text){
+  try { if(!('speechSynthesis' in window)) return; window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=1.02;
+    var vs=window.speechSynthesis.getVoices(); var gb=vs.find(function(v){return /en-GB/i.test(v.lang);}); if(gb)u.voice=gb;
+    window.speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+// ── Ask Cappy overlay — chat box ──
+var _acRecog=null, _acListening=false, _acVoiceOut=false, _acBusy=false;
+function openAskCap(){
+  var ov=document.getElementById('appSaleOverlay');
+  var hasKey=!!_acGetKey();
+  ov.innerHTML='<div style="display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px;border-bottom:1px solid #eef1f5">'+
+      '<div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#001a4d,#0a2a66);color:#fff;display:flex;align-items:center;justify-content:center"><i class="fas fa-robot"></i></div>'+
+      '<div><div style="font-size:19px;font-weight:800;color:#001a4d">Ask '+AC_NAME+'</div><div style="font-size:11px;color:#64748b">'+(hasKey?'AI mode':'Quick mode — add AI key in ⚙')+'</div></div></div>'+
+      '<div style="display:flex;gap:6px;align-items:center">'+
+        '<button onclick="acToggleVoiceOut(this)" id="acVoiceToggle" title="Read answers aloud (off)" style="background:#f1f5f9;border:none;width:38px;height:38px;border-radius:10px;color:#94a3b8;cursor:pointer"><i class="fas fa-volume-xmark"></i></button>'+
+        '<button onclick="acOpenSettings()" title="Settings" style="background:#f1f5f9;border:none;width:38px;height:38px;border-radius:10px;color:#475569;cursor:pointer"><i class="fas fa-gear"></i></button>'+
+        '<button onclick="closeAskCap()" style="background:none;border:none;font-size:28px;color:#64748b;line-height:1;padding:0 4px">&times;</button>'+
+      '</div>'+
+    '</div>'+
+    '<div id="acChat" style="flex:1;overflow-y:auto;padding:16px 16px 8px">'+
+      '<div style="background:#f8fafc;border:1px solid #eef1f5;border-radius:14px;padding:14px;font-size:14px;color:#334155">'+
+        "Hi, I'm "+AC_NAME+". Ask me about your stock — by voice or type. Try:"+
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+
+          _acChip('White Ford Transit under 30,000 miles')+_acChip('How many vans here over 30 days?')+_acChip('Status of a reg')+_acChip("What's at Stanmore?")+
+        '</div></div>'+
+    '</div>'+
+    '<div style="padding:10px 14px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #eef1f5;display:flex;gap:8px;align-items:center">'+
+      '<button id="acMicBtn" onclick="acToggleListen()" style="width:48px;height:48px;border-radius:50%;background:#C8102E;color:#fff;border:none;font-size:18px;cursor:pointer;flex:none"><i class="fas fa-microphone"></i></button>'+
+      '<input id="acTextInput" placeholder="Ask '+AC_NAME+'…" onkeydown="if(event.key===\'Enter\')acAsk(this.value)" style="flex:1;padding:13px 14px;border:1px solid #d0d5dd;border-radius:24px;font-size:14px">'+
+      '<button onclick="acAsk(document.getElementById(\'acTextInput\').value)" style="width:48px;height:48px;border-radius:50%;background:#001a4d;color:#fff;border:none;cursor:pointer;flex:none"><i class="fas fa-arrow-up"></i></button>'+
+    '</div>'+
+  '</div>';
+  ov.style.display='block';
+}
+function _acChip(t){ return '<button onclick="acAsk(this.textContent)" style="background:#eef2ff;color:#3730a3;border:none;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">'+t+'</button>'; }
+function acToggleVoiceOut(btn){ _acVoiceOut=!_acVoiceOut; btn.style.background=_acVoiceOut?'#eef2ff':'#f1f5f9'; btn.style.color=_acVoiceOut?'#3730a3':'#94a3b8'; btn.innerHTML=_acVoiceOut?'<i class="fas fa-volume-high"></i>':'<i class="fas fa-volume-xmark"></i>'; if(!_acVoiceOut&&'speechSynthesis'in window)window.speechSynthesis.cancel(); }
+function closeAskCap(){ try{ if(_acRecog&&_acListening)_acRecog.stop(); }catch(e){} try{ if('speechSynthesis'in window)window.speechSynthesis.cancel(); }catch(e){} _acListening=false; document.getElementById('appSaleOverlay').style.display='none'; }
+
+function _acPush(role, html){
+  var chat=document.getElementById('acChat'); if(!chat) return;
+  var bubble = role==='me'
+    ? '<div style="display:flex;justify-content:flex-end;margin:10px 0"><div style="background:#001a4d;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:14px;max-width:85%">'+html+'</div></div>'
+    : '<div style="margin:10px 0"><div style="background:#fff;border:1px solid #e4e7ec;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;max-width:92%">'+html+'</div></div>';
+  chat.insertAdjacentHTML('beforeend', bubble); chat.scrollTop=chat.scrollHeight;
+}
+
+function acToggleListen(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ _acPush('cappy','Voice isn\'t supported on this device — please type your question.'); return; }
+  if(_acListening){ try{_acRecog.stop();}catch(e){} return; }
+  _acRecog=new SR(); _acRecog.lang='en-GB'; _acRecog.interimResults=true;
+  var finalText='';
+  _acRecog.onstart=function(){ _acListening=true; var b=document.getElementById('acMicBtn'); if(b){b.style.background='#16a34a';b.innerHTML='<i class="fas fa-ear-listen"></i>';} };
+  _acRecog.onresult=function(e){ var t=''; for(var i=0;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal)finalText=t; }
+    var inp=document.getElementById('acTextInput'); if(inp)inp.value=t; };
+  _acRecog.onerror=function(ev){ if(ev.error==='not-allowed') _acPush('cappy','I need microphone access — tap Allow, or just type.'); };
+  _acRecog.onend=function(){ _acListening=false; var b=document.getElementById('acMicBtn'); if(b){b.style.background='#C8102E';b.innerHTML='<i class="fas fa-microphone"></i>';} if(finalText)acAsk(finalText); };
+  try{_acRecog.start();}catch(e){}
+}
+
+// Main ask flow: AI parse (if key) → local filter → render + speak; else fallback.
+function acAsk(q){
+  if(!q||!q.trim()||_acBusy) return;
+  var inp=document.getElementById('acTextInput'); if(inp)inp.value='';
+  _acPush('me', q.replace(/</g,'&lt;'));
+  _acBusy=true;
+  var thinkingId='acThink'+Date.now();
+  _acPush('cappy','<span id="'+thinkingId+'" style="color:#94a3b8">'+AC_NAME+' is thinking…</span>');
+  function finish(say, html){
+    _acBusy=false;
+    var t=document.getElementById(thinkingId); if(t){ t.parentNode.innerHTML='<div style="font-weight:600;color:#001a4d;margin-bottom:'+(html?'8px':'0')+'">'+say+'</div>'+(html||''); }
+    var chat=document.getElementById('acChat'); if(chat)chat.scrollTop=chat.scrollHeight;
+    if(_acVoiceOut) _acSpeak(say);
+  }
+  _acGeminiParse(q).then(function(parsed){
+    if(parsed && parsed.filter){
+      var list=_acRunFilter(parsed.filter);
+      if(parsed.intent==='vehicle' && list.length){ finish(list[0].registration+' — '+(list[0].make||'')+' '+(list[0].model||'')+' — is at '+_acStageOf(list[0])+(list[0].location?(', '+list[0].location):'')+'.', _acVehicleCard(list[0])); return; }
+      var say=(parsed.speak||'{n} vehicles.').replace('{n}', list.length);
+      finish(say, _acListCard('Results', list)); return;
+    }
+    // Fallback to the built-in pattern engine.
+    var ans=_acAnswer(q); finish(ans.say, ans.html);
+  }).catch(function(){ var ans=_acAnswer(q); finish(ans.say, ans.html); });
+}
+
+// ── Settings: paste Gemini + ElevenLabs keys ──
+function acOpenSettings(){
+  var k=_acGetKey(), t=_acGetTTS();
+  var chat=document.getElementById('acChat');
+  var html='<div style="font-weight:800;color:#001a4d;margin-bottom:8px">⚙ Ask '+AC_NAME+' settings</div>'+
+    '<div style="font-size:12px;color:#64748b;margin-bottom:4px">Google Gemini API key (for smart questions)</div>'+
+    '<input id="acSetKey" value="'+(k?k.replace(/.(?=.{4})/g,'•'):'')+'" placeholder="paste Gemini key" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;font-size:13px;margin-bottom:10px">'+
+    '<div style="font-size:12px;color:#64748b;margin-bottom:4px">ElevenLabs API key (optional — nicer voice)</div>'+
+    '<input id="acSetTTS" value="'+(t.key?t.key.replace(/.(?=.{4})/g,'•'):'')+'" placeholder="paste ElevenLabs key" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;font-size:13px;margin-bottom:10px">'+
+    '<div style="font-size:12px;color:#64748b;margin-bottom:4px">ElevenLabs Voice ID (optional)</div>'+
+    '<input id="acSetVoice" value="'+(t.voice||'')+'" placeholder="paste Voice ID" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;font-size:13px;margin-bottom:12px">'+
+    '<button onclick="acSaveSettings()" style="width:100%;background:#0d9488;color:#fff;border:none;border-radius:10px;padding:12px;font-weight:800;cursor:pointer">Save keys</button>'+
+    '<div style="font-size:11px;color:#94a3b8;margin-top:8px">Keys are stored only on this device. Without a Gemini key, '+AC_NAME+' still answers the common questions.</div>';
+  _acPush('cappy', html);
+}
+function acSaveSettings(){
+  try {
+    var k=document.getElementById('acSetKey').value.trim();
+    var tk=document.getElementById('acSetTTS').value.trim();
+    var tv=document.getElementById('acSetVoice').value.trim();
+    if(k && k.indexOf('•')<0) localStorage.setItem('ce_ai_key', k);
+    if(tk && tk.indexOf('•')<0) localStorage.setItem('ce_tts_key', tk);
+    if(tv) localStorage.setItem('ce_tts_voice', tv);
+    _acPush('cappy','✅ Saved. '+(_acGetKey()?'AI mode is on.':''));
+  } catch(e){ _acPush('cappy','Could not save on this device.'); }
 }
 
 // ── STAGE COMPLETE (the fix: do your actual stage from the app) ──
@@ -2702,7 +3092,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov26m';   // bump each release
+var CE_APP_VERSION = 'Nov26o';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
