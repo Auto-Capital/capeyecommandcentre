@@ -9,13 +9,13 @@
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Nov 26r — Import</title>
+<title>CapEye Nov 26s — Import</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="./firebase-config.js"></script>
-<script src="./ac-data.js?v=nov26r"></script>
-<script src="firebase-init.js?v=nov26r"></script>
-<script src="jobs-sync.js?v=nov26r"></script>
+<script src="./ac-data.js?v=nov26s"></script>
+<script src="firebase-init.js?v=nov26s"></script>
+<script src="jobs-sync.js?v=nov26s"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -32,9 +32,9 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26r"></script>
-<script src="notifications-sync.js?v=nov26r"></script>
-<script src="firebase-init.js?v=nov26r"></script>
+<script src="notifications.js?v=nov26s"></script>
+<script src="notifications-sync.js?v=nov26s"></script>
+<script src="firebase-init.js?v=nov26s"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -332,7 +332,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=nov26r">
+<link rel="stylesheet" href="mobile-responsive.css?v=nov26s">
 </head>
 <body>
 
@@ -580,8 +580,29 @@ function mapStockRow(row) {
     price:        parseFloat(get('Price','Retail Price','Asking Price','price','Sale Price')||0)||0,
     status:       get('Status','Vehicle Status','status')||'In Stock',
     location:     get('Location','Site','location'),
+    stage:        get('Stage','Workflow Stage','Current Stage','stage'),   // optional: set the pipeline stage
     dateAdded:    get('Date Added','Added','Purchase Date','dateAdded')||new Date().toISOString().slice(0,10),
   };
+}
+
+// Map a stage NAME to the workflow object (stage set as currentStage; prior
+// stages are NOT auto-completed — team fills gaps, per the 2 Dec bulk update).
+var _IMPORT_STAGES = {'intake':1,'bodywork':2,'dent repair':3,'mechanical':4,'external work':5,'valeting':6,'prep for sale':7,'sold':8,'ready for sale':7};
+function applyImportStage(stockNo, stageName){
+  if(!stockNo || !stageName) return;
+  var nm = String(stageName).trim();
+  var low = nm.toLowerCase();
+  var id = _IMPORT_STAGES[low];
+  if(!id) return;
+  try {
+    var wf = JSON.parse(localStorage.getItem('ac_wf_'+stockNo)||'{}');
+    if (low==='ready for sale'){ wf[7]=Object.assign(wf[7]||{},{completed:true,completedAt:new Date().toISOString()}); wf.currentStage='Ready for Sale'; }
+    else if (low==='sold'){ wf[8]=Object.assign(wf[8]||{},{completed:true,completedAt:new Date().toISOString()}); wf.currentStage='Sold'; }
+    else { wf.currentStage = nm.charAt(0).toUpperCase()+nm.slice(1); }
+    wf.currentStageAt = new Date().toISOString();
+    localStorage.setItem('ac_wf_'+stockNo, JSON.stringify(wf));
+    if (typeof FS!=='undefined' && FS){ var p={currentStage:wf.currentStage, currentStageAt:wf.currentStageAt}; if(wf[7])p['7']=wf[7]; if(wf[8])p['8']=wf[8]; FS.collection('workflows').doc(String(stockNo)).set(p,{merge:true}); }
+  } catch(e){}
 }
 
 function vehiclesMatch(a, b) {
@@ -664,11 +685,29 @@ function doStockImport() {
   stockCurrent.forEach(v => { if(v.stockNo) currentMap[v.stockNo]=v; });
   const merged = [];
   let newC=0, upC=0;
+  let stageC=0, archC=0;
   stockParsed.forEach(r => {
     const existing = currentMap[r.stockNo];
-    if(!existing) { newC++; merged.push({...r,daysInStock:0,dateAdded:r.dateAdded||new Date().toISOString().slice(0,10)}); }
-    else { upC++; merged.push({...existing,...r}); }
+    // 'Archived' status (from the sheet's "delete" column) → flag, keep out of lists.
+    var isArchived = /archiv/i.test(r.status||'');
+    if (isArchived) r.archived = true;
+    var rec;
+    if(!existing) { newC++; rec={...r,daysInStock:0,dateAdded:r.dateAdded||new Date().toISOString().slice(0,10)}; }
+    else { upC++; rec={...existing,...r}; }
+    merged.push(rec);
     delete currentMap[r.stockNo];
+    // Set the pipeline stage if one was given in the file.
+    if (r.stage){ applyImportStage(r.stockNo, r.stage); stageC++; }
+    if (isArchived) archC++;
+    // Push the vehicle record (location/status/stage) to Firestore so every
+    // device sees it — keyed by registration, consistent with live-sync.
+    try { if (typeof FS!=='undefined' && FS && rec.registration){
+      FS.collection('vehicles').doc(String(rec.registration)).set({
+        registration:rec.registration, stockNo:rec.stockNo, location:rec.location||'',
+        status:rec.status||'In Stock', archived:!!rec.archived,
+        workflowStage:(r.stage? (r.stage.toLowerCase()==='ready for sale'?'Ready for Sale':(r.stage.charAt(0).toUpperCase()+r.stage.slice(1))):undefined)
+      },{merge:true});
+    }} catch(e){}
   });
   // Keep flagged vehicles
   Object.values(currentMap).forEach(v => merged.push(v));
@@ -679,7 +718,7 @@ function doStockImport() {
   const hist = JSON.parse(localStorage.getItem('ac_import_stock_history')||'[]');
   hist.unshift({ts, filename:document.getElementById('stockFilename').textContent, newCount:newC, updateCount:upC, total:stockParsed.length});
   localStorage.setItem('ac_import_stock_history', JSON.stringify(hist.slice(0,20)));
-  toast(`<i class="fas fa-check-circle"></i> Import complete · ${newC} new · ${upC} updated · ${merged.length} total`, 'var(--green)');
+  toast(`<i class="fas fa-check-circle"></i> Import complete · ${newC} new · ${upC} updated · ${stageC} staged · ${archC} archived · ${merged.length} total`, 'var(--green)');
   cancelStockImport();
   renderStockHistory();
   updateLastImportBadge();
@@ -950,6 +989,6 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=nov26r"></script>
+<script src="mobile-menu.js?v=nov26s"></script>
 </body>
 </html>

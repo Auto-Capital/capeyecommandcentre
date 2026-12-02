@@ -5918,7 +5918,7 @@ const AC_KEYS_DATA = [
 ];
 
 // ── LOCATIONS
-const AC_LOCATIONS = ["Main Yard","Showroom","Workshop - Bay 1","Workshop - Bay 2","Valeting","Bodywork","Jay - Dentmaster","External Garage","MOT Centre","Stanmore Retail","Stanmore 2","Stanmore PDI","Non-Driveable","Off-site"];
+const AC_LOCATIONS = ["Workshop","Main Yard","Showroom","Off-site","Non-Driveable","External Garage","Bodywork","Reserved / Ordered"];
 
 // ── FAULTS
 const AC_FAULTS = ["Engine Fault","Transmission / Gearbox Fault","Clutch Fault","Brakes Fault","Suspension Fault","Steering Fault","Electrical Fault","Battery / Charging Fault","Exhaust / Emissions Fault","DPF / AdBlue Fault","Cooling System Fault","Air Conditioning Fault","Fuel System Fault","Turbocharger Fault","Bodywork / Corrosion","Locks / Security / Keys","Lighting Fault","Interior / Trim Fault","Tyres / Wheels Fault","General Maintenance / Service","Other / Unknown Fault"];
