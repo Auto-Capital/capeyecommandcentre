@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Nov 26t — Inventory</title>
+<title>CapEye Nov 26w — Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26t"></script>
-<script src="ac-data.js?v=nov26t"></script>
-<script src="firebase-init.js?v=nov26t"></script>
-<script src="live-sync.js?v=nov26t"></script>
-<script src="jobs-sync.js?v=nov26t"></script>
+<script src="firebase-config.js?v=nov26w"></script>
+<script src="ac-data.js?v=nov26w"></script>
+<script src="firebase-init.js?v=nov26w"></script>
+<script src="live-sync.js?v=nov26w"></script>
+<script src="jobs-sync.js?v=nov26w"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26t"></script>
-<script src="notifications-sync.js?v=nov26t"></script>
+<script src="notifications.js?v=nov26w"></script>
+<script src="notifications-sync.js?v=nov26w"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -298,7 +298,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=nov26t">
+<link rel="stylesheet" href="mobile-responsive.css?v=nov26w">
 </head><body>
 <nav class="nav">
   <a class="nav-brand" href="index.html"><img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'"><span class="nav-mark" style="margin-left:4px">CE</span></a>
@@ -335,6 +335,12 @@ input, select, textarea {
   </div>
 </nav>
 <div class="shell">
+  <!-- Back bar — shows when arriving from a dashboard/workflow card -->
+  <div id="inv-backbar" style="display:none;align-items:center;gap:12px;margin-bottom:12px">
+    <button onclick="(history.length>1?history.back():location.href='index.html')" style="display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #d0d5dd;border-radius:9px;padding:9px 14px;font-weight:700;font-size:13px;color:#001a4d;cursor:pointer"><i class="fas fa-arrow-left"></i> Back</button>
+    <span id="inv-filterlabel" style="font-size:13px;color:#64748b;font-weight:600"></span>
+    <button onclick="location.href='inventory.html'" style="background:none;border:none;color:#C8102E;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Clear filter</button>
+  </div>
   <div class="toolbar">
     <input type="text" class="tb-input" id="search" placeholder="Search reg, make, model..." oninput="renderTable()">
     <select class="tb-select" id="f-stage" onchange="renderTable()">
@@ -499,9 +505,29 @@ function buildLiveVehicles(){
     var ready = isReadyForSale(v.stockNo);
     var out = Object.assign({}, v);
     if (live) { out.workflowStage = live.name; if (live.enteredAt) out.stageStarted = live.enteredAt; }
-    if (ready) { out.readyForSale = true; out.readyForSaleAt = getReadyDate(v.stockNo); if (out.status!=='Sold') out.status = 'Ready for Sale'; }
+    // Sold register (same source the dashboard counts) — overlay by registration
+    // so the inventory Sold filter matches the dashboard Sold tile exactly.
+    var regU = (v.registration||'').toUpperCase();
+    if (regU && INV_SOLD_BY_REG[regU]) { out.status='Sold'; out.workflowStage='Sold'; }
+    else if (ready) { out.readyForSale = true; out.readyForSaleAt = getReadyDate(v.stockNo); if (out.status!=='Sold') out.status = 'Ready for Sale'; }
     return out;
   });
+}
+// Sold register: regs confirmed sold via the sale flow OR live-status Sold —
+// loaded from Firestore so inventory agrees with the dashboard's Sold count.
+var INV_SOLD_BY_REG = {};
+function _invLoadSoldRegister(){
+  if (typeof FS==='undefined' || !FS) return;
+  try {
+    FS.collection('sales').onSnapshot(function(snap){
+      snap.forEach(function(d){ var x=d.data()||{}; var r=(x.reg||d.id||'').toUpperCase(); if(r && x.status==='Sold') INV_SOLD_BY_REG[r]=1; });
+      vehicles = buildLiveVehicles(); renderTable();
+    }, function(){});
+    FS.collection('vehicles').onSnapshot(function(snap){
+      snap.forEach(function(d){ var x=d.data()||{}; var r=(x.registration||d.id||'').toUpperCase(); if(r && x.status==='Sold') INV_SOLD_BY_REG[r]=1; });
+      vehicles = buildLiveVehicles(); renderTable();
+    }, function(){});
+  } catch(e){}
 }
 let vehicles = buildLiveVehicles();
 var _specialFilter = '';   // 'overdue' | 'urgent' | 'mot' — set from the dashboard link
@@ -675,8 +701,18 @@ document.addEventListener("DOMContentLoaded", function() {
     if (p.get('noprice')==='1' && document.getElementById('f-no-price')) document.getElementById('f-no-price').value = 'yes';
     // Computed filters passed from the dashboard tiles (no dropdown) — held in a flag.
     _specialFilter = (p.get('filter') || '').toLowerCase();
+    // Show the back bar + a readable label when we arrived via a card/filter.
+    var hasFilter = p.get('status')||p.get('stage')||p.get('noprice')||p.get('filter');
+    if (hasFilter){
+      var labels={instock:'In Stock',ready:'Ready for Sale',readyforsale:'Ready for Sale',prep:'Prep for Sale',prepforsale:'Prep for Sale',sold:'Sold',offsite:'Off-site',reserved:'Reserved',overdue:'Overdue',urgent:'Urgent',mot:'MOT due / expired',archived:'Archived'};
+      var lbl = labels[_specialFilter] || p.get('stage') || p.get('status') || (p.get('noprice')?'No price':'Filtered');
+      var bb=document.getElementById('inv-backbar'), fl=document.getElementById('inv-filterlabel');
+      if (bb) bb.style.display='flex';
+      if (fl) fl.textContent='Showing: '+lbl;
+    }
   } catch(e){}
   renderTable();
+  _invLoadSoldRegister();   // keep inventory's Sold set in sync with the dashboard
   // Pull live workflow + vehicle data from Firestore, then rebuild the live
   // stages and re-render — so a van moved to Advertising/Sold elsewhere shows.
   if (window.CE_LIVE) {
@@ -782,6 +818,6 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=nov26t"></script>
+<script src="mobile-menu.js?v=nov26w"></script>
 </body>
 </html>
