@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=nov26qb">
+<link rel="manifest" href="staff-manifest.json?v=nov26rb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -45,19 +45,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEye Nov 26q — Staff App</title>
+<title>CapEye Nov 26r — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26q"></script>
-<script src="./ac-data.js?v=nov26q"></script>
-<script src="firebase-init.js?v=nov26q"></script>
-<script src="jobs-sync.js?v=nov26q"></script>
+<script src="firebase-config.js?v=nov26r"></script>
+<script src="./ac-data.js?v=nov26r"></script>
+<script src="firebase-init.js?v=nov26r"></script>
+<script src="jobs-sync.js?v=nov26r"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26q"></script>
-<script src="notifications-sync.js?v=nov26q"></script>
+<script src="notifications.js?v=nov26r"></script>
+<script src="notifications-sync.js?v=nov26r"></script>
 <style>
 :root{
   --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
@@ -1519,7 +1519,38 @@ function _acAnswer(q){
     var rfs = all.filter(function(v){ return _acStageOf(v)==='Ready for Sale'; });
     return { say: rfs.length+' ready for sale.', html:_acListCard('Ready for Sale', rfs) };
   }
-  if (/how many.*(stock|total|vehicles|vans)|total stock/.test(low)){
+  // 6d) MILEAGE / PRICE / MAKE-MODEL filters (works without the AI).
+  (function(){})();
+  var mileMax=null, mileMin=null, priceMax=null, priceMin=null;
+  var num=function(s){ return parseInt(String(s).replace(/[,k]/gi,function(x){return x.toLowerCase()==='k'?'000':'';}).replace(/[^0-9]/g,''),10); };
+  // "under/less than/below 30000 miles"  (also handles 30k)
+  var mUnder=low.match(/(?:under|less than|below|up to|max)\s*£?\s*([\d.,k]+)\s*(miles|mile|k)?/);
+  var mOver =low.match(/(?:over|more than|above|at least|min)\s*£?\s*([\d.,k]+)\s*(miles|mile|k)?/);
+  var mentionsMiles=/mile|mileage/.test(low);
+  var mentionsPrice=/£|price|cost|cheaper|under £|budget/.test(low);
+  if (mUnder){ var vU=num(mUnder[1]); if(mUnder[2]||mentionsMiles||!mentionsPrice) mileMax=vU; else priceMax=vU; }
+  if (mOver){ var vO=num(mOver[1]); if(mOver[2]||mentionsMiles||!mentionsPrice) mileMin=vO; else priceMin=vO; }
+  // a make/model mentioned?
+  var MAKES=['ford','vauxhall','mercedes','mercedes-benz','citroen','peugeot','renault','volkswagen','vw','nissan','toyota','iveco','maxus','fiat','kgm','bmw','ducati','isuzu'];
+  var mk=null; MAKES.forEach(function(x){ if(low.indexOf(x)>-1) mk=x; });
+  var colourW=null; ['white','black','grey','gray','silver','blue','red','green'].forEach(function(c){ if(low.indexOf(c)>-1)colourW=c; });
+  if (mileMax!=null||mileMin!=null||priceMax!=null||priceMin!=null||mk||colourW){
+    var res=all.filter(function(v){
+      if (mileMax!=null && !(Number(v.mileage)<=mileMax)) return false;
+      if (mileMin!=null && !(Number(v.mileage)>=mileMin)) return false;
+      if (priceMax!=null && !(Number(v.price)<=priceMax)) return false;
+      if (priceMin!=null && !(Number(v.price)>=priceMin)) return false;
+      if (mk && String(v.make||'').toLowerCase().indexOf(mk==='vw'?'volkswagen':mk)<0) return false;
+      if (colourW && String(v.colour||'').toLowerCase().indexOf(colourW==='gray'?'grey':colourW)<0) return false;
+      return true;
+    });
+    var bits=[]; if(colourW)bits.push(colourW); if(mk)bits.push(mk); bits.push('vehicle'+(res.length===1?'':'s'));
+    if(mileMax!=null)bits.push('under '+mileMax.toLocaleString()+' mi'); if(mileMin!=null)bits.push('over '+mileMin.toLocaleString()+' mi');
+    if(priceMax!=null)bits.push('under £'+priceMax.toLocaleString()); if(priceMin!=null)bits.push('over £'+priceMin.toLocaleString());
+    return { say: res.length+' '+bits.join(' '), html:_acListCard('Results', res) };
+  }
+
+  if (/how many.*(stock|total|vehicles|vans)|total stock|whole stock/.test(low)){
     var inst = all.filter(function(v){ return (v.status||'In Stock')==='In Stock'; });
     return { say: inst.length+' vehicles in stock.', html:_acListCard('In stock', inst) };
   }
@@ -1615,7 +1646,11 @@ function _acRunFilter(f){
   var all=_acAll(); var S=function(x){return String(x||'').toLowerCase();};
   function yearOf(v){ var m=String(v.registration||'').match(/\b(\d{2})\b/); if(m){ var n=+m[1]; return n>=50?2000+n:2000+n; } return null; } // rough from plate
   return all.filter(function(v){
-    if (f.reg && _acNormReg(v.registration)!==_acNormReg(f.reg)) return false;
+    // Reg match is fuzzy (space/case-insensitive, O/0 & I/1 swaps) so an AI- or
+    // voice-supplied reg still lands on the right vehicle.
+    if (f.reg){ var want=_acNormReg(f.reg), got=_acNormReg(v.registration);
+      var wA=want.replace(/O/g,'0').replace(/I/g,'1'), gA=got.replace(/O/g,'0').replace(/I/g,'1');
+      if (got!==want && gA!==wA && got.indexOf(want)<0 && want.indexOf(got)<0) return false; }
     if (f.make && S(v.make).indexOf(S(f.make))<0) return false;
     if (f.model && S(v.model).indexOf(S(f.model))<0) return false;
     if (f.variant && S(v.variant).indexOf(S(f.variant))<0) return false;
@@ -1801,10 +1836,15 @@ function acAsk(q){
       if((parsed.intent==='staff')){ var list=_acStaffList(); if(parsed.dept){ list=list.filter(function(s){ return (s.dept||'').toLowerCase().indexOf(parsed.dept.toLowerCase())>-1 || (s.role||'').toLowerCase().indexOf(parsed.dept.toLowerCase())>-1; }); } finish((parsed.speak||'{n} staff.').replace('{n}',list.length), _acStaffCard(parsed.dept?(parsed.dept+' team'):'The team', list)); return; }
       if(parsed.filter){
         var vlist=_acRunFilter(parsed.filter);
-        if(parsed.intent==='vehicle' && vlist.length){ finish(vlist[0].registration+' — '+(vlist[0].make||'')+' '+(vlist[0].model||'')+' — is at '+_acStageOf(vlist[0])+(vlist[0].location?(', '+vlist[0].location):'')+'.', _acVehicleCard(vlist[0])); return; }
+        // If the AI meant a specific vehicle but the reg didn't match, try the
+        // fuzzy finder on the raw question before giving up.
+        if(parsed.intent==='vehicle' && !vlist.length){ var fv=_acFindVehicle(q); if(fv){ finish(fv.registration.trim()+' — '+(fv.make||'')+' '+(fv.model||'')+' — is at '+_acStageOf(fv)+(fv.location?(', '+fv.location):'')+'.', _acVehicleCard(fv)); return; } }
+        if(parsed.intent==='vehicle' && vlist.length){ var v0=vlist[0]; finish(v0.registration.trim()+' — '+(v0.make||'')+' '+(v0.model||'')+' — is at '+_acStageOf(v0)+(v0.location?(', '+v0.location):'')+'.', _acVehicleCard(v0)); return; }
         finish((parsed.speak||'{n} vehicles.').replace('{n}', vlist.length), _acListCard('Results', vlist)); return;
       }
     }
+    // No AI result (or no key) → the local engine, which now handles reg lookups,
+    // mileage/price filters, make/colour, stages, locations, tasks and staff.
     var ans=_acAnswer(q); finish(ans.say, ans.html);
   }
   _acGeminiParse(q).then(route).catch(function(){ route(null); });
@@ -3242,7 +3282,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov26q';   // bump each release
+var CE_APP_VERSION = 'Nov26r';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
