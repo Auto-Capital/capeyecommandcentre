@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=nov26wb">
+<link rel="manifest" href="staff-manifest.json?v=nov26xb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -45,19 +45,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEye Nov 26w — Staff App</title>
+<title>CapEye Nov 26x — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26w"></script>
-<script src="./ac-data.js?v=nov26w"></script>
-<script src="firebase-init.js?v=nov26w"></script>
-<script src="jobs-sync.js?v=nov26w"></script>
+<script src="firebase-config.js?v=nov26x"></script>
+<script src="./ac-data.js?v=nov26x"></script>
+<script src="firebase-init.js?v=nov26x"></script>
+<script src="jobs-sync.js?v=nov26x"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26w"></script>
-<script src="notifications-sync.js?v=nov26w"></script>
+<script src="notifications.js?v=nov26x"></script>
+<script src="notifications-sync.js?v=nov26x"></script>
 <style>
 :root{
   --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
@@ -330,10 +330,6 @@ html,
         <div id="dashNewTask" style="display:none;margin-bottom:10px">
           <button onclick="openNewTask()" style="width:100%;background:#0d9488;color:#fff;border:none;border-radius:14px;padding:14px 10px;font-size:15px;font-weight:800;cursor:pointer"><i class="fas fa-plus"></i> New Task — assign to staff</button>
         </div>
-        <!-- Full-access only: Ask Cappy AI assistant -->
-        <div id="dashAskCap" style="display:none;margin-bottom:18px">
-          <button onclick="openAskCap()" style="width:100%;background:linear-gradient(135deg,#001a4d,#0a2a66);color:#fff;border:none;border-radius:14px;padding:12px 10px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px"><img src="'+ACE_ICON+'" style="width:26px;height:26px;border-radius:50%" alt=""> Ask ACE</button>
-        </div>
 
         <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Your Tasks</div>
         <div id="dashTasks"></div>
@@ -410,15 +406,18 @@ html,
       <i class="fas fa-tasks"></i><span>Tasks</span>
       <div class="nav-badge" id="taskBadge" style="display:none">0</div>
     </div>
+    <!-- Ask ACE — centre, raised, managers/admins only (shown via ceAmFull) -->
+    <div id="nav-ace" onclick="openAskCap()" style="display:none;flex-direction:column;align-items:center;gap:3px;cursor:pointer;margin-top:-18px">
+      <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#001a4d,#0a2a66);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,26,77,.4);border:3px solid #fff">
+        <img id="nav-ace-icon" src="" style="width:46px;height:46px;border-radius:50%" alt="ACE">
+      </div>
+      <span style="font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#001a4d">Ask ACE</span>
+    </div>
     <div class="nav-item" id="nav-inspect" onclick="openVehicleFinder('inspect')">
       <i class="fas fa-clipboard-check"></i><span>Intake</span>
     </div>
     <div class="nav-item" id="nav-signoff" onclick="showScreen('signoff')">
       <i class="fas fa-pen"></i><span>Sign Off</span>
-    </div>
-    <!-- Ask ACE — managers/admins only (shown via ceAmFull on load) -->
-    <div class="nav-item" id="nav-ace" onclick="openAskCap()" style="display:none">
-      <i class="fas fa-robot" id="nav-ace-icon"></i><span>AC</span>
     </div>
   </div>
 </div>
@@ -887,17 +886,11 @@ function buildDash() {
   // New Task button: full-access people only.
   var ntWrap = document.getElementById('dashNewTask');
   if (ntWrap) ntWrap.style.display = ceAmFull() ? 'block' : 'none';
-  // Ask ACE voice assistant: managers / admins only.
-  var acWrap = document.getElementById('dashAskCap');
-  if (acWrap) acWrap.style.display = ceAmFull() ? 'block' : 'none';
-  // Ask ACE bottom-nav tab (managers only) + swap its icon to the ACE avatar.
+  // Ask ACE centre button (managers only) + set its icon to the ACE avatar.
   var aceTab = document.getElementById('nav-ace');
   if (aceTab) aceTab.style.display = ceAmFull() ? 'flex' : 'none';
   var aceIco = document.getElementById('nav-ace-icon');
-  if (aceIco && typeof ACE_ICON!=='undefined' && aceIco.tagName==='I'){
-    var img=document.createElement('img'); img.src=ACE_ICON; img.id='nav-ace-icon'; img.alt='ACE';
-    img.style.cssText='width:24px;height:24px;border-radius:50%'; aceIco.replaceWith(img);
-  }
+  if (aceIco && typeof ACE_ICON!=='undefined' && (aceIco.getAttribute('src')||'').indexOf('data:')<0){ aceIco.src = ACE_ICON; }
 
   // Show up to 3 pending tasks on dash
   document.getElementById('dashTasks').innerHTML = pending.slice(0,3).map(t=>renderTaskCard(t,true)).join('')
@@ -1688,16 +1681,23 @@ function _acRunFilter(f){
 }
 
 // Speak a line — ElevenLabs if a key+voice is set, else the browser voice.
+var _acAudioEl=null;
 function _acSpeak(text){
   if(!text) return;
+  try { if('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e){}
+  try { if(_acAudioEl){ _acAudioEl.pause(); _acAudioEl=null; } } catch(e){}
   var tts=_acGetTTS();
   if (tts.key && tts.voice){
     try {
-      fetch('https://api.elevenlabs.io/v1/text-to-speech/'+tts.voice,{method:'POST',
-        headers:{'xi-api-key':tts.key,'Content-Type':'application/json'},
+      fetch('https://api.elevenlabs.io/v1/text-to-speech/'+tts.voice+'?optimize_streaming_latency=2',{method:'POST',
+        headers:{'xi-api-key':tts.key,'Content-Type':'application/json','Accept':'audio/mpeg'},
         body:JSON.stringify({text:text,model_id:'eleven_turbo_v2_5',voice_settings:{stability:0.5,similarity_boost:0.75}})})
-        .then(function(r){ return r.ok?r.blob():null; })
-        .then(function(b){ if(!b){ _acBrowserSpeak(text); return; } var a=new Audio(URL.createObjectURL(b)); a.play(); })
+        .then(function(r){ if(!r.ok) throw new Error('tts '+r.status); return r.blob(); })
+        .then(function(b){
+          var url=URL.createObjectURL(b); _acAudioEl=new Audio(url); _acAudioEl.volume=1;
+          var pr=_acAudioEl.play();
+          if(pr&&pr.catch) pr.catch(function(){ _acBrowserSpeak(text); });  // blocked → browser voice
+        })
         .catch(function(){ _acBrowserSpeak(text); });
       return;
     } catch(e){}
@@ -1805,18 +1805,35 @@ function _acBubbleHTML(role, html){
 function _acChip(t){ return '<button onclick="acAsk(this.textContent)" style="background:#eef2ff;color:#3730a3;border:none;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;text-align:left">'+t+'</button>'; }
 function closeAskCap(){ try{ if(_acRecog&&_acListening)_acRecog.stop(); }catch(e){} try{ if('speechSynthesis'in window)window.speechSynthesis.cancel(); }catch(e){} _acListening=false; _acSidebar=false; document.getElementById('appSaleOverlay').style.display='none'; }
 
+// Unlock audio playback on a user gesture (mobile blocks autoplay otherwise).
+// Called on every mic tap so the spoken reply can play when it arrives later.
+var _acAudioUnlocked=false;
+function _acUnlockAudio(){
+  if(_acAudioUnlocked) return;
+  try {
+    if('speechSynthesis' in window){ var u=new SpeechSynthesisUtterance(''); u.volume=0; window.speechSynthesis.speak(u); }
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){ if(!window._acCtx) window._acCtx=new AC(); if(window._acCtx.state==='suspended') window._acCtx.resume(); }
+  } catch(e){}
+  _acAudioUnlocked=true;
+}
+function _acResetMicBtn(){ var b=document.getElementById('acMicBtn'); if(b){b.style.background='#C8102E';b.innerHTML='<i class="fas fa-microphone"></i>';} }
 function acToggleListen(){
+  _acUnlockAudio();  // the tap is our chance to enable spoken replies
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ _acAddMsg('cappy','Voice isn\'t supported on this device — please type your question.'); return; }
-  if(_acListening){ try{_acRecog.stop();}catch(e){} return; }
-  _acRecog=new SR(); _acRecog.lang='en-GB'; _acRecog.interimResults=true;
-  var finalText='';
+  // If already listening, stop (toggle off).
+  if(_acListening){ try{_acRecog.stop();}catch(e){} _acListening=false; _acResetMicBtn(); return; }
+  // Fresh recognition object each time, with all handlers, so it works repeatedly.
+  try { if(_acRecog){ _acRecog.onresult=_acRecog.onend=_acRecog.onerror=_acRecog.onstart=null; _acRecog.abort(); } } catch(e){}
+  _acRecog=new SR(); _acRecog.lang='en-GB'; _acRecog.interimResults=true; _acRecog.continuous=false; _acRecog.maxAlternatives=1;
+  var finalText='', gotResult=false;
   _acRecog.onstart=function(){ _acListening=true; var b=document.getElementById('acMicBtn'); if(b){b.style.background='#16a34a';b.innerHTML='<i class="fas fa-ear-listen"></i>';} };
-  _acRecog.onresult=function(e){ var t=''; for(var i=0;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal)finalText=t; }
-    var inp=document.getElementById('acTextInput'); if(inp)inp.value=t; };
-  _acRecog.onerror=function(ev){ if(ev.error==='not-allowed') _acAddMsg('cappy','I need microphone access — tap Allow, or just type.'); };
-  _acRecog.onend=function(){ _acListening=false; var b=document.getElementById('acMicBtn'); if(b){b.style.background='#C8102E';b.innerHTML='<i class="fas fa-microphone"></i>';} if(finalText)acAsk(finalText); };
-  try{_acRecog.start();}catch(e){}
+  _acRecog.onresult=function(e){ gotResult=true; var t=''; for(var i=0;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal)finalText=t; }
+    if(!finalText) finalText=t; var inp=document.getElementById('acTextInput'); if(inp)inp.value=t; };
+  _acRecog.onerror=function(ev){ _acListening=false; _acResetMicBtn(); if(ev.error==='not-allowed'||ev.error==='service-not-allowed') _acAddMsg('cappy','I need microphone access — tap Allow in the browser, or just type your question.'); };
+  _acRecog.onend=function(){ _acListening=false; _acResetMicBtn(); var q=(finalText||'').trim(); if(q) acAsk(q); };
+  try{ _acRecog.start(); }catch(e){ _acListening=false; _acResetMicBtn(); }
 }
 
 // Save a message to the current chat + append to the DOM.
@@ -3309,7 +3326,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov26w';   // bump each release
+var CE_APP_VERSION = 'Nov26x';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
