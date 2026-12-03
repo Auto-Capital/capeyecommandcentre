@@ -46,9 +46,10 @@
         '<div id="ceQrBox" style="display:inline-block;padding:14px;background:#fff;border:2px solid #001a4d;border-radius:14px"></div>'+
         '<div style="font-size:11px;color:#94a3b8;margin-top:10px;word-break:break-all" id="ceQrUrl"></div>'+
         '<div style="margin-top:12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#9a3412;font-weight:600">⚠ Should any scanned details not match the vehicle, please report to management.</div>'+
-        '<div style="display:flex;gap:8px;margin-top:16px">'+
-          '<button id="ceQrPrint" style="flex:1;background:#001a4d;color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:13px;cursor:pointer"><i class="fas fa-print"></i> Print label</button>'+
-          '<button id="ceQrDownload" style="flex:1;background:#0d9488;color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:13px;cursor:pointer"><i class="fas fa-download"></i> Download</button>'+
+        '<button id="ceQrPoster" style="width:100%;margin-top:16px;background:#001a4d;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:800;font-size:14px;cursor:pointer"><i class="fas fa-file-pdf"></i> Print Vehicle Poster (A4)</button>'+
+        '<div style="display:flex;gap:8px;margin-top:8px">'+
+          '<button id="ceQrPrint" style="flex:1;background:#f1f5f9;color:#334155;border:none;border-radius:10px;padding:10px;font-weight:700;font-size:12px;cursor:pointer"><i class="fas fa-tag"></i> Small label</button>'+
+          '<button id="ceQrDownload" style="flex:1;background:#f1f5f9;color:#334155;border:none;border-radius:10px;padding:10px;font-weight:700;font-size:12px;cursor:pointer"><i class="fas fa-download"></i> QR only</button>'+
         '</div>'+
         '<button id="ceQrOpen" style="width:100%;margin-top:8px;background:#f1f5f9;color:#334155;border:none;border-radius:10px;padding:10px;font-weight:700;font-size:12px;cursor:pointer"><i class="fas fa-up-right-from-square"></i> Open history page</button>'+
       '</div>'+
@@ -74,9 +75,50 @@
       } catch(e){ box.innerHTML='<div style="font-size:12px;color:#ef4444;padding:20px">QR error.</div>'; }
     });
     document.getElementById('ceQrOpen').onclick=function(){ window.open(url,'_blank'); };
+    document.getElementById('ceQrPoster').onclick=function(){ _printPosterA4(reg, extra, url); };
     document.getElementById('ceQrPrint').onclick=function(){ _printLabel(reg, extra, url); };
     document.getElementById('ceQrDownload').onclick=function(){ _download(reg); };
   };
+
+  // FULL A4 VEHICLE POSTER — branded, full-size, for the vehicle window.
+  // This is the default/primary print action.
+  function _printPosterA4(reg, extra, url){
+    var box=document.getElementById('ceQrBox');
+    var cv=box?box.querySelector('canvas'):null, img=box?box.querySelector('img'):null;
+    var qrSrc = cv ? cv.toDataURL('image/png') : (img?img.src:'');
+    var make=(extra.make||''), model=(extra.model||''), variant=(extra.variant||'');
+    var mm=(make+' '+model+(variant?(' '+variant):'')).trim();
+    var w=window.open('','_blank');
+    if(!w){ alert('Please allow pop-ups to print the poster.'); return; }
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>CapEYE · '+(reg||'')+'</title><style>'+
+      '@page{ size:A4 portrait; margin:0 }*{box-sizing:border-box}'+
+      'html,body{margin:0;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#0f172a}'+
+      '.sheet{width:210mm;min-height:297mm;margin:0 auto;padding:22mm 18mm;display:flex;flex-direction:column}'+
+      '.hd{display:flex;align-items:center;gap:16px;border-bottom:4px solid #001a4d;padding-bottom:18px}'+
+      '.logo{width:78px;height:78px;border-radius:16px;background:#001a4d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;letter-spacing:-1px;flex:none}'+
+      '.hd .t{font-size:32px;font-weight:800;color:#001a4d;line-height:1}'+
+      '.hd .s{font-size:14px;color:#64748b;font-weight:700;margin-top:5px;text-transform:uppercase;letter-spacing:1.5px}'+
+      '.plate{font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:14px 28px;border-radius:10px;font-size:46px;letter-spacing:2px;display:inline-block;margin:30px 0 8px}'+
+      '.mm{font-size:26px;font-weight:700;color:#1e293b;margin-bottom:6px}'+
+      '.scan{text-align:center;margin:30px 0 6px;font-size:26px;font-weight:800;color:#001a4d}'+
+      '.sub{text-align:center;font-size:15px;color:#64748b;margin-bottom:14px}'+
+      '.qrwrap{text-align:center}.qrbox{display:inline-block;padding:22px;border:4px solid #001a4d;border-radius:22px}'+
+      '.qrbox img{width:360px;height:360px;display:block}'+
+      '.url{text-align:center;font-size:13px;color:#94a3b8;margin-top:14px;word-break:break-all}'+
+      '.note{margin-top:auto;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:18px;font-size:15px;color:#9a3412;text-align:center;font-weight:700}'+
+      '.foot{margin-top:18px;text-align:center;font-size:12px;color:#94a3b8}'+
+      '</style></head><body><div class="sheet">'+
+      '<div class="hd"><div class="logo">AC</div><div><div class="t">Auto Capital</div><div class="s">Vehicle History Record</div></div></div>'+
+      '<div style="text-align:center"><div class="plate">'+(reg||'')+'</div>'+(mm?'<div class="mm">'+mm+'</div>':'')+'</div>'+
+      '<div class="scan">Please Scan Below for Vehicle Status</div>'+
+      '<div class="sub">Scan anytime for this vehicle’s live preparation status, history &amp; photos</div>'+
+      '<div class="qrwrap"><div class="qrbox">'+(qrSrc?'<img src="'+qrSrc+'">':'<div style="width:360px;height:360px;display:flex;align-items:center;justify-content:center;color:#94a3b8">QR unavailable</div>')+'</div></div>'+
+      '<div class="url">'+(url||'')+'</div>'+
+      '<div class="note">⚠ Should any of the details scanned not match the vehicle, please report to management immediately.</div>'+
+      '<div class="foot">Generated by CapEYE · Auto Capital · '+new Date().toLocaleString('en-GB')+'</div>'+
+      '</div><scr'+'ipt>setTimeout(function(){window.print();},250);<\/scr'+'ipt></body></html>');
+    w.document.close();
+  }
 
   // Download the QR as a PNG.
   function _download(reg){

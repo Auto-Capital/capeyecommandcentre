@@ -2,7 +2,7 @@
 <!-- CapEye Auto Capital — PUBLIC read-only vehicle history (QR target).
      No login. Reads the vehicles + workflows Firestore collections and renders
      a complete, branded rundown for one registration: details, workflow
-     timeline, all photos, inspection summary and job history. Nov27p. -->
+     timeline, all photos, inspection summary and job history. Dec03a. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -95,6 +95,7 @@
 <!-- Firebase (compat) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script>
 /* --- config (same project as the app) --- */
 var FIREBASE_CONFIG = {
@@ -114,8 +115,21 @@ var STAGES=[
 ];
 function stageColor(nm){ var s=STAGES.find(function(x){return x.name===nm;}); return s?s.color:'#64748b'; }
 
-var FS=null;
-try{ firebase.initializeApp(FIREBASE_CONFIG); FS=firebase.firestore(); }catch(e){ console.warn(e); }
+var FS=null, AUTH=null;
+try{ firebase.initializeApp(FIREBASE_CONFIG); FS=firebase.firestore(); try{ AUTH=firebase.auth(); }catch(e){} }catch(e){ console.warn(e); }
+
+// Sign in anonymously (like the rest of the app) BEFORE reading Firestore, then
+// run cb(). Reads were failing for public scans because this page never
+// authenticated. If sign-in isn't available we still try the read.
+function _ensureAuth(cb){
+  if(!AUTH){ cb(); return; }
+  if(AUTH.currentUser){ cb(); return; }
+  var done=false;
+  AUTH.signInAnonymously().then(function(){ if(!done){ done=true; cb(); } })
+    .catch(function(err){ console.warn('anon sign-in failed', err); if(!done){ done=true; cb(); } });
+  // Safety: if auth is slow, proceed anyway after 4s so the page never hangs.
+  setTimeout(function(){ if(!done){ done=true; cb(); } }, 4000);
+}
 
 function qp(n){ try{ return new URLSearchParams(location.search).get(n); }catch(e){ return null; } }
 function normReg(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
@@ -128,7 +142,7 @@ document.getElementById('genAt').textContent=new Date().toLocaleString('en-GB');
 
 var REG=qp('reg')||qp('r')||'';
 if(!REG){ fail('No vehicle specified. This page is opened by scanning a vehicle QR code.'); }
-else { load(normReg(REG)); }
+else { _ensureAuth(function(){ load(normReg(REG)); }); }
 
 function fail(msg){ document.getElementById('content').innerHTML='<div class="sec" style="text-align:center;padding:40px 20px"><i class="fas fa-triangle-exclamation" style="font-size:34px;color:var(--ink3)"></i><div style="font-weight:700;margin-top:12px;font-size:16px">'+esc(msg)+'</div></div>'; }
 
@@ -136,9 +150,14 @@ function load(reg){
   if(!FS){ fail('Unable to connect right now. Please try again shortly.'); return; }
   // Find the vehicle doc (keyed by registration). Try exact then scan.
   FS.collection('vehicles').get().then(function(snap){
-    var veh=null, normWant=reg;
-    snap.forEach(function(doc){ var d=doc.data()||{}; if(normReg(d.registration||doc.id)===normWant) veh=d; });
-    if(!veh){ fail('Vehicle '+esc(REG)+' was not found in the Auto Capital records.'); return; }
+    var veh=null, normWant=reg, count=0;
+    snap.forEach(function(doc){ count++; var d=doc.data()||{}; if(normReg(d.registration||doc.id)===normWant) veh=d; });
+    if(!veh){
+      // Distinguish a connection/permission problem (no docs at all) from a
+      // genuine "reg not on record" so staff can tell what's going on.
+      if(count===0){ fail('Unable to load records right now. Please check your connection and try again.'); return; }
+      fail('Vehicle '+esc(REG)+' was not found in the Auto Capital records.'); return;
+    }
     // Pull its workflow (keyed by stockNo)
     var stock=String(veh.stockNo||'');
     if(!stock){ render(veh,{}); return; }
