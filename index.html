@@ -31,7 +31,7 @@
   } catch(e){}
 })();
 </script>
-<title>CapEye Dec03d — Dashboard</title>
+<title>CapEye Dec03e — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -53,11 +53,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec03d"></script>
-<script src="ac-data.js?v=Dec03d"></script>
-<script src="firebase-init.js?v=Dec03d"></script>
-<script src="jobs-sync.js?v=Dec03d"></script>
-<script src="live-sync.js?v=Dec03d"></script>
+<script src="firebase-config.js?v=Dec03e"></script>
+<script src="ac-data.js?v=Dec03e"></script>
+<script src="firebase-init.js?v=Dec03e"></script>
+<script src="jobs-sync.js?v=Dec03e"></script>
+<script src="live-sync.js?v=Dec03e"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -70,8 +70,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec03d"></script>
-<script src="notifications-sync.js?v=Dec03d"></script>
+<script src="notifications.js?v=Dec03e"></script>
+<script src="notifications-sync.js?v=Dec03e"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -279,7 +279,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec03d">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec03e">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -1183,7 +1183,51 @@ document.addEventListener('DOMContentLoaded', function() {
   buildStockSummary();
   buildOverdue();
   buildReadyForSale();
+  // Make every vehicle the back-office knows about scannable: push any that
+  // aren't yet in the Firestore 'vehicles' collection (the QR history page
+  // reads from there). Runs quietly in the background, once per load.
+  setTimeout(_ceSyncVehiclesToCloud, 2500);
 });
+
+// ── SYNC ALL VEHICLES TO FIRESTORE (so QR history finds every vehicle) ──
+function _ceSyncVehiclesToCloud(){
+  try {
+    if (typeof FS==='undefined' || !FS) return;
+    var list = _acBaseVehicles().filter(function(v){ return v && v.registration; });
+    if (!list.length) return;
+    // Read what's already in Firestore, then write only the missing ones.
+    FS.collection('vehicles').get().then(function(snap){
+      var have = {};
+      snap.forEach(function(d){ var r=((d.data()||{}).registration||d.id||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(r) have[r]=1; });
+      var missing = list.filter(function(v){ return !have[(v.registration||'').toUpperCase().replace(/[^A-Z0-9]/g,'')]; });
+      if (!missing.length) { console.log('[CapEye] All vehicles already in cloud.'); return; }
+      console.log('[CapEye] Syncing '+missing.length+' vehicle(s) to cloud so QR scans work…');
+      var i = 0;
+      (function writeNext(){
+        if (i >= missing.length) { console.log('[CapEye] Vehicle sync complete.'); return; }
+        var batch = missing.slice(i, i+50); i += 50;
+        batch.forEach(function(v){
+          try {
+            var doc = {
+              registration: v.registration,
+              stockNo: v.stockNo || '',
+              make: v.make || '', model: v.model || '', variant: v.variant || '',
+              colour: v.colour || '', mileage: v.mileage || '',
+              status: v.status || 'In Stock',
+              workflowStage: v.workflowStage || 'Intake',
+              price: v.price || 0,
+              location: v.location || '',
+              mot: v.mot || '',
+              syncedAt: Date.now()
+            };
+            FS.collection('vehicles').doc(String(v.registration)).set(doc, {merge:true}).catch(function(){});
+          } catch(e){}
+        });
+        setTimeout(writeNext, 400);   // gentle pacing between batches
+      })();
+    }).catch(function(e){ console.warn('[CapEye] vehicle sync read failed', e); });
+  } catch(e){ console.warn('[CapEye] vehicle sync error', e); }
+}
 
 // ── LAST IMPORT BADGE ─────────────────────────────────────────────
 (function(){
@@ -1243,7 +1287,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=Dec03d"></script>
+<script src="mobile-menu.js?v=Dec03e"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1300,6 +1344,6 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=Dec03d"></script>
+  <script src="ace-widget.js?v=Dec03e"></script>
 </body>
 </html>
