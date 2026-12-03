@@ -31,7 +31,7 @@
   } catch(e){}
 })();
 </script>
-<title>CapEye Nov 26x — Dashboard</title>
+<title>CapEye Nov27m — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -53,11 +53,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27j"></script>
-<script src="ac-data.js?v=Nov27j"></script>
-<script src="firebase-init.js?v=Nov27j"></script>
-<script src="jobs-sync.js?v=Nov27j"></script>
-<script src="live-sync.js?v=Nov27j"></script>
+<script src="firebase-config.js?v=Nov27m"></script>
+<script src="ac-data.js?v=Nov27m"></script>
+<script src="firebase-init.js?v=Nov27m"></script>
+<script src="jobs-sync.js?v=Nov27m"></script>
+<script src="live-sync.js?v=Nov27m"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -70,8 +70,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Nov27j"></script>
-<script src="notifications-sync.js?v=Nov27j"></script>
+<script src="notifications.js?v=Nov27m"></script>
+<script src="notifications-sync.js?v=Nov27m"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -279,7 +279,19 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Nov27j">
+<link rel="stylesheet" href="mobile-responsive.css?v=Nov27m">
+<style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
+.nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
+.nav-link{color:#cfced1 !important}
+.nav-link:hover{background:rgba(255,255,255,.1) !important;color:#fff !important}
+.nav-link.active{background:#e2231a !important;color:#fff !important}
+.nav-div{background:rgba(255,255,255,.15) !important}
+.nav-user{color:#fff !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important}
+.nav-bell{color:#cfced1 !important}.nav-bell:hover{background:rgba(255,255,255,.12) !important;color:#fff !important}
+.nav-import{color:#a3a2a6 !important}
+.nav-mark{background:#e2231a !important}
+.nav-signout{background:rgba(226,35,26,.2) !important;border-color:rgba(226,35,26,.4) !important;color:#ff9a93 !important}
+</style>
 </head>
 <body>
 
@@ -1204,7 +1216,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=Nov27j"></script>
+<script src="mobile-menu.js?v=Nov27m"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1261,6 +1273,6 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=Nov27j"></script>
+  <script src="ace-widget.js?v=Nov27m"></script>
 </body>
 </html>

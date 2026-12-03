@@ -3,7 +3,7 @@
      Branded business summary: vehicle movement, staff productivity, stock &
      inventory position, and vehicles stuck 48h+ in a stage. Click-through to
      the live dashboard. This same layout is rendered server-side by the daily
-     email Cloud Function (functions/). Nov27j. -->
+     email Cloud Function (functions/). Nov27m. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -60,6 +60,18 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   @media print{ .top{box-shadow:none} .cta{display:none} body{background:#fff} }
 </style>
+<style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
+.nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
+.nav-link{color:#cfced1 !important}
+.nav-link:hover{background:rgba(255,255,255,.1) !important;color:#fff !important}
+.nav-link.active{background:#e2231a !important;color:#fff !important}
+.nav-div{background:rgba(255,255,255,.15) !important}
+.nav-user{color:#fff !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important}
+.nav-bell{color:#cfced1 !important}.nav-bell:hover{background:rgba(255,255,255,.12) !important;color:#fff !important}
+.nav-import{color:#a3a2a6 !important}
+.nav-mark{background:#e2231a !important}
+.nav-signout{background:rgba(226,35,26,.2) !important;border-color:rgba(226,35,26,.4) !important;color:#ff9a93 !important}
+</style>
 </head>
 <body>
   <div class="top"><div class="top-in">
@@ -74,7 +86,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="ac-data.js?v=Nov27j"></script>
+<script src="ac-data.js?v=Nov27m"></script>
 <script>
 var FIREBASE_CONFIG = {
   apiKey:"AIzaSyDsQLg2AckX6C0ULPTtKR_qKjPUcoyetos",

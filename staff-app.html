@@ -29,8 +29,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
-<meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=Nov27jb">
+<meta name="theme-color" content="#414042">
+<link rel="manifest" href="staff-manifest.json?v=Nov27mb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -45,35 +45,42 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEye Nov 26x — Staff App</title>
+<title>CapEye Nov27m — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27j"></script>
-<script src="./ac-data.js?v=Nov27j"></script>
-<script src="firebase-init.js?v=Nov27j"></script>
-<script src="jobs-sync.js?v=Nov27j"></script>
+<script src="firebase-config.js?v=Nov27m"></script>
+<script src="./ac-data.js?v=Nov27m"></script>
+<script src="firebase-init.js?v=Nov27m"></script>
+<script src="jobs-sync.js?v=Nov27m"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Nov27j"></script>
-<script src="notifications-sync.js?v=Nov27j"></script>
+<script src="notifications.js?v=Nov27m"></script>
+<script src="notifications-sync.js?v=Nov27m"></script>
 <style>
 :root{
-  --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
+  /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
+     Auto Capital + rainbow-eye accent colours. */
+  --bg:#414042;        /* dark grey app background */
+  --bg2:#ffffff;       /* white cards / tiles */
+  --bg3:#f4f6f9;       /* very light grey (inputs, subtle panels) */
+  --bg4:#eef0f5;
   --border:#e2e6ed;--border2:#c8d0dc;
-  --red:#C8102E;--red2:#a00d24;--red-light:rgba(200,16,46,.07);
-  --blue:#003DA5;--blue2:#002d7a;--blue-light:rgba(0,61,165,.07);
-  --gold:#d4980a;--green:#1a7f37;--green-light:rgba(26,127,55,.07);
-  --orange:#d4600a;--purple:#6d28d9;
-  --text:#0f1923;--text2:#3d4d5c;--muted:#7a8fa6;
-  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.04);
-  --shadow-md:0 4px 12px rgba(0,0,0,.1),0 12px 40px rgba(0,0,0,.07);
-  --card-radius:12px;
+  --red:#e2231a;--red2:#b91c1c;--red-light:rgba(226,35,26,.08);
+  --blue:#2f6cff;--blue2:#1d4fd0;--blue-light:rgba(47,108,255,.08);
+  --gold:#d9a200;--green:#1a7f37;--green-light:rgba(26,127,55,.08);
+  --orange:#ff6a2b;--purple:#6d3cff;
+  /* text: dark on white cards (the cards are white), light on the grey bg via --on-dark */
+  --text:#1b2027;--text2:#3d4d5c;--muted:#7a8fa6;
+  --on-dark:#f3f4f6;--on-dark-muted:#c7c6ca;
+  --shadow:0 1px 3px rgba(0,0,0,.18),0 4px 16px rgba(0,0,0,.14);
+  --shadow-md:0 6px 18px rgba(0,0,0,.3),0 14px 44px rgba(0,0,0,.24);
+  --card-radius:14px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
-.header{background:#fff;border-bottom:2px solid var(--border);padding:0 24px;height:68px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.header{background:#4b4a4c;border-bottom:1px solid var(--border);padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .logo-img{height:40px;width:auto;object-fit:contain;flex-shrink:0}
 .logo-divider{width:1px;height:34px;background:var(--border);flex-shrink:0}
 .logo-area{display:flex;align-items:center;gap:16px}
@@ -105,9 +112,11 @@ html,
 .notif-btn{width:36px;height:36px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;position:relative;color:var(--muted)}
 .notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--bg2)}
 /* SCROLL AREA */
-.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(80px + var(--safe-bottom))}
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + var(--safe-bottom))}
 /* BOTTOM NAV */
-.bottom-nav{background:var(--bg2);border-top:1px solid var(--border);height:calc(72px + var(--safe-bottom));padding-bottom:var(--safe-bottom);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;position:relative;z-index:10}
+/* Bottom nav removed — the dashboard tiles replace it. Kept in DOM (hidden) so
+   any code referencing nav items doesn't error. */
+.bottom-nav{display:none !important}
 .nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px;cursor:pointer;color:var(--muted);transition:all .2s;border-radius:10px;position:relative}
 .nav-item.active{color:var(--red)}
 .nav-item i{font-size:20px}
@@ -198,12 +207,15 @@ html,
 .hero-stat-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
 /* New professional dashboard tiles + function cards */
 .dash-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.dash-tile{background:#fff;border:1px solid var(--border);border-top:3px solid #001a4d;border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:11px}
+.dash-tile{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:11px}
 .dash-tile .dt-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
 .dash-tile .dt-val{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;line-height:1}
 .dash-tile .dt-lbl{font-size:11px;color:var(--muted);font-weight:700}
 .fn-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
-.fn-card{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 8px 13px;cursor:pointer;transition:transform .12s,box-shadow .12s;font-family:inherit}
+.fn-card{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-top:3px solid #c8d0dc;border-radius:16px;padding:15px 8px 13px;cursor:pointer;transition:transform .12s,box-shadow .12s;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.fn-card.b-red{border-top-color:#e2231a}.fn-card.b-blue{border-top-color:#2f6cff}
+.fn-card.b-teal{border-top-color:#0d9488}.fn-card.b-purple{border-top-color:#6d3cff}
+.fn-card.b-orange{border-top-color:#ff6a2b}.fn-card.b-yellow{border-top-color:#d9a200}
 .fn-card:active{transform:scale(.96)}
 .fn-card:hover{box-shadow:0 4px 14px rgba(0,26,77,.1)}
 .fn-ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px}
@@ -307,11 +319,9 @@ html,
 <div class="app-shell" id="appShell" style="display:none">
   <!-- TOPBAR -->
   <div class="topbar">
-    <div class="topbar-logo">
-      <div>
-        <div class="logo-text">CAPEYE</div>
-        <div class="logo-sub">Staff App</div>
-      </div>
+    <div class="topbar-logo" style="display:flex;align-items:center;gap:9px">
+      <img src="capeye-eye.svg" alt="" style="width:40px;height:28px;flex:none">
+      <div class="logo-text" style="color:#fff;letter-spacing:2px"><span style="color:#fff">CAP</span><span style="color:#b7b6b9">EYE</span></div>
     </div>
     <div class="topbar-right">
       <div id="modeBadge" style="display:none;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:8px;margin-right:6px"></div>
@@ -329,9 +339,9 @@ html,
     <!-- DASHBOARD SCREEN -->
     <div class="screen active" id="screenDash">
       <div class="section-pad">
-        <div style="display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#3730a3;font-size:11px;font-weight:800;padding:5px 11px;border-radius:20px;margin-bottom:10px"><span style="width:7px;height:7px;border-radius:50%;background:#f5c518"></span> WELCOME BACK</div>
-        <div id="dashGreeting" style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;margin-bottom:3px;letter-spacing:.3px;line-height:1.05"></div>
-        <div id="dashDate" style="font-size:13px;color:var(--muted);margin-bottom:16px"></div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(247,201,72,.18);color:#f7c948;font-size:11px;font-weight:800;padding:5px 11px;border-radius:20px;margin-bottom:10px"><span style="width:7px;height:7px;border-radius:50%;background:#f5c518"></span> WELCOME BACK</div>
+        <div id="dashGreeting" style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;margin-bottom:3px;letter-spacing:.3px;line-height:1.05;color:var(--on-dark)"></div>
+        <div id="dashDate" style="font-size:13px;color:var(--on-dark-muted);margin-bottom:16px"></div>
 
         <!-- Sign-on status banner -->
         <div id="signStatus" style="margin-bottom:14px"></div>
@@ -339,47 +349,47 @@ html,
         <!-- Count tiles: Tasks pending / Completed -->
         <div id="dashStats" class="dash-tiles"></div>
 
-        <!-- FUNCTION CARD GRID -->
+        <!-- FUNCTION CARD GRID (9 tiles · white cards, coloured borders) -->
         <div class="fn-grid" id="dashFnGrid">
-          <button class="fn-card" id="fnCompleteSale" onclick="openVehicleFinder('sale')">
-            <span class="fn-ic" style="background:#fdeaea;color:#C8102E"><i class="fas fa-file-signature"></i></span>
+          <button class="fn-card b-red" id="fnCompleteSale" onclick="openVehicleFinder('sale')">
+            <span class="fn-ic" style="background:#fdeaea;color:#e2231a"><i class="fas fa-file-signature"></i></span>
             <span class="fn-lbl">Complete Sale</span>
           </button>
-          <button class="fn-card" onclick="openVehicleFinder('inspect')">
-            <span class="fn-ic" style="background:#e7ecf7;color:#001a4d"><i class="fas fa-clipboard-check"></i></span>
+          <button class="fn-card b-blue" onclick="openVehicleFinder('inspect')">
+            <span class="fn-ic" style="background:#e7eeff;color:#2f6cff"><i class="fas fa-clipboard-check"></i></span>
             <span class="fn-lbl">Intake</span>
           </button>
-          <button class="fn-card" onclick="appScanQR()">
-            <span class="fn-ic" style="background:#e6f7f4;color:#0d9488"><i class="fas fa-qrcode"></i></span>
+          <button class="fn-card b-teal" onclick="appScanQR()">
+            <span class="fn-ic" style="background:#e3f7f4;color:#0d9488"><i class="fas fa-qrcode"></i></span>
             <span class="fn-lbl">Scan QR</span>
           </button>
-          <button class="fn-card" id="fnNewTask" onclick="openNewTask()" style="display:none">
-            <span class="fn-ic" style="background:#fff2e3;color:#ea580c"><i class="fas fa-plus"></i></span>
+          <button class="fn-card b-purple" onclick="openVehicleFinder('find')">
+            <span class="fn-ic" style="background:#eee9ff;color:#6d3cff"><i class="fas fa-magnifying-glass"></i></span>
+            <span class="fn-lbl">Find Vehicle</span>
+          </button>
+          <button class="fn-card b-orange" id="fnNewTask" onclick="openNewTask()" style="display:none">
+            <span class="fn-ic" style="background:#fff0e3;color:#ff6a2b"><i class="fas fa-plus"></i></span>
             <span class="fn-lbl">New Task</span>
           </button>
-          <button class="fn-card" id="fnAskAce" onclick="openAskCap()" style="display:none">
-            <span class="fn-ic" id="fnAceIc" style="background:#eef2ff;color:#3730a3;overflow:hidden"><i class="fas fa-robot"></i></span>
+          <button class="fn-card b-purple" id="fnAskAce" onclick="openAskCap()" style="display:none">
+            <span class="fn-ic" id="fnAceIc" style="background:#eee9ff;color:#6d3cff;overflow:hidden"><i class="fas fa-robot"></i></span>
             <span class="fn-lbl">Ask ACE</span>
           </button>
-          <button class="fn-card" onclick="showScreen('tasks')">
-            <span class="fn-ic" style="background:#eaf3ff;color:#2563eb"><i class="fas fa-list-check"></i></span>
+          <button class="fn-card b-blue" onclick="showScreen('tasks')">
+            <span class="fn-ic" style="background:#e7eeff;color:#2f6cff"><i class="fas fa-list-check"></i></span>
             <span class="fn-lbl">My Tasks</span>
           </button>
-        </div>
-
-        <!-- Sign On / Sign Off -->
-        <div class="fn-grid" style="margin-top:2px">
-          <button class="fn-card" onclick="openSignOn()" style="border:1px solid #bbf7d0;background:#f0fdf4">
-            <span class="fn-ic" style="background:#dcfce7;color:#16a34a"><i class="fas fa-right-to-bracket"></i></span>
-            <span class="fn-lbl" style="color:#166534">Sign On</span>
+          <button class="fn-card b-yellow" onclick="location.href='calendar.html'">
+            <span class="fn-ic" style="background:#fdf3d9;color:#d9a200"><i class="fas fa-calendar-days"></i></span>
+            <span class="fn-lbl">Calendar</span>
           </button>
-          <button class="fn-card" onclick="openSignOff()" style="border:1px solid #fecaca;background:#fef2f2">
-            <span class="fn-ic" style="background:#fee2e2;color:#dc2626"><i class="fas fa-right-from-bracket"></i></span>
-            <span class="fn-lbl" style="color:#991b1b">Sign Off</span>
+          <button class="fn-card b-red" onclick="openSignOff()">
+            <span class="fn-ic" style="background:#fde7e6;color:#e2231a"><i class="fas fa-right-from-bracket"></i></span>
+            <span class="fn-lbl" style="color:#b91c1c">Sign Off</span>
           </button>
         </div>
 
-        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:18px 0 10px">Your Tasks</div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--on-dark-muted);margin:18px 0 10px">Your Tasks</div>
         <div id="dashTasks"></div>
 
         <!-- Kept for compatibility (old handlers reference these) -->
@@ -1033,7 +1043,7 @@ function appVehReady(v){
 var FINDER_MODE = 'sale';
 function openVehicleFinder(mode){
   FINDER_MODE = mode || 'sale';
-  var title = FINDER_MODE==='sale' ? 'Complete Sale' : 'Vehicle Intake';
+  var title = FINDER_MODE==='sale' ? 'Complete Sale' : (FINDER_MODE==='find' ? 'Find Vehicle' : 'Vehicle Intake');
   var ov = document.getElementById('appSaleOverlay');
   ov.innerHTML = '<div style="padding:28px 24px 48px;max-width:640px;margin:0 auto">'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">'+
@@ -1945,12 +1955,54 @@ function _acSpeak(text, diag){
   _acBrowserSpeak(text);
 }
 // A one-tap voice test so you can confirm ElevenLabs works before handover.
-function acTestVoice(){
-  _acUnlockAudio();
-  _acVoiceOut=true;
-  var tog=document.getElementById('acVoiceToggle'); if(tog){ tog.style.background='#eef2ff'; tog.style.color='#3730a3'; tog.innerHTML='<i class="fas fa-volume-high"></i>'; }
-  _acSpeak("Hello, this is ACE, your Auto Capital Expert. Voice is working.", true);
+// Full self-test: camera + notifications + voice. Shows a results panel.
+function acTestVoice(){ acTestAll(); }   // keep old name working
+function acTestAll(){
+  var ov=document.getElementById('acTestOverlay');
+  if(!ov){ ov=document.createElement('div'); ov.id='acTestOverlay'; ov.style.cssText='position:fixed;inset:0;background:rgba(2,8,23,.6);z-index:9300;display:flex;align-items:center;justify-content:center;padding:22px'; document.body.appendChild(ov); }
+  ov.style.display='flex';
+  function row(id,label,icon){ return '<div id="'+id+'" style="display:flex;align-items:center;gap:11px;padding:12px 13px;border:1px solid #e4e7ec;border-radius:12px;margin-bottom:9px"><span class="ti" style="width:36px;height:36px;border-radius:9px;background:#f1f5f9;color:#64748b;display:flex;align-items:center;justify-content:center"><i class="fas '+icon+'"></i></span><div style="flex:1"><div style="font-weight:700;font-size:13px;color:#1e293b">'+label+'</div><div class="ts" style="font-size:12px;color:#94a3b8">Checking…</div></div><span class="tr" style="font-size:18px">⏳</span></div>'; }
+  ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:360px;width:100%;overflow:hidden">'+
+    '<div style="background:#001a4d;color:#fff;padding:15px 16px;display:flex;align-items:center;gap:9px"><i class="fas fa-vial"></i><div style="font-weight:800;font-size:15px;flex:1">Device self-test</div><button onclick="_acCloseTest()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:8px;font-size:17px;cursor:pointer">&times;</button></div>'+
+    '<div style="padding:16px">'+
+      row('tCam','Camera','fa-camera')+row('tNotif','Notifications','fa-bell')+row('tVoice','Voice (speech)','fa-volume-high')+
+      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;text-align:center">Allow any permission prompts that appear.</div>'+
+    '</div></div>';
+  // run the three checks
+  setTimeout(_acTestCamera, 200);
+  setTimeout(_acTestNotif, 500);
+  setTimeout(_acTestVoiceCheck, 900);
 }
+function _acSetTest(id,ok,msg){
+  var el=document.getElementById(id); if(!el) return;
+  el.querySelector('.tr').textContent = ok?'✅':'⚠️';
+  el.querySelector('.ts').textContent = msg;
+  var ic=el.querySelector('.ti'); if(ic){ ic.style.background=ok?'#dcfce7':'#fef3c7'; ic.style.color=ok?'#16a34a':'#b45309'; }
+}
+function _acTestCamera(){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ _acSetTest('tCam',false,'No camera API on this device'); return; }
+  navigator.mediaDevices.getUserMedia({video:true}).then(function(s){ try{ s.getTracks().forEach(function(t){t.stop();}); }catch(e){} _acSetTest('tCam',true,'Camera OK'); })
+    .catch(function(err){ _acSetTest('tCam',false,'Camera blocked ('+(err&&err.name?err.name:'denied')+') — allow it in settings'); });
+}
+function _acTestNotif(){
+  if(!('Notification' in window)){ _acSetTest('tNotif',false,'Notifications not supported'); return; }
+  if(Notification.permission==='granted'){ _acSetTest('tNotif',true,'Notifications enabled'); return; }
+  if(Notification.permission==='denied'){ _acSetTest('tNotif',false,'Blocked — enable in settings'); return; }
+  Notification.requestPermission().then(function(p){ _acSetTest('tNotif', p==='granted', p==='granted'?'Notifications enabled':'Not enabled ('+p+')'); })
+    .catch(function(){ _acSetTest('tNotif',false,'Could not request'); });
+}
+function _acTestVoiceCheck(){
+  _acUnlockAudio(); _acVoiceOut=true;
+  var tog=document.getElementById('acVoiceToggle'); if(tog){ tog.style.background='rgba(245,197,24,.9)'; tog.style.color='#001a4d'; tog.innerHTML='<i class="fas fa-volume-high"></i>'; }
+  var spoke=false;
+  try {
+    if('speechSynthesis' in window){ var u=new SpeechSynthesisUtterance('Hello, this is ACE. Camera, notifications and voice test.'); u.lang='en-GB'; u.onstart=function(){ spoke=true; _acSetTest('tVoice',true,'Voice playing'); }; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }
+  } catch(e){}
+  // also fire the real ACE speak (ElevenLabs if enabled, else phone)
+  _acSpeak('Hello, this is ACE, your Auto Capital Expert. Camera, notifications and voice test complete.', true);
+  setTimeout(function(){ if(!spoke) _acSetTest('tVoice', true, 'Voice sent (check volume / silent switch)'); }, 1400);
+}
+function _acCloseTest(){ var ov=document.getElementById('acTestOverlay'); if(ov) ov.style.display='none'; try{ if('speechSynthesis'in window) window.speechSynthesis.cancel(); }catch(e){} }
 function _acBrowserSpeak(text){
   try {
     if(!('speechSynthesis' in window)) return;
@@ -2000,7 +2052,7 @@ function openAskCap(){
       '<div style="padding:16px 14px 10px"><button onclick="_acNewChat()" style="width:100%;background:#f5c518;color:#001a4d;border:none;border-radius:11px;padding:12px;font-weight:800;cursor:pointer"><i class="fas fa-plus"></i> New chat</button></div>'+
       '<div style="font-size:11px;color:#6f8ac4;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:6px 16px">Recent</div>'+
       '<div id="acHistory" style="flex:1;overflow-y:auto;padding:4px 8px"></div>'+
-      '<div style="padding:10px 14px;border-top:1px solid #1e3a73"><button onclick="acOpenSettings()" style="width:100%;background:transparent;border:1px solid #1e3a73;color:#cdd9f0;border-radius:9px;padding:9px;font-size:12px;font-weight:700;cursor:pointer"><i class="fas fa-gear"></i> Settings / API key</button></div>'+
+      ''+  /* API/key settings intentionally removed from the staff menu */
     '</div>'+
     '<div id="acScrim" onclick="_acToggleSidebar()" style="position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:2;opacity:0;pointer-events:none;transition:.25s"></div>'+
     // ── Main column ──
@@ -2012,7 +2064,7 @@ function openAskCap(){
           '<div><div style="font-size:17px;font-weight:800;letter-spacing:.2px">ACE</div><div style="font-size:10.5px;color:#9db2e0;font-weight:600">Auto Capital Expert'+(hasKey?' · AI mode':'')+'</div></div>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:6px">'+
-          '<button onclick="acTestVoice()" title="Test voice" style="background:rgba(255,255,255,.12);border:none;height:36px;padding:0 11px;border-radius:10px;color:#fff;cursor:pointer;font-size:12px;font-weight:700"><i class="fas fa-vial"></i> Test</button>'+
+          '<button onclick="acTestAll()" title="Test camera, notifications & voice" style="background:rgba(255,255,255,.12);border:none;height:36px;padding:0 11px;border-radius:10px;color:#fff;cursor:pointer;font-size:12px;font-weight:700"><i class="fas fa-vial"></i> Test</button>'+
           '<button onclick="acToggleVoiceOut(this)" id="acVoiceToggle" title="Voice reply on/off" style="background:'+(_acVoiceOut?'rgba(245,197,24,.9)':'rgba(255,255,255,.12)')+';border:none;width:36px;height:36px;border-radius:10px;color:'+(_acVoiceOut?'#001a4d':'#fff')+';cursor:pointer"><i class="fas '+(_acVoiceOut?'fa-volume-high':'fa-volume-xmark')+'"></i></button>'+
           '<button onclick="closeAskCap()" style="background:rgba(255,255,255,.12);border:none;width:36px;height:36px;border-radius:10px;font-size:20px;color:#fff;line-height:1;cursor:pointer">&times;</button>'+
         '</div>'+
@@ -2051,7 +2103,11 @@ var AC_QBANK = {
     "How many vans do we have in stock?",
     "How many are in Mechanical?",
     "What's reserved?",
-    "How many vehicles are at Stanmore?"
+    "How many vehicles are at Stanmore?",
+    "How many did we sell this week?",
+    "Which vehicles are stuck over 7 days?",
+    "What's the total stock value?",
+    "How many vehicles need a price?"
   ],
   'Sales': [
     "How many are ready for sale?",
@@ -2059,30 +2115,57 @@ var AC_QBANK = {
     "Show me vans under £15,000",
     "What's reserved?",
     "How many Ford Transits do we have?",
-    "What's sold?"
+    "What's sold?",
+    "Show me vans under £20,000",
+    "Which Mercedes vans are in stock?",
+    "What's ready for sale today?",
+    "How many automatic vans do we have?"
   ],
   'Workshop': [
     "How many are in Mechanical?",
     "What's overdue?",
     "How many jobs are open?",
     "Who is in the workshop?",
-    "What's in External Work?"
+    "What's in External Work?",
+    "What's in Bodywork?",
+    "What's in Dent Repair?",
+    "Which vehicles are waiting for parts?",
+    "What's stuck over 48 hours?",
+    "How many jobs has Morteza got?"
   ],
   'Valeting': [
     "How many are in Valeting?",
     "What's ready for valet?",
-    "How many jobs has the Valeting team got?"
+    "How many jobs has the Valeting team got?",
+    "What's in Prep for Sale?",
+    "Which vehicles are nearly ready?",
+    "How many vehicles valeted today?"
   ],
   'Intake': [
     "How many are in Intake?",
     "What came in recently?",
-    "How many vehicles in total?"
+    "How many vehicles in total?",
+    "What arrived today?",
+    "How many vehicles off-site?",
+    "Which vehicles are non-driveable?"
   ],
   'Staff & jobs': [
     "Who is on the team?",
     "How many jobs are open?",
     "How many vehicles does David have allocated?",
-    "How many jobs has Sia got?"
+    "How many jobs has Sia got?",
+    "Who is signed on today?",
+    "Who was last on this vehicle?",
+    "Who's in the Sales team?",
+    "How many jobs completed today?"
+  ],
+  'Find a vehicle': [
+    "Where is RF23 KXL?",
+    "Status of BF75 CKV",
+    "Who was last on YK73 DKW?",
+    "Find a white Transit",
+    "Show me the newest vehicles",
+    "Which vehicles are at Bodywork?"
   ]
 };
 var _acQDept = null;  // which department panel is open in the picker
@@ -2093,7 +2176,8 @@ var AC_DEPT_META = {
   'Workshop':    {icon:'fa-screwdriver-wrench', c:'#ea580c'},
   'Valeting':    {icon:'fa-spray-can-sparkles', c:'#0d9488'},
   'Intake':      {icon:'fa-truck-ramp-box', c:'#6366f1'},
-  'Staff & jobs':{icon:'fa-users',      c:'#8b5cf6'}
+  'Staff & jobs':{icon:'fa-users',      c:'#8b5cf6'},
+  'Find a vehicle':{icon:'fa-magnifying-glass', c:'#2f6cff'}
 };
 function _acPickerHTML(){
   if(!_acQDept){
@@ -3905,7 +3989,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Nov27m';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -3996,7 +4080,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov27j';   // bump each release
+var CE_APP_VERSION = 'Nov27m';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -4066,6 +4150,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Nov27j"></script>
+  <script src="ace-qr.js?v=Nov27m"></script>
 </body>
 </html>
