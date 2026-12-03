@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=Nov27ab">
+<link rel="manifest" href="staff-manifest.json?v=Nov27cb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -51,13 +51,13 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27a"></script>
-<script src="./ac-data.js?v=Nov27a"></script>
-<script src="firebase-init.js?v=Nov27a"></script>
-<script src="jobs-sync.js?v=Nov27a"></script>
+<script src="firebase-config.js?v=Nov27c"></script>
+<script src="./ac-data.js?v=Nov27c"></script>
+<script src="firebase-init.js?v=Nov27c"></script>
+<script src="jobs-sync.js?v=Nov27c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Nov27a"></script>
-<script src="notifications-sync.js?v=Nov27a"></script>
+<script src="notifications.js?v=Nov27c"></script>
+<script src="notifications-sync.js?v=Nov27c"></script>
 <style>
 :root{
   --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
@@ -1016,8 +1016,9 @@ function vehicleFinderSearch(q){
     else if (st.pending) saleBtn='<button disabled style="background:#fef3c7;color:#b45309;border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;white-space:nowrap">Sale pending</button>';
     else saleBtn='<button disabled title="Not ready for sale yet" style="background:#e2e8f0;color:#94a3b8;border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;white-space:nowrap">Not ready yet</button>';
     var inspectBtn='<button onclick="event.stopPropagation();appInspectReg(\''+v.registration+'\')" style="background:#001a4d;color:#fff;border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-clipboard-check"></i> Intake</button>';
+    var qrBtn='<button onclick="event.stopPropagation();ceShowQR(\''+(v.registration||'').replace(/\x27/g,"")+'\',{make:\''+(v.make||'').replace(/\x27/g,"")+'\',model:\''+(v.model||'').replace(/\x27/g,"")+'\'})" title="Vehicle QR code" style="background:#f0fdfa;color:#0d9488;border:1px solid #0d9488;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-qrcode"></i></button>';
     // Order buttons by the mode you came in through.
-    var actions = FINDER_MODE==='sale' ? (saleBtn+inspectBtn) : (inspectBtn+saleBtn);
+    var actions = (FINDER_MODE==='sale' ? (saleBtn+inspectBtn) : (inspectBtn+saleBtn)) + qrBtn;
     return '<div style="border:1px solid #e4e7ec;border-radius:12px;margin-bottom:10px;padding:14px 12px">'+
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">'+
         '<span style="font-family:monospace;font-weight:800;background:#f5c518;color:#000;padding:4px 10px;border-radius:5px">'+v.registration+'</span>'+
@@ -1542,6 +1543,10 @@ function _acVehicleCard(v){
       _acKV('Status', v.status||'In Stock') +
     '</div>'+
     (atStanmore?'':'<div style="margin-top:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;font-size:12px;color:#9a3412">⚠ Not at Stanmore — location is "'+loc+'"</div>')+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+
+      '<button onclick="ceShowQR('+JSON.stringify(v.registration||'')+',{make:'+JSON.stringify(v.make||'')+',model:'+JSON.stringify(v.model||'')+'})" style="flex:1;background:#0d9488;color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-qrcode"></i> QR code</button>'+
+      '<a href="vehicle-history.html?reg='+encodeURIComponent((v.registration||'').trim())+'" target="_blank" style="flex:1;text-align:center;background:#001a4d;color:#fff;text-decoration:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700"><i class="fas fa-clock-rotate-left"></i> History</a>'+
+    '</div>'+
   '</div>';
 }
 function _acKV(k,v){ return '<div><div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase">'+k+'</div><div style="color:#1e293b;font-weight:600">'+v+'</div></div>'; }
@@ -3563,7 +3568,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov27a';   // bump each release
+var CE_APP_VERSION = 'Nov27c';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -3633,5 +3638,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
+  <script src="ace-qr.js?v=Nov27c"></script>
 </body>
 </html>

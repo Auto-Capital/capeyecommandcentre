@@ -14,10 +14,10 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27a"></script>
-<script src="ac-data.js?v=Nov27a"></script>
-<script src="firebase-init.js?v=Nov27a"></script>
-<script src="jobs-sync.js?v=Nov27a"></script>
+<script src="firebase-config.js?v=Nov27c"></script>
+<script src="ac-data.js?v=Nov27c"></script>
+<script src="firebase-init.js?v=Nov27c"></script>
+<script src="jobs-sync.js?v=Nov27c"></script>
 <style>
 :root{--red:#C8102E;--navy:#003DA5;--ink:#111827;--ink2:#374151;--ink3:#6B7280;--bg:#F7F8FA;--border:#E5E7EB;--font:'IBM Plex Sans',sans-serif}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -186,7 +186,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Nov27a">
+<link rel="stylesheet" href="mobile-responsive.css?v=Nov27c">
 </head><body>
 <nav class="nav">
   <a class="nav-brand" href="index.html"><img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'"><span class="nav-mark" style="margin-left:4px">CE</span></a>
@@ -261,7 +261,7 @@ function renderVehicle(vehicle){
         '<div><div class="veh-reg">'+vehicle.registration+'</div>'+
         '<div class="veh-model">'+(vehicle.make||'')+' '+(vehicle.model||'')+'</div></div>'+
         '<div style="display:flex;gap:6px;flex:none">'+
-          '<button onclick="ceShowQR('+JSON.stringify(vehicle.registration||'')+',{make:'+JSON.stringify(vehicle.make||'')+',model:'+JSON.stringify(vehicle.model||'')+'})" title="Vehicle QR code" style="background:#0d9488;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-qrcode"></i> QR</button>'+
+          '<button id="vhQrBtn" title="Vehicle QR code" style="background:#0d9488;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-qrcode"></i> QR</button>'+
           (canEdit?'<button onclick="openEditVehicle()" style="background:var(--navy,#001a4d);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-pen"></i> Edit</button>':'')+
         '</div>'+
       '</div>'+
@@ -345,6 +345,13 @@ function renderVehicle(vehicle){
     '<div class="card"><div class="card-h"><i class="fas fa-timeline"></i> Complete Vehicle History</div>'+
       '<div class="timeline">'+historyHtml+'</div></div>'+
     '<div class="card"><div class="card-h"><i class="fas fa-camera"></i> Photos ('+photos.length+')</div>'+photosHtml+'</div>';
+
+  // Wire the QR button in JS (avoids quote-escaping issues in the markup).
+  var _qrBtn=document.getElementById('vhQrBtn');
+  if(_qrBtn){ _qrBtn.onclick=function(){
+    if(typeof ceShowQR==='function') ceShowQR(vehicle.registration||'', {make:vehicle.make||'', model:vehicle.model||''});
+    else window.open('vehicle-history.html?reg='+encodeURIComponent((vehicle.registration||'').trim()),'_blank');
+  }; }
 }
 
 // ── EDIT MODE ──
@@ -445,7 +452,7 @@ if (!CURRENT_VEHICLE) {
   } catch(e) {}
 })();
 </script>
-<script src="mobile-menu.js?v=Nov27a"></script>
+<script src="mobile-menu.js?v=Nov27c"></script>
 
 <!-- EDIT VEHICLE MODAL -->
 <div id="editVehModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -462,7 +469,7 @@ if (!CURRENT_VEHICLE) {
   </div>
 </div>
 <style>#editVehModal.open{display:flex !important}</style>
-  <script src="ace-widget.js?v=Nov27a"></script>
-  <script src="ace-qr.js?v=Nov27a"></script>
+  <script src="ace-widget.js?v=Nov27c"></script>
+  <script src="ace-qr.js?v=Nov27c"></script>
 </body>
 </html>
