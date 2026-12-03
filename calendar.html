@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Nov27h — Calendar</title>
+<title>CapEye Nov27j — Calendar</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{--navy:#001a4d;--red:#C8102E;--bg:#f4f6f9;--bg2:#fff;--border:#e4e7ec;--ink:#0f172a;--ink3:#64748b;--green:#1a7f37;--orange:#f59e0b}
@@ -100,22 +100,42 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <button class="btn green" onclick="openAdd()"><i class="fas fa-plus"></i> Add entry</button>
   </div>
 
-  <!-- DEPARTMENTAL SUMMARY — who's off today & this week, by department -->
-  <div id="calSummary" style="margin-bottom:16px"></div>
-
-  <div class="bar">
-    <button class="arrow" onclick="moveMonth(-1)">‹</button>
-    <h2 id="monthLabel"></h2>
-    <button class="arrow" onclick="moveMonth(1)">›</button>
-    <button class="btn ghost" onclick="goToday()" style="padding:8px 12px">Today</button>
-    <select class="fi" id="staffFilter" onchange="render()" style="width:auto;margin-left:auto"><option value="">All staff</option></select>
+  <!-- TABS: Calendar | Staff Rota -->
+  <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:2px solid var(--border)">
+    <button id="tabBtnCal" onclick="showCalTab('cal')" style="background:none;border:none;border-bottom:3px solid var(--navy);color:var(--navy);font-weight:800;font-size:14px;padding:10px 14px;margin-bottom:-2px;cursor:pointer"><i class="fas fa-calendar-days"></i> Calendar</button>
+    <button id="tabBtnRota" onclick="showCalTab('rota')" style="background:none;border:none;border-bottom:3px solid transparent;color:var(--ink3);font-weight:800;font-size:14px;padding:10px 14px;margin-bottom:-2px;cursor:pointer"><i class="fas fa-clock"></i> Staff Rota</button>
   </div>
 
-  <div class="legend" id="legend"></div>
+  <!-- CALENDAR TAB -->
+  <div id="tabCalendar">
+    <!-- DEPARTMENTAL SUMMARY — who's off today & this week, by department -->
+    <div id="calSummary" style="margin-bottom:16px"></div>
 
-  <div class="cal">
-    <div class="cal-head"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
-    <div class="cal-grid" id="grid"></div>
+    <div class="bar">
+      <button class="arrow" onclick="moveMonth(-1)">‹</button>
+      <h2 id="monthLabel"></h2>
+      <button class="arrow" onclick="moveMonth(1)">›</button>
+      <button class="btn ghost" onclick="goToday()" style="padding:8px 12px">Today</button>
+      <select class="fi" id="staffFilter" onchange="render()" style="width:auto;margin-left:auto"><option value="">All staff</option></select>
+    </div>
+
+    <div class="legend" id="legend"></div>
+
+    <div class="cal">
+      <div class="cal-head"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+      <div class="cal-grid" id="grid"></div>
+    </div>
+  </div>
+
+  <!-- STAFF ROTA TAB -->
+  <div id="tabRota" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <input type="date" id="rotaDate" class="fi" style="width:auto" onchange="renderRota()">
+      <button class="btn ghost" onclick="rotaToday()" style="padding:8px 12px">Today</button>
+      <button class="btn ghost" onclick="renderRota()" style="padding:8px 12px"><i class="fas fa-rotate"></i> Refresh</button>
+      <span id="rotaSummary" style="margin-left:auto;font-size:13px;color:var(--ink3);font-weight:700"></span>
+    </div>
+    <div id="rotaBody"></div>
   </div>
 </div>
 
@@ -151,9 +171,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27h"></script>
-<script src="./ac-data.js?v=Nov27h"></script>
-<script src="firebase-init.js?v=Nov27h"></script>
+<script src="firebase-config.js?v=Nov27j"></script>
+<script src="./ac-data.js?v=Nov27j"></script>
+<script src="firebase-init.js?v=Nov27j"></script>
 <script>
 // ── SESSION ──
 (function(){ var ts=parseInt(localStorage.getItem('ce_auth_ts')||'0'); if(!ts||(Date.now()-ts)>12*60*60*1000){ ['ce_user_id','ce_user_name','ce_user_dept','ce_auth_ts'].forEach(function(k){localStorage.removeItem(k);}); location.replace('login.html'); } })();
@@ -339,12 +359,80 @@ function delEntry(id){
   render(); closeOvl();
 }
 
+// ── STAFF ROTA ──────────────────────────────────────────────────────────────
+function showCalTab(which){
+  var isRota=which==='rota';
+  document.getElementById('tabCalendar').style.display=isRota?'none':'block';
+  document.getElementById('tabRota').style.display=isRota?'block':'none';
+  var bc=document.getElementById('tabBtnCal'), br=document.getElementById('tabBtnRota');
+  bc.style.borderBottomColor=isRota?'transparent':'#001a4d'; bc.style.color=isRota?'#64748b':'#001a4d';
+  br.style.borderBottomColor=isRota?'#001a4d':'transparent'; br.style.color=isRota?'#001a4d':'#64748b';
+  if(isRota){ var d=document.getElementById('rotaDate'); if(d&&!d.value){ d.value=ymd(new Date()); } renderRota(); }
+}
+function rotaToday(){ var d=document.getElementById('rotaDate'); if(d) d.value=ymd(new Date()); renderRota(); }
+
+var _ROTA_SHIFTS=[];
+function _rotaLoad(cb){
+  // Firestore first, local log as fallback/merge.
+  var local=[]; try { local=JSON.parse(localStorage.getItem('ce_shift_log')||'[]'); } catch(e){}
+  var done=false; var t=setTimeout(function(){ if(!done){ done=true; cb(local); } }, 2500);
+  try {
+    if(typeof firebase!=='undefined' && firebase.firestore){
+      firebase.firestore().collection('staff_shifts').get().then(function(snap){
+        if(done) return; done=true; clearTimeout(t);
+        var fs=[]; snap.forEach(function(d){ fs.push(d.data()); });
+        // merge local items not in fs (by at+type), newest wins
+        var seen={}; fs.forEach(function(r){ seen[(r.at||'')+'_'+(r.type||'')]=1; });
+        local.forEach(function(r){ if(!seen[(r.at||'')+'_'+(r.type||'')]) fs.push(r); });
+        cb(fs);
+      }).catch(function(){ if(!done){ done=true; clearTimeout(t); cb(local); } });
+    } else { done=true; clearTimeout(t); cb(local); }
+  } catch(e){ if(!done){ done=true; clearTimeout(t); cb(local); } }
+}
+function renderRota(){
+  var body=document.getElementById('rotaBody'); if(!body) return;
+  var dateStr=(document.getElementById('rotaDate')||{}).value || ymd(new Date());
+  body.innerHTML='<div style="text-align:center;padding:30px;color:#94a3b8">Loading rota…</div>';
+  _rotaLoad(function(shifts){
+    _ROTA_SHIFTS=shifts||[];
+    var day=_ROTA_SHIFTS.filter(function(r){ return (r.date|| (r.at? new Date(r.at).toISOString().slice(0,10):'')) === dateStr; });
+    // group by person
+    var byPerson={};
+    day.forEach(function(r){ var k=r.name||r.staffId||'Unknown'; (byPerson[k]=byPerson[k]||[]).push(r); });
+    var names=Object.keys(byPerson).sort();
+    var onCount=names.filter(function(n){ return byPerson[n].some(function(r){return r.type==='on';}); }).length;
+    document.getElementById('rotaSummary').textContent = names.length ? (onCount+' signed on · '+names.length+' staff') : '';
+    if(!names.length){ body.innerHTML='<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:30px;text-align:center;color:#64748b"><i class="fas fa-user-clock" style="font-size:26px;color:#cbd5e1"></i><div style="margin-top:10px;font-weight:600">No sign-on records for '+new Date(dateStr).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.</div></div>'; return; }
+    var rows=names.map(function(n){
+      var list=byPerson[n].slice().sort(function(a,b){return (a.at||0)-(b.at||0);});
+      var on=list.filter(function(r){return r.type==='on';})[0];
+      var off=list.filter(function(r){return r.type==='off';}).slice(-1)[0];
+      var onT=on?new Date(on.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—';
+      var offT=off?new Date(off.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):(on?'<span style="color:#16a34a">On now</span>':'—');
+      var hours='—';
+      if(on&&off){ var h=(off.at-on.at)/3600000; hours=(h>0?h.toFixed(1)+'h':'—'); }
+      else if(on&&!off){ var h2=(Date.now()-on.at)/3600000; if(new Date(on.at).toDateString()===new Date().toDateString()) hours='<span style="color:#16a34a">'+h2.toFixed(1)+'h</span>'; }
+      var photo=(on&&on.photo)||(off&&off.photo)||'';
+      var avatar = photo ? '<img src="'+photo+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none">' : '<span style="width:40px;height:40px;border-radius:50%;background:#001a4d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">'+n.charAt(0)+'</span>';
+      return '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #f1f5f9">'+
+        avatar+
+        '<div style="flex:1"><div style="font-weight:700;color:#0f172a">'+n+'</div><div style="font-size:12px;color:#64748b">'+(on?('Signed on '+onT):'No sign-on')+(off?(' · off '+offT):'')+'</div></div>'+
+        '<div style="text-align:right"><div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase">Hours</div><div style="font-weight:800;color:#001a4d">'+hours+'</div></div>'+
+      '</div>';
+    }).join('');
+    body.innerHTML='<div style="background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden">'+
+      '<div style="background:var(--navy);color:#fff;padding:11px 14px;font-size:13px;font-weight:800"><i class="fas fa-user-clock"></i> Rota — '+new Date(dateStr).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</div>'+
+      rows+'</div>';
+  });
+}
+
 // INIT
 try { var _nu=document.getElementById('nav-user'); if(_nu){ var _u=(typeof getCurrentUser==='function')?getCurrentUser():null; _nu.textContent=(_u&&_u.name)?_u.name:(localStorage.getItem('ce_user_name')||'CapEye'); } } catch(e){}
 fillStaff();
 render();
 attachLive();
+try { var _rd=document.getElementById('rotaDate'); if(_rd) _rd.value=ymd(new Date()); } catch(e){}
 </script>
-<script src="mobile-menu.js?v=Nov27h"></script>
+<script src="mobile-menu.js?v=Nov27j"></script>
 </body>
 </html>

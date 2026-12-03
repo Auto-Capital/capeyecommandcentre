@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=Nov27hb">
+<link rel="manifest" href="staff-manifest.json?v=Nov27jb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -51,13 +51,13 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27h"></script>
-<script src="./ac-data.js?v=Nov27h"></script>
-<script src="firebase-init.js?v=Nov27h"></script>
-<script src="jobs-sync.js?v=Nov27h"></script>
+<script src="firebase-config.js?v=Nov27j"></script>
+<script src="./ac-data.js?v=Nov27j"></script>
+<script src="firebase-init.js?v=Nov27j"></script>
+<script src="jobs-sync.js?v=Nov27j"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Nov27h"></script>
-<script src="notifications-sync.js?v=Nov27h"></script>
+<script src="notifications.js?v=Nov27j"></script>
+<script src="notifications-sync.js?v=Nov27j"></script>
 <style>
 :root{
   --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
@@ -196,6 +196,19 @@ html,
 .hero-stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
 .hero-stat-val{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;line-height:1}
 .hero-stat-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+/* New professional dashboard tiles + function cards */
+.dash-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.dash-tile{background:#fff;border:1px solid var(--border);border-top:3px solid #001a4d;border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:11px}
+.dash-tile .dt-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.dash-tile .dt-val{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;line-height:1}
+.dash-tile .dt-lbl{font-size:11px;color:var(--muted);font-weight:700}
+.fn-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.fn-card{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 8px 13px;cursor:pointer;transition:transform .12s,box-shadow .12s;font-family:inherit}
+.fn-card:active{transform:scale(.96)}
+.fn-card:hover{box-shadow:0 4px 14px rgba(0,26,77,.1)}
+.fn-ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.fn-ic img{width:100%;height:100%;object-fit:cover;border-radius:13px}
+.fn-lbl{font-size:12px;font-weight:700;color:#1e293b;text-align:center;line-height:1.15}
 /* TOAST */
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#22c55e;color:#000;font-weight:800;font-size:14px;padding:12px 24px;border-radius:30px;z-index:9999;white-space:nowrap;animation:fadeUp .25s ease}
 @keyframes fadeUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
@@ -316,23 +329,62 @@ html,
     <!-- DASHBOARD SCREEN -->
     <div class="screen active" id="screenDash">
       <div class="section-pad">
-        <div id="dashGreeting" style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;margin-bottom:4px;letter-spacing:.5px"></div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#3730a3;font-size:11px;font-weight:800;padding:5px 11px;border-radius:20px;margin-bottom:10px"><span style="width:7px;height:7px;border-radius:50%;background:#f5c518"></span> WELCOME BACK</div>
+        <div id="dashGreeting" style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;margin-bottom:3px;letter-spacing:.3px;line-height:1.05"></div>
         <div id="dashDate" style="font-size:13px;color:var(--muted);margin-bottom:16px"></div>
 
-        <div class="hero-stats" id="dashStats"></div>
+        <!-- Sign-on status banner -->
+        <div id="signStatus" style="margin-bottom:14px"></div>
 
-        <!-- Two actions, one unified vehicle search behind both -->
-        <div id="dashActions" style="display:flex;gap:10px;margin-bottom:10px">
-          <button id="btnCompleteSale" onclick="openVehicleFinder('sale')" style="flex:1;background:#C8102E;color:#fff;border:none;border-radius:14px;padding:16px 10px;font-size:15px;font-weight:800;cursor:pointer"><i class="fas fa-file-signature"></i> Complete Sale</button>
-          <button onclick="openVehicleFinder('inspect')" style="flex:1;background:#001a4d;color:#fff;border:none;border-radius:14px;padding:16px 10px;font-size:15px;font-weight:800;cursor:pointer"><i class="fas fa-clipboard-check"></i> Intake</button>
-        </div>
-        <!-- Full-access only: assign a task to any staff member on the go -->
-        <div id="dashNewTask" style="display:none;margin-bottom:10px">
-          <button onclick="openNewTask()" style="width:100%;background:#0d9488;color:#fff;border:none;border-radius:14px;padding:14px 10px;font-size:15px;font-weight:800;cursor:pointer"><i class="fas fa-plus"></i> New Task — assign to staff</button>
+        <!-- Count tiles: Tasks pending / Completed -->
+        <div id="dashStats" class="dash-tiles"></div>
+
+        <!-- FUNCTION CARD GRID -->
+        <div class="fn-grid" id="dashFnGrid">
+          <button class="fn-card" id="fnCompleteSale" onclick="openVehicleFinder('sale')">
+            <span class="fn-ic" style="background:#fdeaea;color:#C8102E"><i class="fas fa-file-signature"></i></span>
+            <span class="fn-lbl">Complete Sale</span>
+          </button>
+          <button class="fn-card" onclick="openVehicleFinder('inspect')">
+            <span class="fn-ic" style="background:#e7ecf7;color:#001a4d"><i class="fas fa-clipboard-check"></i></span>
+            <span class="fn-lbl">Intake</span>
+          </button>
+          <button class="fn-card" onclick="appScanQR()">
+            <span class="fn-ic" style="background:#e6f7f4;color:#0d9488"><i class="fas fa-qrcode"></i></span>
+            <span class="fn-lbl">Scan QR</span>
+          </button>
+          <button class="fn-card" id="fnNewTask" onclick="openNewTask()" style="display:none">
+            <span class="fn-ic" style="background:#fff2e3;color:#ea580c"><i class="fas fa-plus"></i></span>
+            <span class="fn-lbl">New Task</span>
+          </button>
+          <button class="fn-card" id="fnAskAce" onclick="openAskCap()" style="display:none">
+            <span class="fn-ic" id="fnAceIc" style="background:#eef2ff;color:#3730a3;overflow:hidden"><i class="fas fa-robot"></i></span>
+            <span class="fn-lbl">Ask ACE</span>
+          </button>
+          <button class="fn-card" onclick="showScreen('tasks')">
+            <span class="fn-ic" style="background:#eaf3ff;color:#2563eb"><i class="fas fa-list-check"></i></span>
+            <span class="fn-lbl">My Tasks</span>
+          </button>
         </div>
 
-        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Your Tasks</div>
+        <!-- Sign On / Sign Off -->
+        <div class="fn-grid" style="margin-top:2px">
+          <button class="fn-card" onclick="openSignOn()" style="border:1px solid #bbf7d0;background:#f0fdf4">
+            <span class="fn-ic" style="background:#dcfce7;color:#16a34a"><i class="fas fa-right-to-bracket"></i></span>
+            <span class="fn-lbl" style="color:#166534">Sign On</span>
+          </button>
+          <button class="fn-card" onclick="openSignOff()" style="border:1px solid #fecaca;background:#fef2f2">
+            <span class="fn-ic" style="background:#fee2e2;color:#dc2626"><i class="fas fa-right-from-bracket"></i></span>
+            <span class="fn-lbl" style="color:#991b1b">Sign Off</span>
+          </button>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:18px 0 10px">Your Tasks</div>
         <div id="dashTasks"></div>
+
+        <!-- Kept for compatibility (old handlers reference these) -->
+        <div id="dashNewTask" style="display:none"></div>
+        <div id="btnCompleteSaleWrap" style="display:none"><button id="btnCompleteSale"></button></div>
       </div>
     </div>
 
@@ -813,6 +865,8 @@ function launchApp() {
   buildDash(); buildTasks();             // immediate paint from whatever cache exists
   attachJobsLive();   // live updates when jobs are assigned/changed
   initSigCanvas();
+  // Hard gate: require Sign On before the app can be used.
+  try { _applyGate(); } catch(e){}
   // Show a clear banner if the app couldn't connect to the server (so sync
   // problems are obvious rather than silent).
   setTimeout(showConnBanner, 1500);
@@ -859,7 +913,6 @@ function showScreen(name) {
 function buildDash() {
   const now = new Date();
   const hour = now.getHours();
-  const greet = hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const name = currentStaff.split(' ')[0];
   document.getElementById('dashGreeting').textContent = `${hour<12?'Good morning, ':hour<17?'Good afternoon, ':'Good evening, '}${name} 👋`;
   document.getElementById('dashDate').textContent = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
@@ -869,28 +922,34 @@ function buildDash() {
   const done = myTasks.filter(t=>t.status==='done');
 
   document.getElementById('dashStats').innerHTML = `
-    <div class="hero-stat">
-      <div class="hero-stat-val" style="color:${pending.length>0?'var(--orange)':'var(--green)'}">${pending.length}</div>
-      <div class="hero-stat-label">Tasks Pending</div>
+    <div class="dash-tile" onclick="showScreen('tasks')" style="cursor:pointer">
+      <div class="dt-ic" style="background:#fff2e3;color:#ea580c"><i class="fas fa-list-check"></i></div>
+      <div><div class="dt-val" style="color:${pending.length>0?'#ea580c':'#16a34a'}">${pending.length}</div><div class="dt-lbl">Tasks</div></div>
     </div>
-    <div class="hero-stat">
-      <div class="hero-stat-val" style="color:var(--muted)">${done.length}</div>
-      <div class="hero-stat-label">Completed</div>
+    <div class="dash-tile" onclick="setTaskFilter&&setTaskFilter('done');showScreen('tasks')" style="cursor:pointer">
+      <div class="dt-ic" style="background:#dcfce7;color:#16a34a"><i class="fas fa-circle-check"></i></div>
+      <div><div class="dt-val" style="color:#16a34a">${done.length}</div><div class="dt-lbl">Completed</div></div>
     </div>`;
 
   // Complete Sale: Sales staff + the four Full-access people can start a sale.
   var meStaff = ceMe();
   var canSell = meStaff && (ceStaffDepts(meStaff).indexOf('Sales')>-1 || ceIsFullAccess(meStaff));
-  var csBtn = document.getElementById('btnCompleteSale');
-  if (csBtn) csBtn.style.display = canSell ? '' : 'none';
-  // New Task button: full-access people only.
-  var ntWrap = document.getElementById('dashNewTask');
-  if (ntWrap) ntWrap.style.display = ceAmFull() ? 'block' : 'none';
-  // Ask ACE centre button (managers only) + set its icon to the ACE avatar.
+  var csCard = document.getElementById('fnCompleteSale');
+  if (csCard) csCard.style.display = canSell ? '' : 'none';
+  // New Task card: full-access people only.
+  var ntCard = document.getElementById('fnNewTask');
+  if (ntCard) ntCard.style.display = ceAmFull() ? '' : 'none';
+  // Ask ACE card (managers only) + set its icon to the ACE avatar.
+  var aceCard = document.getElementById('fnAskAce');
+  if (aceCard) aceCard.style.display = ceAmFull() ? '' : 'none';
   var aceTab = document.getElementById('nav-ace');
   if (aceTab) aceTab.style.display = ceAmFull() ? 'flex' : 'none';
   var aceIco = document.getElementById('nav-ace-icon');
   if (aceIco && typeof ACE_ICON!=='undefined' && (aceIco.getAttribute('src')||'').indexOf('data:')<0){ aceIco.src = ACE_ICON; }
+  var fnAceIc = document.getElementById('fnAceIc');
+  if (fnAceIc && typeof ACE_ICON!=='undefined' && fnAceIc.querySelector('i')){ fnAceIc.innerHTML='<img src="'+ACE_ICON+'" alt="ACE">'; }
+  // Sign-on status banner
+  try { renderSignStatus(); } catch(e){}
 
   // Show up to 3 pending tasks on dash
   document.getElementById('dashTasks').innerHTML = pending.slice(0,3).map(t=>renderTaskCard(t,true)).join('')
@@ -2730,6 +2789,8 @@ function _doStageComplete(photos){
       if (stageName==='Intake' && c.veh){
         var firstStage = appNextRequiredStage('Intake', stockNo) || 'Mechanical';
         try { FS.collection('vehicles').doc(String(c.veh.registration)).set({registration:c.veh.registration, status:'In Stock', workflowStage:firstStage, intakeAt:now, intakeBy:currentStaff, mileage:(intakeFields.f_mileage||c.veh.mileage||'')}, {merge:true}); } catch(e){}
+        // Offer the printable A4 QR sheet for this freshly-intaken vehicle.
+        try { window._ceLastIntake = Object.assign({}, c.veh, { mileage:(intakeFields.f_mileage||c.veh.mileage||''), intakeBy:currentStaff, intakeAt:now, dateIn:intakeFields.f_dateIn||'', arrivedFrom:intakeFields.f_arrivedFrom||'' }); setTimeout(function(){ _offerIntakeSheet(window._ceLastIntake); }, 600); } catch(e){}
       }
     }
   }
@@ -3615,6 +3676,309 @@ function showToast(msg) {
   document.body.appendChild(t);
   setTimeout(()=>t.remove(),2500);
 }
+
+/* ===========================================================================
+   SIGN ON / SIGN OFF  (photo + timestamp, hard gate)  +  SCAN QR  +  A4 sheet
+   =========================================================================== */
+
+// ---- shift state (per device/person) --------------------------------------
+function _shiftKey(){ return 'ce_shift_'+(localStorage.getItem('ac_staff_id')||'x'); }
+function _getShift(){ try { return JSON.parse(localStorage.getItem(_shiftKey())||'null'); } catch(e){ return null; } }
+function _setShift(o){ try { if(o) localStorage.setItem(_shiftKey(), JSON.stringify(o)); else localStorage.removeItem(_shiftKey()); } catch(e){} }
+function _signedOnToday(){ var s=_getShift(); if(!s||!s.onAt) return false; var d=new Date(s.onAt); var t=new Date(); return d.toDateString()===t.toDateString() && !s.offAt; }
+
+// Banner on the dashboard showing current shift state.
+function renderSignStatus(){
+  var host=document.getElementById('signStatus'); if(!host) return;
+  var s=_getShift();
+  if(s && s.onAt && !s.offAt){
+    var since=new Date(s.onAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    host.innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 13px">'+
+      '<span style="width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #bbf7d060"></span>'+
+      '<span style="font-size:13px;font-weight:700;color:#166534;flex:1">Signed on since '+since+'</span>'+
+      '<button onclick="openSignOff()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">Sign Off</button>'+
+    '</div>';
+  } else {
+    host.innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 13px">'+
+      '<span style="width:9px;height:9px;border-radius:50%;background:#dc2626"></span>'+
+      '<span style="font-size:13px;font-weight:700;color:#991b1b;flex:1">Not signed on</span>'+
+      '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">Sign On</button>'+
+    '</div>';
+  }
+}
+
+// ---- camera capture overlay (shared by sign on/off) -----------------------
+var _camStream=null;
+function _stopCam(){ try { if(_camStream){ _camStream.getTracks().forEach(function(t){t.stop();}); _camStream=null; } } catch(e){} }
+function _openCapture(kind){
+  // kind: 'on' | 'off'
+  var ov=document.getElementById('signCaptureOverlay');
+  if(!ov){ ov=document.createElement('div'); ov.id='signCaptureOverlay'; ov.style.cssText='position:fixed;inset:0;background:#0b1b3a;z-index:9000;display:flex;flex-direction:column'; document.body.appendChild(ov); }
+  var isOn=kind==='on';
+  ov.style.display='flex';
+  ov.innerHTML=''+
+    '<div style="padding:16px calc(16px + env(safe-area-inset-left)) 12px;color:#fff;display:flex;align-items:center;gap:10px">'+
+      '<img src="'+(typeof ACE_ICON!=="undefined"?ACE_ICON:"")+'" style="width:0;height:0">'+
+      '<div style="font-size:19px;font-weight:800">'+(isOn?'Sign On':'Sign Off')+'</div>'+
+      '<button onclick="_closeCapture()" style="margin-left:auto;background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:9px;font-size:18px;cursor:pointer">&times;</button>'+
+    '</div>'+
+    '<div style="flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden">'+
+      '<video id="signVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>'+
+      '<div id="signCamMsg" style="position:absolute;color:#fff;font-size:14px;text-align:center;padding:24px;max-width:320px"></div>'+
+    '</div>'+
+    '<div style="padding:16px 16px calc(24px + env(safe-area-inset-bottom));text-align:center;background:#0b1b3a">'+
+      '<div style="color:#9db2e0;font-size:13px;margin-bottom:12px">'+(isOn?'Take your photo to sign on for the day.':'Take your photo to sign off.')+'</div>'+
+      '<button id="signSnapBtn" onclick="_snapSign(\''+kind+'\')" style="width:72px;height:72px;border-radius:50%;background:#fff;border:4px solid '+(isOn?'#16a34a':'#dc2626')+';cursor:pointer"><i class="fas fa-camera" style="font-size:24px;color:'+(isOn?'#16a34a':'#dc2626')+'"></i></button>'+
+    '</div>';
+  var msg=document.getElementById('signCamMsg'); msg.textContent='Starting camera…';
+  // Request camera (+ mic, so the permission prompt covers both as asked).
+  var constraints={ video:{ facingMode:'user', width:{ideal:720} }, audio:true };
+  navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia(constraints)
+    .then(function(stream){
+      _camStream=stream; msg.textContent='';
+      // keep video only; stop audio track immediately (we just needed the prompt)
+      try { stream.getAudioTracks().forEach(function(t){ t.enabled=false; }); } catch(e){}
+      var v=document.getElementById('signVideo'); if(v){ v.srcObject=stream; }
+    })
+    .catch(function(err){
+      // Camera denied/unavailable — hard gate stays, but offer a no-photo sign-on
+      // so a broken camera can't lock the business out entirely.
+      msg.innerHTML='<i class="fas fa-camera-slash" style="font-size:30px;opacity:.7"></i><br><br>Camera unavailable ('+(err&&err.name?err.name:'blocked')+').<br>Enable camera access in your browser settings, or continue without a photo.'+
+        '<br><br><button onclick="_snapSign(\''+kind+'\',true)" style="background:#f5c518;color:#001a4d;border:none;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer">Continue without photo</button>';
+      var sb=document.getElementById('signSnapBtn'); if(sb) sb.style.display='none';
+    })
+  : (function(){ msg.textContent='This device has no camera API.'; })();
+}
+function _closeCapture(){ _stopCam(); var ov=document.getElementById('signCaptureOverlay'); if(ov) ov.style.display='none'; }
+
+function _snapSign(kind, noPhoto){
+  var photo=null;
+  if(!noPhoto){
+    try {
+      var v=document.getElementById('signVideo');
+      if(v && v.videoWidth){
+        var c=document.createElement('canvas'); var W=480, H=Math.round(W*(v.videoHeight/v.videoWidth));
+        c.width=W; c.height=H; c.getContext('2d').drawImage(v,0,0,W,H);
+        photo=c.toDataURL('image/jpeg',0.6);
+      }
+    } catch(e){}
+  }
+  var when=Date.now();
+  var who=currentStaff||localStorage.getItem('ac_staff_session')||'Staff';
+  var id=localStorage.getItem('ac_staff_id')||'x';
+  if(kind==='on'){
+    var rec={ onAt:when, offAt:null, name:who, id:id, photoOn:photo };
+    _setShift(rec);
+    _logShift('on', who, id, when, photo);
+    showToast('Signed on at '+new Date(when).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));
+  } else {
+    var s=_getShift()||{name:who,id:id,onAt:null};
+    s.offAt=when; s.photoOff=photo; _setShift(null);  // clear active shift
+    _logShift('off', who, id, when, photo, s.onAt);
+    showToast('Signed off. Have a good evening!');
+  }
+  _closeCapture();
+  try { renderSignStatus(); } catch(e){}
+  try { _applyGate(); } catch(e){}
+  try { buildDash(); } catch(e){}
+}
+
+// Persist each sign on/off to Firestore (collection: staff_shifts) for the rota.
+function _logShift(type, name, id, when, photo, onAt){
+  try {
+    var rec={ type:type, name:name, staffId:id, at:when, date:new Date(when).toISOString().slice(0,10),
+              atText:new Date(when).toLocaleString('en-GB'), hasPhoto:!!photo };
+    if(onAt) rec.shiftStart=onAt;
+    // small photo stored too (jpeg ~<25kb); safe for Firestore doc.
+    if(photo) rec.photo=photo;
+    var FSok = (typeof firebase!=='undefined' && firebase.firestore);
+    if(FSok){ firebase.firestore().collection('staff_shifts').add(rec).catch(function(){ _queueShift(rec); }); }
+    else { _queueShift(rec); }
+    // local log fallback (always), so the rota works offline too
+    var log=JSON.parse(localStorage.getItem('ce_shift_log')||'[]'); log.unshift(rec); localStorage.setItem('ce_shift_log', JSON.stringify(log.slice(0,200)));
+  } catch(e){}
+}
+function _queueShift(rec){ try { var q=JSON.parse(localStorage.getItem('ce_shift_queue')||'[]'); q.push(rec); localStorage.setItem('ce_shift_queue',JSON.stringify(q)); } catch(e){} }
+
+function openSignOn(){ _openCapture('on'); }
+function openSignOff(){ _openCapture('off'); }
+
+// ---- HARD GATE: block the app until signed on --------------------------------
+function _applyGate(){
+  var gate=document.getElementById('signGate');
+  var needGate = !_signedOnToday();
+  if(needGate){
+    if(!gate){
+      gate=document.createElement('div'); gate.id='signGate';
+      gate.style.cssText='position:fixed;inset:0;background:linear-gradient(160deg,#0b1b3a,#001a4d);z-index:8500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;color:#fff';
+      document.body.appendChild(gate);
+    }
+    var nm=(currentStaff||'').split(' ')[0]||'there';
+    gate.innerHTML='<div style="width:76px;height:76px;border-radius:20px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;margin-bottom:20px"><i class="fas fa-right-to-bracket" style="font-size:32px;color:#f5c518"></i></div>'+
+      '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
+      '<div style="font-size:14px;color:#9db2e0;max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
+      '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
+    gate.style.display='flex';
+  } else {
+    if(gate) gate.style.display='none';
+  }
+}
+
+// ---- SCAN QR: open camera, scan a vehicle QR, jump to it ---------------------
+var _qrScanStream=null, _qrScanRAF=null, _qrDetector=null;
+function appScanQR(){
+  var ov=document.getElementById('qrScanOverlay');
+  if(!ov){ ov=document.createElement('div'); ov.id='qrScanOverlay'; ov.style.cssText='position:fixed;inset:0;background:#000;z-index:9000;display:flex;flex-direction:column'; document.body.appendChild(ov); }
+  ov.style.display='flex';
+  ov.innerHTML=''+
+    '<div style="padding:16px;color:#fff;display:flex;align-items:center;gap:10px;background:#0b1b3a">'+
+      '<i class="fas fa-qrcode"></i><div style="font-size:18px;font-weight:800">Scan Vehicle QR</div>'+
+      '<button onclick="_closeQRScan()" style="margin-left:auto;background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:9px;font-size:18px;cursor:pointer">&times;</button>'+
+    '</div>'+
+    '<div style="flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden">'+
+      '<video id="qrVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>'+
+      '<div style="position:absolute;width:62vw;max-width:280px;height:62vw;max-height:280px;border:3px solid #f5c518;border-radius:20px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)"></div>'+
+      '<div id="qrScanMsg" style="position:absolute;bottom:24px;color:#fff;font-size:14px;text-align:center;padding:0 24px;text-shadow:0 1px 3px #000"></div>'+
+    '</div>'+
+    '<div style="padding:14px 16px calc(20px + env(safe-area-inset-bottom));background:#0b1b3a;text-align:center">'+
+      '<div style="color:#9db2e0;font-size:13px;margin-bottom:10px">Point the camera at a vehicle\'s QR code.</div>'+
+      '<input id="qrManualReg" placeholder="…or type a reg and press Go" style="width:100%;max-width:300px;padding:11px;border:none;border-radius:10px;font-size:14px;text-align:center" onkeydown="if(event.key===\'Enter\')_qrGoReg(this.value)">'+
+    '</div>';
+  var msg=document.getElementById('qrScanMsg'); msg.textContent='Starting camera…';
+  var constraints={ video:{ facingMode:{ideal:'environment'} }, audio:false };
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ msg.textContent='No camera on this device — type a reg below.'; return; }
+  navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+    _qrScanStream=stream; msg.textContent='Scanning…';
+    var v=document.getElementById('qrVideo'); if(v) v.srcObject=stream;
+    // Prefer the native BarcodeDetector; fall back to jsQR if available.
+    if('BarcodeDetector' in window){
+      try { _qrDetector=new BarcodeDetector({formats:['qr_code']}); } catch(e){ _qrDetector=null; }
+      _qrLoopNative();
+    } else {
+      _qrLoadJsQR(function(ok){ if(ok) _qrLoopJsQR(); else document.getElementById('qrScanMsg').innerHTML='Live scan not supported on this browser — type the reg below.'; });
+    }
+  }).catch(function(err){
+    document.getElementById('qrScanMsg').innerHTML='Camera blocked ('+(err&&err.name?err.name:'denied')+'). Type a reg below instead.';
+  });
+}
+function _qrLoopNative(){
+  var v=document.getElementById('qrVideo'); if(!v||!_qrDetector){ return; }
+  _qrDetector.detect(v).then(function(codes){
+    if(codes && codes.length){ _qrHandle(codes[0].rawValue); return; }
+    _qrScanRAF=requestAnimationFrame(_qrLoopNative);
+  }).catch(function(){ _qrScanRAF=requestAnimationFrame(_qrLoopNative); });
+}
+var _jsqrReady=false;
+function _qrLoadJsQR(cb){
+  if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
+  var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
+  s.onload=function(){ _jsqrReady=true; cb(true); }; s.onerror=function(){ cb(false); };
+  document.head.appendChild(s);
+}
+function _qrLoopJsQR(){
+  var v=document.getElementById('qrVideo'); if(!v||!window.jsQR){ return; }
+  if(v.videoWidth){
+    var c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+    var ctx=c.getContext('2d'); ctx.drawImage(v,0,0,c.width,c.height);
+    try { var img=ctx.getImageData(0,0,c.width,c.height); var code=jsQR(img.data,img.width,img.height); if(code&&code.data){ _qrHandle(code.data); return; } } catch(e){}
+  }
+  _qrScanRAF=requestAnimationFrame(_qrLoopJsQR);
+}
+function _qrHandle(raw){
+  _closeQRScan();
+  // raw may be a full history URL (…?reg=XX) or just a reg
+  var reg=''; try { var m=String(raw).match(/[?&]reg=([^&]+)/i); reg=m?decodeURIComponent(m[1]):String(raw); } catch(e){ reg=String(raw); }
+  reg=(reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!reg){ showToast('Could not read that QR.'); return; }
+  _qrOpenVehicle(reg);
+}
+function _qrGoReg(val){ var reg=(val||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(!reg){ return; } _closeQRScan(); _qrOpenVehicle(reg); }
+function _qrOpenVehicle(reg){
+  // Open the vehicle via ACE's finder if present, else the public history page.
+  var v=null; try { if(typeof _acFindVehicle==='function') v=_acFindVehicle(reg); } catch(e){}
+  if(v){ try { if(typeof openAskCap==='function'){ openAskCap(); setTimeout(function(){ acAsk('status of '+ (v.registration||reg)); },300); return; } } catch(e){} }
+  // fallback: public history page
+  window.location.href='vehicle-history.html?reg='+encodeURIComponent(reg);
+}
+function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }catch(e){} try{ if(_qrScanStream){ _qrScanStream.getTracks().forEach(function(t){t.stop();}); _qrScanStream=null; } }catch(e){} var ov=document.getElementById('qrScanOverlay'); if(ov) ov.style.display='none'; }
+
+// ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
+function _ceQRLibReady(cb){
+  if(window.QRCode){ return cb(true); }
+  var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
+  document.head.appendChild(s);
+}
+function _historyURL(reg){
+  var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  return base + 'vehicle-history.html?reg=' + encodeURIComponent(String(reg||'').trim());
+}
+// Small confirm card after intake, offering to print the A4 sheet.
+function _offerIntakeSheet(v){
+  if(!v||!v.registration) return;
+  var ov=document.getElementById('intakeSheetAsk');
+  if(!ov){ ov=document.createElement('div'); ov.id='intakeSheetAsk'; ov.style.cssText='position:fixed;inset:0;background:rgba(2,8,23,.6);z-index:9200;display:flex;align-items:center;justify-content:center;padding:22px'; document.body.appendChild(ov); }
+  ov.style.display='flex';
+  ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:340px;width:100%;overflow:hidden">'+
+    '<div style="background:#001a4d;color:#fff;padding:16px;text-align:center"><i class="fas fa-print" style="font-size:22px"></i><div style="font-weight:800;font-size:16px;margin-top:6px">Vehicle intaken</div></div>'+
+    '<div style="padding:18px;text-align:center">'+
+      '<div style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:6px 14px;border-radius:6px;font-size:20px;display:inline-block">'+v.registration+'</div>'+
+      '<div style="font-size:13px;color:#64748b;margin:8px 0 16px">'+(v.make||'')+' '+(v.model||'')+'</div>'+
+      '<button onclick="_printIntakeA4()" style="width:100%;background:#0d9488;color:#fff;border:none;border-radius:11px;padding:13px;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:8px"><i class="fas fa-file-pdf"></i> Print A4 QR sheet</button>'+
+      '<button onclick="document.getElementById(\'intakeSheetAsk\').style.display=\'none\'" style="width:100%;background:#f1f5f9;color:#475569;border:none;border-radius:11px;padding:11px;font-weight:700;font-size:13px;cursor:pointer">Later</button>'+
+    '</div></div>';
+}
+function _printIntakeA4(){
+  var v=window._ceLastIntake||{}; var reg=v.registration||'';
+  var url=_historyURL(reg);
+  _ceQRLibReady(function(ok){
+    var qrSrc='';
+    if(ok){ try { var tmp=document.createElement('div'); new QRCode(tmp,{text:url,width:320,height:320,colorDark:'#001a4d',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); var cv=tmp.querySelector('canvas'); var im=tmp.querySelector('img'); qrSrc=cv?cv.toDataURL('image/png'):(im?im.src:''); } catch(e){} }
+    var mileage = v.mileage?Number(v.mileage).toLocaleString('en-GB')+' miles':'—';
+    var dateIn = v.dateIn || new Date(v.intakeAt||Date.now()).toLocaleDateString('en-GB');
+    var w=window.open('','_blank');
+    if(!w){ alert('Please allow pop-ups to print the sheet.'); return; }
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Intake '+reg+'</title><style>'+
+      '@page{ size:A4 portrait; margin:0 }*{box-sizing:border-box}html,body{margin:0;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#0f172a}'+
+      '.sheet{width:210mm;min-height:297mm;margin:0 auto;padding:20mm 18mm}'+
+      '.hd{display:flex;align-items:center;gap:16px;border-bottom:4px solid #001a4d;padding-bottom:16px}'+
+      '.logo{width:70px;height:70px;border-radius:14px;background:#001a4d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;letter-spacing:-2px;flex:none}'+
+      '.hd .t{font-size:30px;font-weight:800;color:#001a4d;line-height:1}'+
+      '.hd .s{font-size:14px;color:#64748b;font-weight:600;margin-top:4px;text-transform:uppercase;letter-spacing:1px}'+
+      '.plate{font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:10px 20px;border-radius:8px;font-size:34px;letter-spacing:1px;display:inline-block;margin:22px 0 6px}'+
+      '.mm{font-size:22px;font-weight:700;color:#1e293b;margin-bottom:18px}'+
+      'table.det{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:10px}'+
+      'table.det td{padding:9px 6px;border-bottom:1px solid #e4e7ec}'+
+      'table.det td.k{color:#64748b;font-weight:700;width:42%;text-transform:uppercase;font-size:12px;letter-spacing:.5px}'+
+      'table.det td.v{font-weight:700;color:#0f172a}'+
+      '.scan{text-align:center;margin:26px 0 10px;font-size:20px;font-weight:800;color:#001a4d}'+
+      '.qrwrap{text-align:center}.qrbox{display:inline-block;padding:18px;border:3px solid #001a4d;border-radius:18px}'+
+      '.qrbox img{width:300px;height:300px;display:block}'+
+      '.url{text-align:center;font-size:12px;color:#94a3b8;margin-top:12px;word-break:break-all}'+
+      '.note{margin-top:30px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:16px;font-size:14px;color:#9a3412;text-align:center;font-weight:600}'+
+      '.foot{margin-top:20px;text-align:center;font-size:12px;color:#94a3b8}'+
+      '</style></head><body><div class="sheet">'+
+      '<div class="hd"><div class="logo">AC</div><div><div class="t">Auto Capital</div><div class="s">Vehicle Intake Record</div></div></div>'+
+      '<div style="text-align:center"><div class="plate">'+reg+'</div><div class="mm">'+(v.make||'')+' '+(v.model||'')+(v.variant?(' '+v.variant):'')+'</div></div>'+
+      '<table class="det">'+
+        '<tr><td class="k">Colour</td><td class="v">'+(v.colour||'—')+'</td></tr>'+
+        '<tr><td class="k">Mileage on intake</td><td class="v">'+mileage+'</td></tr>'+
+        '<tr><td class="k">Stock number</td><td class="v">'+(v.stockNo||'—')+'</td></tr>'+
+        '<tr><td class="k">Date in</td><td class="v">'+dateIn+'</td></tr>'+
+        '<tr><td class="k">Arrived from</td><td class="v">'+(v.arrivedFrom||'—')+'</td></tr>'+
+        '<tr><td class="k">Received by</td><td class="v">'+(v.intakeBy||'—')+'</td></tr>'+
+      '</table>'+
+      '<div class="scan">Please Scan Below for Vehicle Status</div>'+
+      '<div style="text-align:center;font-size:13px;color:#64748b;margin:-4px 0 8px">Scan anytime for this vehicle’s live status &amp; history</div>'+
+      '<div class="qrwrap"><div class="qrbox">'+(qrSrc?'<img src="'+qrSrc+'">':'<div style="width:300px;height:300px;display:flex;align-items:center;justify-content:center;color:#94a3b8">QR unavailable</div>')+'</div></div>'+
+      '<div class="url">'+url+'</div>'+
+      '<div class="note">⚠ Should any of the details scanned not match the vehicle, please report to management immediately.</div>'+
+      '<div class="foot">Generated by CapEye · Auto Capital · '+new Date().toLocaleString('en-GB')+'</div>'+
+      '</div><script>setTimeout(function(){window.print();},250);<\/script></body></html>');
+    w.document.close();
+    var ask=document.getElementById('intakeSheetAsk'); if(ask) ask.style.display='none';
+  });
+}
 </script>
 
 
@@ -3632,7 +3996,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov27h';   // bump each release
+var CE_APP_VERSION = 'Nov27j';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -3702,6 +4066,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Nov27h"></script>
+  <script src="ace-qr.js?v=Nov27j"></script>
 </body>
 </html>
