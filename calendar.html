@@ -3,20 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Nov 26x — Calendar</title>
+<title>CapEye Nov27g — Calendar</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{--navy:#001a4d;--red:#C8102E;--bg:#f4f6f9;--bg2:#fff;--border:#e4e7ec;--ink:#0f172a;--ink3:#64748b;--green:#1a7f37;--orange:#f59e0b}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
-.topnav{display:flex;align-items:center;gap:8px;background:var(--navy);padding:8px 14px;color:#fff;overflow-x:auto}
-.brand{background:var(--red);color:#fff;font-weight:800;border-radius:6px;padding:5px 9px;font-size:13px;letter-spacing:1px}
-.nav-links{display:flex;gap:1px;flex:1}
-.nav-link{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:6px;color:#cbd5e1;text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap}
-.nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
+/* Standard CapEye top nav — matches the dashboard exactly */
+.nav{position:fixed;top:0;left:0;right:0;height:52px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--border);z-index:40;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.nav-brand{display:flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0}
+.nav-brand img{height:26px;width:auto}
+.nav-mark{background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:5px;padding:4px 7px;letter-spacing:.5px}
+.nav-div{width:1px;height:18px;background:var(--border);flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:1px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:6px;color:var(--ink3);text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap}
+.nav-link:hover{background:var(--bg);color:var(--ink)}
 .nav-link.active{background:var(--red);color:#fff}
 .nav-link i{font-size:10px}
-.wrap{max-width:1200px;margin:0 auto;padding:20px}
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:8px}
+.nav-user{font-size:11px;font-weight:600;color:var(--ink3);background:var(--bg);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.nav-bell{position:relative;cursor:pointer;padding:6px 8px;border-radius:6px;color:var(--ink3)}
+.nav-bell:hover{background:var(--bg);color:var(--ink)}
+.bell-badge{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:15px;height:15px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.nav-signout{padding:4px 12px;background:rgba(200,16,46,.07);border:1px solid rgba(200,16,46,.2);color:var(--red);font-size:11px;font-weight:700;border-radius:6px;cursor:pointer;white-space:nowrap}
+.nav-signout:hover{background:rgba(200,16,46,.12)}
+.wrap{max-width:1200px;margin:0 auto;padding:20px;padding-top:72px}
 .hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .hdr h1{font-size:22px;color:var(--navy)}
 .hdr .sub{font-size:13px;color:var(--ink3)}
@@ -51,28 +63,45 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </style>
 </head>
 <body>
-<div class="topnav">
-  <span class="brand">CE</span>
+<nav class="nav">
+  <a class="nav-brand" href="index.html">
+    <img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'">
+    <span class="nav-mark">CE</span>
+  </a>
+  <div class="nav-div"></div>
   <div class="nav-links">
     <a class="nav-link" href="index.html"><i class="fas fa-gauge-high"></i> Dashboard</a>
     <a class="nav-link" href="workflow.html"><i class="fas fa-arrows-rotate"></i> Workflow</a>
     <a class="nav-link" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
-    <a class="nav-link" href="calendar.html" style="background:var(--red);color:#fff"><i class="fas fa-calendar-days"></i> Calendar</a>
+    <a class="nav-link active" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
     <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
+    <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
     <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
     <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
     <a class="nav-link" href="staff-jobs.html"><i class="fas fa-clipboard-list"></i> Staff Jobs</a>
+    <a class="nav-link" href="import.html"><i class="fas fa-file-import"></i> Import</a>
+    <a class="nav-link" href="audit.html"><i class="fas fa-list-check"></i> Audit</a>
     <a class="nav-link" href="team.html"><i class="fas fa-users"></i> Team</a>
     <a class="nav-link" href="admin.html"><i class="fas fa-cog"></i> Admin</a>
   </div>
-</div>
+  <div class="nav-right">
+    <span class="nav-user" id="nav-user"></span>
+    <button class="nav-signout" onclick="if(confirm('Sign out of CapEye?'))doLogout()">
+      <i class="fas fa-sign-out-alt"></i> Sign Out
+    </button>
+  </div>
+</nav>
 
 <div class="wrap">
   <div class="hdr">
-    <div><h1>Staff Calendar</h1><div class="sub">Days off, holidays, appointments and cover</div></div>
+    <div><h1>Staff Calendar</h1><div class="sub">Who's on, who's off — days off, holidays, appointments and cover by department</div></div>
     <button class="btn green" onclick="openAdd()"><i class="fas fa-plus"></i> Add entry</button>
   </div>
+
+  <!-- DEPARTMENTAL SUMMARY — who's off today & this week, by department -->
+  <div id="calSummary" style="margin-bottom:16px"></div>
 
   <div class="bar">
     <button class="arrow" onclick="moveMonth(-1)">‹</button>
@@ -122,9 +151,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27c"></script>
-<script src="./ac-data.js?v=Nov27c"></script>
-<script src="firebase-init.js?v=Nov27c"></script>
+<script src="firebase-config.js?v=Nov27g"></script>
+<script src="./ac-data.js?v=Nov27g"></script>
+<script src="firebase-init.js?v=Nov27g"></script>
 <script>
 // ── SESSION ──
 (function(){ var ts=parseInt(localStorage.getItem('ce_auth_ts')||'0'); if(!ts||(Date.now()-ts)>12*60*60*1000){ ['ce_user_id','ce_user_name','ce_user_dept','ce_auth_ts'].forEach(function(k){localStorage.removeItem(k);}); location.replace('login.html'); } })();
@@ -174,9 +203,69 @@ function entriesOn(dateStr, staffFilter){
   });
 }
 
+// ── DEPARTMENTAL SUMMARY — who is off/out today and over the next 7 days,
+// grouped by department. Read-only; does not touch the month grid.
+function _deptOf(staffName){
+  try { var s=(typeof AC_STAFF!=='undefined')?AC_STAFF.find(function(x){return x.name===staffName;}):null; return (s&&s.dept)?s.dept:'Other'; }
+  catch(e){ return 'Other'; }
+}
+function renderSummary(){
+  var host=document.getElementById('calSummary'); if(!host) return;
+  var entries=loadEntries();
+  var today=ymd(new Date());
+  var wkEnd=new Date(); wkEnd.setDate(wkEnd.getDate()+6); var wkEndStr=ymd(wkEnd);
+  function overlaps(e,fromStr,toStr){ var f=e.from||e.date, t=e.to||e.from||e.date; return f<=toStr && t>=fromStr; }
+
+  // today's absences
+  var todayEntries=entries.filter(function(e){ return overlaps(e,today,today); });
+  var weekEntries=entries.filter(function(e){ return overlaps(e,today,wkEndStr); });
+
+  // total active staff per dept (for an "on" count)
+  var staff=(typeof AC_STAFF!=='undefined')?AC_STAFF.filter(function(s){return s.role!=='Test User'&&s.id!=='master'&&!s.archived;}):[];
+  var deptTotals={}; staff.forEach(function(s){ var d=s.dept||'Other'; deptTotals[d]=(deptTotals[d]||0)+1; });
+
+  // group today's entries by dept
+  var byDept={};
+  todayEntries.forEach(function(e){ var d=_deptOf(e.staff); (byDept[d]=byDept[d]||[]).push(e); });
+
+  var depts=Object.keys(deptTotals).sort();
+  var offToday=todayEntries.length, offWeek=weekEntries.length;
+
+  var cards=''+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">'+
+      _sumStat(offToday, 'Off / out today', offToday?'#C8102E':'#1a7f37')+
+      _sumStat(offWeek, 'Entries this week', '#0891b2')+
+      _sumStat(staff.length-offToday, 'Available today', '#1a7f37')+
+      _sumStat(depts.length, 'Departments', '#001a4d')+
+    '</div>';
+
+  // per-department table for today
+  var rows=depts.map(function(d){
+    var list=byDept[d]||[];
+    var names=list.map(function(e){ return '<span style="display:inline-flex;align-items:center;gap:4px;background:'+(TYPE_COLORS[e.type]||'#64748b')+'1a;color:'+(TYPE_COLORS[e.type]||'#64748b')+';font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin:2px 3px 2px 0">'+e.staff.split(' ')[0]+' · '+(TYPE_LABELS[e.type]||e.type)+'</span>'; }).join('');
+    var onCount=(deptTotals[d]||0)-list.length;
+    return '<tr>'+
+      '<td style="padding:9px 10px;border-bottom:1px solid var(--border);font-weight:700;color:var(--navy);white-space:nowrap">'+d+'</td>'+
+      '<td style="padding:9px 10px;border-bottom:1px solid var(--border);text-align:center"><span style="background:#dcfce7;color:#166534;font-weight:700;font-size:12px;padding:2px 9px;border-radius:10px">'+onCount+' on</span></td>'+
+      '<td style="padding:9px 10px;border-bottom:1px solid var(--border)">'+(names||'<span style="color:#94a3b8;font-size:12px;font-style:italic">Everyone in</span>')+'</td>'+
+    '</tr>';
+  }).join('');
+
+  host.innerHTML=cards+
+    '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden">'+
+      '<div style="background:var(--navy);color:#fff;padding:10px 14px;font-size:13px;font-weight:800"><i class="fas fa-user-check"></i> Who\'s on today — '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:13px">'+
+        '<thead><tr><th style="text-align:left;padding:7px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);border-bottom:2px solid var(--border)">Department</th><th style="padding:7px 10px;font-size:10px;text-transform:uppercase;color:var(--ink3);border-bottom:2px solid var(--border)">Available</th><th style="text-align:left;padding:7px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);border-bottom:2px solid var(--border)">Off / out today</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody>'+
+      '</table>'+
+    '</div>';
+}
+function _sumStat(n,l,c){ return '<div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:26px;font-weight:800;color:'+(c||'#001a4d')+';line-height:1">'+n+'</div><div style="font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:4px">'+l+'</div></div>'; }
+
 function render(){
   var y=view.getFullYear(), m=view.getMonth();
   document.getElementById('monthLabel').textContent=view.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  try { renderSummary(); } catch(e){ console.warn('summary', e); }
   // Legend
   document.getElementById('legend').innerHTML=Object.keys(TYPE_LABELS).map(function(k){return '<span><span class="dot" style="background:'+TYPE_COLORS[k]+'"></span>'+TYPE_LABELS[k]+'</span>';}).join('');
   var staffFilter=document.getElementById('staffFilter').value;
@@ -251,10 +340,11 @@ function delEntry(id){
 }
 
 // INIT
+try { var _nu=document.getElementById('nav-user'); if(_nu){ var _u=(typeof getCurrentUser==='function')?getCurrentUser():null; _nu.textContent=(_u&&_u.name)?_u.name:(localStorage.getItem('ce_user_name')||'CapEye'); } } catch(e){}
 fillStaff();
 render();
 attachLive();
 </script>
-<script src="mobile-menu.js?v=Nov27c"></script>
+<script src="mobile-menu.js?v=Nov27g"></script>
 </body>
 </html>

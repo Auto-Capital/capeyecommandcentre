@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=Nov27cb">
+<link rel="manifest" href="staff-manifest.json?v=Nov27gb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -51,13 +51,13 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27c"></script>
-<script src="./ac-data.js?v=Nov27c"></script>
-<script src="firebase-init.js?v=Nov27c"></script>
-<script src="jobs-sync.js?v=Nov27c"></script>
+<script src="firebase-config.js?v=Nov27g"></script>
+<script src="./ac-data.js?v=Nov27g"></script>
+<script src="firebase-init.js?v=Nov27g"></script>
+<script src="jobs-sync.js?v=Nov27g"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Nov27c"></script>
-<script src="notifications-sync.js?v=Nov27c"></script>
+<script src="notifications.js?v=Nov27g"></script>
+<script src="notifications-sync.js?v=Nov27g"></script>
 <style>
 :root{
   --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
@@ -1831,32 +1831,66 @@ function _acRunFilter(f){
 // Safari only lets an element play if it was first played inside a user gesture,
 // so we keep and reuse that same primed element and just swap its src here.
 var _acAudioEl=null;
-function _acSpeak(text){
+// Show a short voice status (why it failed, or that it's speaking) under the
+// composer, so silence is never a mystery during a demo.
+function _acVoiceStatus(msg, kind){
+  var el=document.getElementById('acVoiceStatus'); if(!el) return;
+  if(!msg){ el.style.display='none'; el.textContent=''; return; }
+  el.style.display='block';
+  el.style.color = kind==='err' ? '#C8102E' : (kind==='ok' ? '#16a34a' : '#64748b');
+  el.innerHTML = (kind==='err'?'<i class="fas fa-triangle-exclamation"></i> ':(kind==='ok'?'<i class="fas fa-volume-high"></i> ':'')) + msg;
+  if(kind!=='err'){ clearTimeout(window._acVsT); window._acVsT=setTimeout(function(){ if(el){el.style.display='none';} }, 3500); }
+}
+// Default to the phone's built-in voice — it always works (no key, no credits,
+// no network). ElevenLabs is opt-in via Settings (ce_use_elevenlabs='1').
+function _acUseElevenLabs(){ try { return localStorage.getItem('ce_use_elevenlabs')==='1'; } catch(e){ return false; } }
+function _acSpeak(text, diag){
   if(!text) return;
   try { if('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e){}
   try { if(_acAudioEl){ _acAudioEl.pause(); } } catch(e){}
   var tts=_acGetTTS();
-  if (tts.key && tts.voice){
+  if (_acUseElevenLabs() && tts.key && tts.voice){
+    if(diag) _acVoiceStatus('Contacting ElevenLabs…','');
     try {
       fetch('https://api.elevenlabs.io/v1/text-to-speech/'+tts.voice+'?optimize_streaming_latency=2',{method:'POST',
         headers:{'xi-api-key':tts.key,'Content-Type':'application/json','Accept':'audio/mpeg'},
         body:JSON.stringify({text:text,model_id:'eleven_turbo_v2_5',voice_settings:{stability:0.5,similarity_boost:0.75}})})
-        .then(function(r){ if(!r.ok) throw new Error('tts '+r.status); return r.blob(); })
+        .then(function(r){
+          if(!r.ok){
+            // Surface the real reason so we can fix the key/voice/credits.
+            var why = r.status===401 ? 'ElevenLabs key rejected (401) — check the API key.'
+                    : r.status===404 ? 'Voice not found (404) — check the Voice ID.'
+                    : r.status===402 ? 'ElevenLabs quota reached (402) — out of credits.'
+                    : r.status===422 ? 'Voice request rejected (422) — voice/model mismatch.'
+                    : 'ElevenLabs error '+r.status+'.';
+            if(diag) _acVoiceStatus(why+' Using phone voice instead.','err');
+            throw new Error('tts '+r.status);
+          }
+          return r.blob();
+        })
         .then(function(b){
           var url=URL.createObjectURL(b);
-          // Reuse the element unlocked during the mic tap; create one only if
-          // we somehow don't have it yet (e.g. typed question on desktop).
           if(!_acAudioEl){ _acAudioEl=new Audio(); _acAudioEl.setAttribute('playsinline',''); }
           try { _acAudioEl.pause(); _acAudioEl.currentTime=0; } catch(e){}
           _acAudioEl.src=url; _acAudioEl.volume=1; _acAudioEl.muted=false;
           var pr=_acAudioEl.play();
-          if(pr&&pr.catch) pr.catch(function(){ _acBrowserSpeak(text); });  // blocked → browser voice
+          if(pr&&pr.then) pr.then(function(){ if(diag)_acVoiceStatus('ACE voice (ElevenLabs) playing','ok'); });
+          if(pr&&pr.catch) pr.catch(function(){ if(diag)_acVoiceStatus('Phone blocked autoplay — tap the mic once, then try again.','err'); _acBrowserSpeak(text); });
         })
         .catch(function(){ _acBrowserSpeak(text); });
       return;
-    } catch(e){}
+    } catch(e){ if(diag)_acVoiceStatus('Voice error — using phone voice.','err'); }
+  } else {
+    if(diag) _acVoiceStatus('ACE voice (phone) playing','ok');
   }
   _acBrowserSpeak(text);
+}
+// A one-tap voice test so you can confirm ElevenLabs works before handover.
+function acTestVoice(){
+  _acUnlockAudio();
+  _acVoiceOut=true;
+  var tog=document.getElementById('acVoiceToggle'); if(tog){ tog.style.background='#eef2ff'; tog.style.color='#3730a3'; tog.innerHTML='<i class="fas fa-volume-high"></i>'; }
+  _acSpeak("Hello, this is ACE, your Auto Capital Expert. Voice is working.", true);
 }
 function _acBrowserSpeak(text){
   try {
@@ -1912,21 +1946,23 @@ function openAskCap(){
     '<div id="acScrim" onclick="_acToggleSidebar()" style="position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:2;opacity:0;pointer-events:none;transition:.25s"></div>'+
     // ── Main column ──
     '<div style="flex:1;display:flex;flex-direction:column;min-width:0">'+
-      '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;border-bottom:1px solid #eef1f5">'+
-        '<div style="display:flex;align-items:center;gap:10px">'+
-          '<button onclick="_acToggleSidebar()" style="background:#f1f5f9;border:none;width:38px;height:38px;border-radius:10px;color:#475569;cursor:pointer"><i class="fas fa-bars"></i></button>'+
-          '<img src="'+ACE_ICON+'" style="width:38px;height:38px;border-radius:10px" alt="ACE">'+
-          '<div><div style="font-size:17px;font-weight:800;color:#001a4d">Ask '+AC_NAME+'</div><div style="font-size:11px;color:'+(hasKey?'#16a34a':'#64748b')+';font-weight:700">'+(hasKey?'● AI mode':'Quick mode')+'</div></div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(135deg,#0b1b3a,#001a4d);color:#fff">'+
+        '<div style="display:flex;align-items:center;gap:11px">'+
+          '<button onclick="_acToggleSidebar()" style="background:rgba(255,255,255,.12);border:none;width:36px;height:36px;border-radius:10px;color:#fff;cursor:pointer"><i class="fas fa-bars"></i></button>'+
+          '<img src="'+ACE_ICON+'" style="width:40px;height:40px;border-radius:11px;border:2px solid rgba(255,255,255,.2)" alt="ACE">'+
+          '<div><div style="font-size:17px;font-weight:800;letter-spacing:.2px">ACE</div><div style="font-size:10.5px;color:#9db2e0;font-weight:600">Auto Capital Expert'+(hasKey?' · AI mode':'')+'</div></div>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:6px">'+
-          '<button onclick="acToggleVoiceOut(this)" id="acVoiceToggle" title="Voice reply" style="background:'+(_acVoiceOut?'#eef2ff':'#f1f5f9')+';border:none;width:38px;height:38px;border-radius:10px;color:'+(_acVoiceOut?'#3730a3':'#94a3b8')+';cursor:pointer"><i class="fas '+(_acVoiceOut?'fa-volume-high':'fa-volume-xmark')+'"></i></button>'+
-          '<button onclick="closeAskCap()" style="background:none;border:none;font-size:28px;color:#64748b;line-height:1;padding:0 4px">&times;</button>'+
+          '<button onclick="acTestVoice()" title="Test voice" style="background:rgba(255,255,255,.12);border:none;height:36px;padding:0 11px;border-radius:10px;color:#fff;cursor:pointer;font-size:12px;font-weight:700"><i class="fas fa-vial"></i> Test</button>'+
+          '<button onclick="acToggleVoiceOut(this)" id="acVoiceToggle" title="Voice reply on/off" style="background:'+(_acVoiceOut?'rgba(245,197,24,.9)':'rgba(255,255,255,.12)')+';border:none;width:36px;height:36px;border-radius:10px;color:'+(_acVoiceOut?'#001a4d':'#fff')+';cursor:pointer"><i class="fas '+(_acVoiceOut?'fa-volume-high':'fa-volume-xmark')+'"></i></button>'+
+          '<button onclick="closeAskCap()" style="background:rgba(255,255,255,.12);border:none;width:36px;height:36px;border-radius:10px;font-size:20px;color:#fff;line-height:1;cursor:pointer">&times;</button>'+
         '</div>'+
       '</div>'+
-      '<div id="acChat" style="flex:1;overflow-y:auto;padding:16px 16px 8px;background:#f8fafc"></div>'+
+      '<div id="acChat" style="flex:1;overflow-y:auto;padding:16px 16px 8px;background:#f4f6fb"></div>'+
+      '<div id="acVoiceStatus" style="display:none;font-size:11.5px;font-weight:700;padding:5px 16px;background:#fff;text-align:center"></div>'+
       '<div style="padding:10px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #eef1f5;display:flex;gap:8px;align-items:center;background:#fff">'+
-        '<button id="acMicBtn" onclick="acToggleListen()" style="width:46px;height:46px;border-radius:50%;background:#C8102E;color:#fff;border:none;font-size:17px;cursor:pointer;flex:none"><i class="fas fa-microphone"></i></button>'+
-        '<input id="acTextInput" placeholder="Ask '+AC_NAME+'…" onkeydown="if(event.key===\'Enter\')acAsk(this.value)" style="flex:1;padding:13px 14px;border:1px solid #d0d5dd;border-radius:24px;font-size:14px">'+
+        '<button id="acMicBtn" onclick="acToggleListen()" title="Speak" style="width:46px;height:46px;border-radius:50%;background:#C8102E;color:#fff;border:none;font-size:17px;cursor:pointer;flex:none;box-shadow:0 2px 8px rgba(200,16,46,.3)"><i class="fas fa-microphone"></i></button>'+
+        '<input id="acTextInput" placeholder="Ask ACE or search a reg…" onkeydown="if(event.key===\'Enter\')acAsk(this.value)" style="flex:1;padding:13px 15px;border:1px solid #d0d5dd;border-radius:24px;font-size:14px;outline:none">'+
         '<button onclick="acAsk(document.getElementById(\'acTextInput\').value)" style="width:46px;height:46px;border-radius:50%;background:#001a4d;color:#fff;border:none;cursor:pointer;flex:none"><i class="fas fa-arrow-up"></i></button>'+
       '</div>'+
     '</div>'+
@@ -1991,23 +2027,39 @@ var AC_QBANK = {
   ]
 };
 var _acQDept = null;  // which department panel is open in the picker
+// Icon + accent per department, for a more professional, scannable picker.
+var AC_DEPT_META = {
+  'Manager':     {icon:'fa-user-tie',   c:'#001a4d'},
+  'Sales':       {icon:'fa-tags',       c:'#C8102E'},
+  'Workshop':    {icon:'fa-screwdriver-wrench', c:'#ea580c'},
+  'Valeting':    {icon:'fa-spray-can-sparkles', c:'#0d9488'},
+  'Intake':      {icon:'fa-truck-ramp-box', c:'#6366f1'},
+  'Staff & jobs':{icon:'fa-users',      c:'#8b5cf6'}
+};
 function _acPickerHTML(){
   if(!_acQDept){
-    // department chips
-    return '<div style="margin-top:14px"><div style="font-size:12px;font-weight:800;color:#001a4d;margin-bottom:8px">Or pick a ready-made question:</div>'+
-      '<div style="display:flex;flex-wrap:wrap;gap:7px">'+
+    // department cards — the hero of the welcome screen
+    return '<div style="margin-top:4px">'+
+      '<div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:0 2px 10px">Ask by department</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">'+
       Object.keys(AC_QBANK).map(function(d){
-        return '<button onclick="_acOpenDept(\''+d.replace(/\x27/g,"")+'\')" style="background:#001a4d;color:#fff;border:none;border-radius:20px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer">'+d+' <i class="fas fa-chevron-right" style="font-size:10px;opacity:.7"></i></button>';
+        var m=AC_DEPT_META[d]||{icon:'fa-circle-question',c:'#001a4d'};
+        return '<button onclick="_acOpenDept(\''+d.replace(/\x27/g,"")+'\')" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:13px 12px;cursor:pointer;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.04)">'+
+          '<span style="width:34px;height:34px;border-radius:9px;background:'+m.c+'15;color:'+m.c+';display:flex;align-items:center;justify-content:center;flex:none"><i class="fas '+m.icon+'"></i></span>'+
+          '<span style="flex:1;font-size:13px;font-weight:700;color:#001a4d">'+d+'</span>'+
+          '<i class="fas fa-chevron-right" style="font-size:10px;color:#cbd5e1"></i>'+
+        '</button>';
       }).join('')+
       '</div></div>';
   }
-  var qs=AC_QBANK[_acQDept]||[];
-  return '<div style="margin-top:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+
-    '<button onclick="_acOpenDept(null)" style="background:#f1f5f9;border:none;border-radius:8px;width:30px;height:30px;color:#475569;cursor:pointer"><i class="fas fa-arrow-left"></i></button>'+
-    '<span style="font-size:13px;font-weight:800;color:#001a4d">'+_acQDept+' — tap a question</span></div>'+
-    '<div style="display:flex;flex-direction:column;gap:6px">'+
+  var qs=AC_QBANK[_acQDept]||[]; var m=AC_DEPT_META[_acQDept]||{icon:'fa-circle-question',c:'#001a4d'};
+  return '<div style="margin-top:4px"><div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">'+
+    '<button onclick="_acOpenDept(null)" style="background:#f1f5f9;border:none;border-radius:9px;width:32px;height:32px;color:#475569;cursor:pointer;flex:none"><i class="fas fa-arrow-left"></i></button>'+
+    '<span style="width:30px;height:30px;border-radius:8px;background:'+m.c+'15;color:'+m.c+';display:flex;align-items:center;justify-content:center;flex:none"><i class="fas '+m.icon+'"></i></span>'+
+    '<span style="font-size:14px;font-weight:800;color:#001a4d">'+_acQDept+'</span></div>'+
+    '<div style="display:flex;flex-direction:column;gap:7px">'+
     qs.map(function(q){
-      return '<button onclick="acAsk(this.getAttribute(\'data-q\'))" data-q="'+q.replace(/"/g,'&quot;')+'" style="text-align:left;background:#eef2ff;color:#1e293b;border:1px solid #e0e7ff;border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600;cursor:pointer"><i class="fas fa-circle-question" style="color:#3730a3;margin-right:8px"></i>'+q+'</button>';
+      return '<button onclick="acAsk(this.getAttribute(\'data-q\'))" data-q="'+q.replace(/"/g,'&quot;')+'" style="display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:#1e293b;border:1px solid #e4e7ec;border-radius:12px;padding:12px 13px;font-size:13.5px;font-weight:600;cursor:pointer"><i class="fas '+m.icon+'" style="color:'+m.c+';flex:none"></i><span style="flex:1">'+q+'</span><i class="fas fa-arrow-right" style="font-size:11px;color:#cbd5e1"></i></button>';
     }).join('')+
     '</div></div>';
 }
@@ -2016,13 +2068,19 @@ function _acRenderChat(){
   var chat=document.getElementById('acChat'); if(!chat||!_acCurrent) return;
   if(!_acCurrent.msgs.length){
     _acQDept=null;
-    chat.innerHTML='<div style="animation:acin .3s"><div style="background:#fff;border:1px solid #eef1f5;border-radius:16px;padding:16px;font-size:14px;color:#334155">'+
-      "Hi, I'm "+AC_NAME+" 👋  Tap the mic and speak, type a question or a reg, or pick one below. I'll answer with live yard data."+
-      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">'+
-        _acChip('White Ford Transit under 30,000 miles')+_acChip("What's overdue?")+_acChip('Who was last on this vehicle?')+
+    chat.innerHTML='<div style="animation:acin .3s">'+
+      // welcome card
+      '<div style="text-align:center;padding:14px 10px 6px">'+
+        '<img src="'+ACE_ICON+'" style="width:56px;height:56px;border-radius:16px;box-shadow:0 4px 14px rgba(0,26,77,.18)" alt="ACE">'+
+        '<div style="font-size:18px;font-weight:800;color:#001a4d;margin-top:10px">How can I help?</div>'+
+        '<div style="font-size:12.5px;color:#64748b;margin-top:3px;line-height:1.4">Tap the mic and speak, type a question or a reg,<br>or pick a ready-made question below.</div>'+
+      '</div>'+
+      // quick chips
+      '<div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0 18px">'+
+        _acChip("What's overdue?")+_acChip('How many in Mechanical?')+_acChip('White vans under 30,000')+
       '</div>'+
       '<div id="acPicker">'+_acPickerHTML()+'</div>'+
-      '</div></div>';
+      '</div>';
     return;
   }
   chat.innerHTML=_acCurrent.msgs.map(function(m){ return _acBubbleHTML(m.role, m.html); }).join('');
@@ -2033,7 +2091,7 @@ function _acBubbleHTML(role, html){
     ? '<div style="display:flex;justify-content:flex-end;margin:10px 0;animation:acin .25s"><div style="background:#001a4d;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:14px;max-width:85%">'+html+'</div></div>'
     : '<div style="display:flex;gap:9px;margin:10px 0;animation:acin .25s"><img src="'+ACE_ICON+'" style="width:30px;height:30px;border-radius:50%;flex:none" alt="ACE"><div style="background:#fff;border:1px solid #e4e7ec;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;max-width:88%">'+html+'</div></div>';
 }
-function _acChip(t){ return '<button onclick="acAsk(this.textContent)" style="background:#eef2ff;color:#3730a3;border:none;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;text-align:left">'+t+'</button>'; }
+function _acChip(t){ return '<button onclick="acAsk(this.textContent)" style="background:#fff;color:#001a4d;border:1px solid #d9e0ec;border-radius:20px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;text-align:left">'+t+'</button>'; }
 function closeAskCap(){ try{ if(_acRecog&&_acListening)_acRecog.stop(); }catch(e){} try{ if('speechSynthesis'in window)window.speechSynthesis.cancel(); }catch(e){} _acListening=false; _acSidebar=false; document.getElementById('appSaleOverlay').style.display='none'; }
 
 // Unlock audio playback on a user gesture (mobile blocks autoplay otherwise).
@@ -2113,7 +2171,7 @@ function acAsk(q){
       var t=document.getElementById(tid); if(t) t.remove();
       var answerHTML='<div style="font-weight:600;color:#001a4d;margin-bottom:'+(html?'10px':'0')+'">'+say+'</div>'+(html||'');
       _acAddMsg('cappy', answerHTML);
-      if(_acVoiceOut) _acSpeak(say);
+      if(_acVoiceOut) _acSpeak(say, true);
     }, wait);
   }
   function route(parsed){
@@ -2147,8 +2205,12 @@ function acOpenSettings(){
     '<input id="acSetTTS" value="'+(t.key?t.key.replace(/.(?=.{4})/g,'•'):'')+'" placeholder="paste ElevenLabs key" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;font-size:13px;margin-bottom:10px">'+
     '<div style="font-size:12px;color:#64748b;margin-bottom:4px">ElevenLabs Voice ID (optional)</div>'+
     '<input id="acSetVoice" value="'+(t.voice||'')+'" placeholder="paste Voice ID" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;font-size:13px;margin-bottom:12px">'+
-    '<button onclick="acSaveSettings()" style="width:100%;background:#0d9488;color:#fff;border:none;border-radius:10px;padding:12px;font-weight:800;cursor:pointer">Save keys</button>'+
-    '<div style="font-size:11px;color:#94a3b8;margin-top:8px">Keys are stored only on this device. Without a Gemini key, '+AC_NAME+' still answers the common questions.</div>';
+    '<label style="display:flex;align-items:center;gap:9px;background:#f8fafc;border:1px solid #e4e7ec;border-radius:10px;padding:11px 12px;margin-bottom:12px;cursor:pointer">'+
+      '<input type="checkbox" id="acSetUseEL" '+(_acUseElevenLabs()?'checked':'')+' style="width:18px;height:18px;flex:none">'+
+      '<span style="font-size:12.5px;color:#334155;font-weight:600">Use ElevenLabs voice<br><span style="font-weight:400;color:#94a3b8;font-size:11px">Off = your phone\'s built-in voice (always works). On = nicer voice, needs a valid key + credits.</span></span>'+
+    '</label>'+
+    '<button onclick="acSaveSettings()" style="width:100%;background:#0d9488;color:#fff;border:none;border-radius:10px;padding:12px;font-weight:800;cursor:pointer">Save settings</button>'+
+    '<div style="font-size:11px;color:#94a3b8;margin-top:8px">Stored only on this device. ACE speaks with the phone voice by default; tick the box above only once the ElevenLabs key is confirmed working (use the Test button).</div>';
   _acAddMsg('cappy', html);
 }
 function acSaveSettings(){
@@ -2156,10 +2218,12 @@ function acSaveSettings(){
     var k=document.getElementById('acSetKey').value.trim();
     var tk=document.getElementById('acSetTTS').value.trim();
     var tv=document.getElementById('acSetVoice').value.trim();
+    var useEl=document.getElementById('acSetUseEL');
     if(k && k.indexOf('•')<0) localStorage.setItem('ce_ai_key', k);
     if(tk && tk.indexOf('•')<0) localStorage.setItem('ce_tts_key', tk);
     if(tv) localStorage.setItem('ce_tts_voice', tv);
-    _acAddMsg('cappy','✅ Saved. '+(_acGetKey()?'AI mode is on.':''));
+    if(useEl) localStorage.setItem('ce_use_elevenlabs', useEl.checked?'1':'0');
+    _acAddMsg('cappy','✅ Saved. Voice: '+(_acUseElevenLabs()?'ElevenLabs':'phone (built-in)')+'. '+(_acGetKey()?'AI mode is on.':''));
   } catch(e){ _acAddMsg('cappy','Could not save on this device.'); }
 }
 
@@ -3568,7 +3632,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov27c';   // bump each release
+var CE_APP_VERSION = 'Nov27g';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -3638,6 +3702,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Nov27c"></script>
+  <script src="ace-qr.js?v=Nov27g"></script>
 </body>
 </html>

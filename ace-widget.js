@@ -269,8 +269,9 @@
     if(!text||!voiceOut)return;
     try{ if('speechSynthesis'in window)window.speechSynthesis.cancel(); }catch(e){}
     try{ if(audioEl)audioEl.pause(); }catch(e){}
+    var useEl=false; try{ useEl=localStorage.getItem('ce_use_elevenlabs')==='1'; }catch(e){}
     var t=ttsCfg();
-    if(t.key&&t.voice){ try{
+    if(useEl&&t.key&&t.voice){ try{
       fetch('https://api.elevenlabs.io/v1/text-to-speech/'+t.voice+'?optimize_streaming_latency=2',{method:'POST',headers:{'xi-api-key':t.key,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:text,model_id:'eleven_turbo_v2_5',voice_settings:{stability:0.5,similarity_boost:0.75}})})
       .then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){ var url=URL.createObjectURL(b); if(!audioEl){audioEl=new Audio();audioEl.setAttribute('playsinline','');} try{audioEl.pause();audioEl.currentTime=0;}catch(e){} audioEl.src=url; audioEl.muted=false; audioEl.volume=1; var pr=audioEl.play(); if(pr&&pr.catch)pr.catch(function(){browserSpeak(text);}); })
       .catch(function(){browserSpeak(text);}); return;

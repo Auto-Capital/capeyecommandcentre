@@ -88,28 +88,45 @@
   }
 
   // Print a clean A-label: QR + plate + make/model, ready to stick on the van.
+  // Print an A5 sheet styled like the on-screen QR card: navy header, gold
+  // plate, model, QR, url and scan line — centred on the page.
   function _printLabel(reg, extra, url){
     var box=document.getElementById('ceQrBox');
     var cv=box.querySelector('canvas'); var img=box.querySelector('img');
     var src = cv ? cv.toDataURL('image/png') : (img?img.src:'');
-    var w=window.open('','_blank','width=420,height=560');
+    var model=((extra.make||'')+' '+(extra.model||'')).trim();
+    var w=window.open('','_blank','width=560,height=800');
     if(!w) return;
-    w.document.write('<!doctype html><html><head><title>QR '+(reg||'')+'</title><style>'+
-      'body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:28px;text-align:center}'+
-      '.card{border:2px solid #001a4d;border-radius:16px;padding:22px;display:inline-block;max-width:320px}'+
-      '.brand{color:#001a4d;font-weight:800;font-size:17px;letter-spacing:.5px}'+
-      '.sub{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}'+
-      '.plate{font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:7px 16px;border-radius:6px;font-size:24px;display:inline-block;margin:12px 0 4px}'+
-      '.mk{font-size:14px;color:#334155;font-weight:700;margin-bottom:12px}'+
-      'img{width:230px;height:230px}'+
-      '.scan{font-size:12px;color:#64748b;margin-top:10px}'+
-      '</style></head><body onload="window.print()">'+
-      '<div class="card"><div class="brand">AUTO CAPITAL</div><div class="sub">Vehicle History</div>'+
-      '<div class="plate">'+(reg||'')+'</div>'+
-      '<div class="mk">'+((extra.make||'')+' '+(extra.model||'')).trim()+'</div>'+
-      (src?'<img src="'+src+'">':'')+
-      '<div class="scan">📱 Scan to view full preparation history &amp; photos</div>'+
-      '</div></body></html>');
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>QR '+(reg||'')+'</title><style>'+
+      '@page{ size:A5 portrait; margin:0; }'+
+      '*{box-sizing:border-box}'+
+      'html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+      '.sheet{ width:148mm; height:210mm; margin:0 auto; display:flex; align-items:center; justify-content:center; padding:14mm 12mm; }'+
+      '.card{ width:100%; border:1px solid #e4e7ec; border-radius:18px; overflow:hidden; box-shadow:0 2px 14px rgba(0,0,0,.08); }'+
+      '.head{ background:linear-gradient(135deg,#0b1b3a,#001a4d); color:#fff; padding:22px 24px; }'+
+      '.head .t{ font-weight:800; font-size:24px; line-height:1.1 }'+
+      '.head .s{ font-size:13px; opacity:.72; margin-top:3px }'+
+      '.body{ padding:26px 24px 30px; text-align:center }'+
+      '.plate{ font-family:\'Courier New\',monospace; font-weight:800; background:#f5c518; color:#000; padding:10px 22px; border-radius:8px; font-size:34px; letter-spacing:1px; display:inline-block; }'+
+      '.mk{ font-size:18px; color:#334155; font-weight:700; margin:12px 0 20px }'+
+      '.qrbox{ display:inline-block; padding:16px; border:1px solid #e4e7ec; border-radius:16px }'+
+      '.qrbox img{ width:300px; height:300px; display:block }'+
+      '.url{ font-size:12px; color:#94a3b8; margin-top:16px; word-break:break-all }'+
+      '.scan{ margin-top:18px; font-size:15px; color:#001a4d; font-weight:700 }'+
+      '.foot{ margin-top:6px; font-size:12px; color:#64748b }'+
+      '</style></head><body onload="setTimeout(function(){window.print();},120)">'+
+      '<div class="sheet"><div class="card">'+
+        '<div class="head"><div class="t">Vehicle QR code</div><div class="s">Auto Capital · Scan for full history</div></div>'+
+        '<div class="body">'+
+          '<div class="plate">'+(reg||'')+'</div>'+
+          (model?'<div class="mk">'+model+'</div>':'<div style="height:14px"></div>')+
+          (src?'<div class="qrbox"><img src="'+src+'"></div>':'')+
+          '<div class="url">'+(url||'')+'</div>'+
+          '<div class="scan">📱 Scan to view the full preparation history &amp; photos</div>'+
+          '<div class="foot">AUTO CAPITAL</div>'+
+        '</div>'+
+      '</div></div>'+
+      '</body></html>');
     w.document.close();
   }
 })();
