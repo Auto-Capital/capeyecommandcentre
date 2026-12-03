@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26x"></script>
-<script src="ac-data.js?v=nov26x"></script>
-<script src="firebase-init.js?v=nov26x"></script>
-<script src="live-sync.js?v=nov26x"></script>
-<script src="jobs-sync.js?v=nov26x"></script>
+<script src="firebase-config.js?v=Nov27a"></script>
+<script src="ac-data.js?v=Nov27a"></script>
+<script src="firebase-init.js?v=Nov27a"></script>
+<script src="live-sync.js?v=Nov27a"></script>
+<script src="jobs-sync.js?v=Nov27a"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26x"></script>
-<script src="notifications-sync.js?v=nov26x"></script>
+<script src="notifications.js?v=Nov27a"></script>
+<script src="notifications-sync.js?v=Nov27a"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -298,7 +298,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=nov26x">
+<link rel="stylesheet" href="mobile-responsive.css?v=Nov27a">
 </head><body>
 <nav class="nav">
   <a class="nav-brand" href="index.html"><img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'"><span class="nav-mark" style="margin-left:4px">CE</span></a>
@@ -309,6 +309,7 @@ input, select, textarea {
     <a class="nav-link active" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
     <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
     <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
     <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
@@ -610,7 +611,10 @@ function renderTable() {
       ${showPurchasePrice?`<td class="purchase-price">${v.purchasePrice?'£'+v.purchasePrice.toLocaleString():'—'}</td>`:''}
       <td><span class="${statusCls}" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">${v.status}</span></td>
       <td style="font-size:12px;color:var(--ink2)">${v.readyForSaleAt?new Date(v.readyForSaleAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}):'—'}</td>
-      <td><button onclick="event.stopPropagation();location.href='workflow.html'" style="padding:4px 10px;border:1px solid var(--border);border-radius:5px;background:#fff;font-size:11px;font-weight:600;cursor:pointer;color:var(--navy)"><i class="fas fa-arrow-right"></i></button></td>
+      <td style="white-space:nowrap">
+        <button onclick="event.stopPropagation();ceShowQR('${(v.registration||'').trim()}',{make:'${(v.make||'').replace(/'/g,'')}',model:'${(v.model||'').replace(/'/g,'')}'})" title="Vehicle QR code" style="padding:4px 9px;border:1px solid #0d9488;border-radius:5px;background:#f0fdfa;font-size:11px;font-weight:700;cursor:pointer;color:#0d9488;margin-right:4px"><i class="fas fa-qrcode"></i></button>
+        <button onclick="event.stopPropagation();location.href='workflow.html'" style="padding:4px 10px;border:1px solid var(--border);border-radius:5px;background:#fff;font-size:11px;font-weight:600;cursor:pointer;color:var(--navy)"><i class="fas fa-arrow-right"></i></button>
+      </td>
     </tr>`;
   }).join('');
 }
@@ -818,6 +822,8 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=nov26x"></script>
+<script src="mobile-menu.js?v=Nov27a"></script>
+  <script src="ace-widget.js?v=Nov27a"></script>
+  <script src="ace-qr.js?v=Nov27a"></script>
 </body>
 </html>

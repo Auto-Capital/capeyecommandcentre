@@ -1,0 +1,234 @@
+<!doctype html>
+<!-- CapEye Auto Capital — Daily Management Report ("Daily Business Overview").
+     Branded business summary: vehicle movement, staff productivity, stock &
+     inventory position, and vehicles stuck 48h+ in a stage. Click-through to
+     the live dashboard. This same layout is rendered server-side by the daily
+     email Cloud Function (functions/). Nov27a. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Business Overview — Auto Capital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{ --navy:#001a4d; --navy2:#0b1b3a; --red:#C8102E; --gold:#f5c518; --teal:#0d9488;
+         --ink:#0f172a; --ink2:#334155; --ink3:#64748b; --border:#e4e7ec; --bg:#eef1f6; --card:#fff; }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .page{max-width:860px;margin:0 auto;padding:0 14px 60px}
+  .top{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;padding:22px 18px;border-radius:0 0 20px 20px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+  .top-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .mark{width:48px;height:48px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .mark b{color:var(--navy);font-weight:800;font-size:20px;letter-spacing:-1px}
+  .t-title{font-weight:800;font-size:20px;line-height:1.1}
+  .t-sub{font-size:12px;opacity:.78;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+  .t-date{margin-left:auto;text-align:right;font-size:13px;font-weight:700}
+  .t-date small{display:block;font-weight:500;opacity:.7;font-size:11px}
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:16px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .kpi .n{font-size:30px;font-weight:800;line-height:1;color:var(--navy)}
+  .kpi .l{font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:5px}
+  .kpi .d{font-size:11px;font-weight:700;margin-top:6px}
+  .up{color:#16a34a}.down{color:#ef4444}.flat{color:var(--ink3)}
+  /* sections */
+  .sec{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-top:14px;padding:16px 16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .sec-h{font-size:15px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .sec-h i{color:var(--red)}
+  .sec-h .more{margin-left:auto;font-size:12px}
+  .sec-h .more a{color:var(--teal);text-decoration:none;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--border)}
+  td{padding:8px;border-bottom:1px solid #f1f5f9}
+  .plate{font-family:'Courier New',monospace;font-weight:700;background:var(--gold);color:#000;padding:2px 7px;border-radius:4px;font-size:12px}
+  .pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;display:inline-block}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+  .bar-row .name{width:120px;font-size:12px;font-weight:600;flex:none}
+  .bar-track{flex:1;background:var(--bg);border-radius:6px;height:20px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px}
+  .bar-row .val{width:34px;text-align:right;font-size:12px;font-weight:700;flex:none}
+  .stuck{background:#fff7ed;border:1px solid #fed7aa}
+  .muted{color:var(--ink3);font-size:13px;font-style:italic}
+  .cta{display:inline-flex;align-items:center;gap:7px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:11px 16px;border-radius:10px;border:none;cursor:pointer}
+  .cta.ghost{background:#eef1f6;color:var(--navy)}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+  .foot{text-align:center;color:var(--ink3);font-size:11px;margin-top:22px;line-height:1.7}
+  .loading{text-align:center;padding:60px 20px;color:var(--ink3)}
+  .spin{display:inline-block;width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media print{ .top{box-shadow:none} .cta{display:none} body{background:#fff} }
+</style>
+</head>
+<body>
+  <div class="top"><div class="top-in">
+    <div class="mark"><b>AC</b></div>
+    <div><div class="t-title">Daily Business Overview</div><div class="t-sub">Auto Capital · Management Report</div></div>
+    <div class="t-date" id="hdrDate">—</div>
+  </div></div>
+
+  <div class="page">
+    <div id="report"><div class="loading"><div class="spin"></div><div style="margin-top:14px">Building today's report…</div></div></div>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="ac-data.js?v=Nov27a"></script>
+<script>
+var FIREBASE_CONFIG = {
+  apiKey:"AIzaSyDsQLg2AckX6C0ULPTtKR_qKjPUcoyetos",
+  authDomain:"capeye-autocapital.firebaseapp.com",
+  projectId:"capeye-autocapital",
+  storageBucket:"capeye-autocapital.firebasestorage.app",
+  messagingSenderId:"222716392005",
+  appId:"1:222716392005:web:25836bb36135e7e8a0692c"
+};
+var FS=null; try{ firebase.initializeApp(FIREBASE_CONFIG); FS=firebase.firestore(); }catch(e){ console.warn(e); }
+
+var STAGES=(typeof AC_WORKFLOW_STAGES!=='undefined')?AC_WORKFLOW_STAGES:[
+  {id:1,name:"Intake",color:"#6366f1"},{id:2,name:"Bodywork",color:"#f97316"},{id:3,name:"Dent Repair",color:"#fb923c"},
+  {id:4,name:"Mechanical",color:"#ef4444"},{id:5,name:"External Work",color:"#dc2626"},{id:6,name:"Valeting",color:"#10b981"},
+  {id:7,name:"Prep for Sale",color:"#8b5cf6"},{id:8,name:"Sold",color:"#64748b"}];
+function stageColor(nm){ var s=STAGES.find(function(x){return x.name===nm;}); return s?s.color:'#64748b'; }
+function esc(s){ return String(s==null?'':s).replace(/[<>&]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;'}[c];}); }
+function todayStr(){ return new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+document.getElementById('hdrDate').innerHTML = new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'<small>'+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</small>';
+
+var DATA={ vehicles:[], workflows:{}, jobs:[], sales:[] };
+function loadAll(){
+  if(!FS){ build(); return; }
+  var done=0, need=3;
+  function tick(){ if(++done>=need) build(); }
+  FS.collection('vehicles').get().then(function(s){ s.forEach(function(d){ DATA.vehicles.push(Object.assign({},d.data())); }); tick(); }).catch(tick);
+  FS.collection('workflows').get().then(function(s){ s.forEach(function(d){ DATA.workflows[d.id]=d.data(); }); tick(); }).catch(tick);
+  FS.collection('staff_jobs').get().then(function(s){ s.forEach(function(d){ DATA.jobs.push(Object.assign({},d.data())); }); tick(); }).catch(tick);
+  FS.collection('sales').get().then(function(s){ s.forEach(function(d){ DATA.sales.push(Object.assign({_id:d.id},d.data())); }); }).catch(function(){});
+}
+// If no Firestore vehicles (e.g. demo), fall back to the baked list.
+function vehicles(){ if(DATA.vehicles.length) return DATA.vehicles; try{ return (typeof getVehicles==='function')?getVehicles():[]; }catch(e){ return []; } }
+function wfOf(v){ return DATA.workflows[String(v.stockNo)]||{}; }
+function stageOf(v){ var wf=wfOf(v);
+  if(wf[8]&&wf[8].completed) return 'Sold'; if(wf[7]&&wf[7].completed) return 'Ready for Sale';
+  if(wf.currentStage) return wf.currentStage;
+  var done=Object.keys(wf).map(Number).filter(function(n){return wf[n]&&wf[n].completed;});
+  if(done.length){ var mx=Math.max.apply(null,done); var nx=STAGES.find(function(s){return s.id===mx+1;}); return nx?nx.name:'Ready for Sale'; }
+  return v.workflowStage||'Intake';
+}
+function hoursInStage(v){ var wf=wfOf(v); var t=wf.currentStageAt||(wf[1]&&wf[1].inspectedAt)||null;
+  if(t){ var d=new Date(t); if(!isNaN(d)) return (Date.now()-d.getTime())/3600000; } return null; }
+function startOfToday(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+
+function build(){
+  var all=vehicles();
+  var inStock=all.filter(function(v){ var s=stageOf(v); return s!=='Sold' && !/archived/i.test(v.status||''); });
+  var t0=startOfToday();
+
+  /* ── movement today ── */
+  var arrivedToday=all.filter(function(v){ var wf=wfOf(v); var t=wf[1]&&(wf[1].inspectedAt||wf[1].at); return t&&t>=t0; }).length;
+  var soldToday=0, stageMovesToday=0;
+  all.forEach(function(v){ var wf=wfOf(v);
+    if((wf[8]&&wf[8].completedAt&&wf[8].completedAt>=t0)) soldToday++;
+    Object.keys(wf).forEach(function(k){ var st=wf[k]; if(st&&st.completedAt&&st.completedAt>=t0) stageMovesToday++; });
+  });
+
+  /* ── jobs productivity ── */
+  var jobs=DATA.jobs;
+  var assignedToday=jobs.filter(function(j){ return j.assignedAt&&j.assignedAt>=t0; }).length;
+  var completedToday=jobs.filter(function(j){ return j.completedAt&&j.completedAt>=t0; }).length;
+  var openJobs=jobs.filter(function(j){ return !j.completedAt && j.status!=='done' && j.status!=='Done'; });
+
+  /* per-person productivity */
+  var people={};
+  jobs.forEach(function(j){ var who=j.assignedTo||'Unassigned'; if(!people[who])people[who]={open:0,doneToday:0,done:0};
+    if(j.completedAt){ people[who].done++; if(j.completedAt>=t0)people[who].doneToday++; }
+    else if(j.status!=='done'&&j.status!=='Done'){ people[who].open++; } });
+  var peopleRows=Object.keys(people).map(function(n){ return {name:n,open:people[n].open,doneToday:people[n].doneToday}; })
+    .filter(function(p){ return p.name!=='Management'&&p.name!=='Unassigned'; })
+    .sort(function(a,b){ return (b.open+b.doneToday)-(a.open+a.doneToday); });
+
+  /* ── stage position ── */
+  var byStage={}; STAGES.forEach(function(s){ byStage[s.name]=0; });
+  inStock.forEach(function(v){ var s=stageOf(v); if(byStage[s]==null)byStage[s]=0; byStage[s]++; });
+  var maxStage=Math.max(1, Math.max.apply(null, STAGES.map(function(s){return byStage[s.name]||0;})));
+
+  /* ── stuck 48h+ ── */
+  var stuck=inStock.map(function(v){ return {v:v,h:hoursInStage(v),s:stageOf(v)}; })
+    .filter(function(x){ return x.h!=null && x.h>=48 && x.s!=='Ready for Sale' && x.s!=='Sold'; })
+    .sort(function(a,b){ return b.h-a.h; });
+
+  /* ── overdue (3+ days) & ready ── */
+  var readyCount=inStock.filter(function(v){ return stageOf(v)==='Ready for Sale'; }).length;
+  var reservedCount=all.filter(function(v){ return /reserved/i.test(v.status||''); }).length;
+
+  var html='';
+  /* KPI strip */
+  html+='<div class="kpis">'+
+    kpi(inStock.length,'Vehicles in stock','')+
+    kpi(arrivedToday,'Arrived today', arrivedToday?'up':'flat')+
+    kpi(stageMovesToday,'Stage moves today', stageMovesToday?'up':'flat')+
+    kpi(soldToday,'Sold today', soldToday?'up':'flat')+
+    kpi(readyCount,'Ready for sale','')+
+    kpi(stuck.length,'Stuck 48h+', stuck.length?'down':'up')+
+  '</div>';
+
+  /* movement + jobs summary */
+  html+='<div class="sec"><div class="sec-h"><i class="fas fa-right-left"></i> Vehicle movement & productivity <span class="more"><a href="index.html">Open dashboard →</a></span></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">'+
+      mini('Jobs assigned today', assignedToday)+
+      mini('Jobs completed today', completedToday)+
+      mini('Open jobs (all)', openJobs.length)+
+      mini('Reserved / ordered', reservedCount)+
+    '</div></div>';
+
+  /* staff productivity bars */
+  html+='<div class="sec"><div class="sec-h"><i class="fas fa-users-gear"></i> Staff productivity <span class="more"><a href="staff-jobs.html">Staff jobs →</a></span></div>';
+  if(peopleRows.length){
+    html+='<table><thead><tr><th>Team member</th><th style="text-align:center">Completed today</th><th style="text-align:center">Open jobs</th></tr></thead><tbody>'+
+      peopleRows.slice(0,12).map(function(p){ return '<tr><td style="font-weight:600">'+esc(p.name)+'</td>'+
+        '<td style="text-align:center"><span class="pill" style="background:#dcfce7;color:#166534">'+p.doneToday+'</span></td>'+
+        '<td style="text-align:center"><span class="pill" style="background:'+(p.open>3?'#fee2e2;color:#991b1b':'#eef2ff;color:#3730a3')+'">'+p.open+'</span></td></tr>'; }).join('')+
+      '</tbody></table>';
+  } else { html+='<div class="muted">No job activity recorded yet.</div>'; }
+  html+='</div>';
+
+  /* stock by stage bars */
+  html+='<div class="sec"><div class="sec-h"><i class="fas fa-layer-group"></i> Stock position by stage <span class="more"><a href="workflow.html">Workflow →</a></span></div>';
+  STAGES.filter(function(s){return s.name!=='Sold';}).forEach(function(s){ var n=byStage[s.name]||0;
+    html+='<div class="bar-row"><span class="name">'+esc(s.name)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round((n/maxStage)*100)+'%;background:'+s.color+'"></div></div><span class="val">'+n+'</span></div>';
+  });
+  html+='</div>';
+
+  /* stuck 48h+ */
+  html+='<div class="sec stuck"><div class="sec-h" style="color:#9a3412"><i class="fas fa-hourglass-half" style="color:#ea580c"></i> Vehicles stuck 48 hours+ in a stage</div>';
+  if(stuck.length){
+    html+='<table><thead><tr><th>Reg</th><th>Vehicle</th><th>Stage</th><th style="text-align:right">Time in stage</th></tr></thead><tbody>'+
+      stuck.slice(0,20).map(function(x){ var days=Math.floor(x.h/24), hrs=Math.round(x.h%24);
+        return '<tr><td><a href="vehicle-overview.html?reg='+encodeURIComponent((x.v.registration||'').trim())+'" style="text-decoration:none"><span class="plate">'+esc(x.v.registration)+'</span></a></td>'+
+          '<td>'+esc(x.v.make||'')+' '+esc(x.v.model||'')+'</td>'+
+          '<td><span class="pill" style="background:'+stageColor(x.s)+'1a;color:'+stageColor(x.s)+'">'+esc(x.s)+'</span></td>'+
+          '<td style="text-align:right;font-weight:700;color:#9a3412">'+(days?days+'d ':'')+hrs+'h</td></tr>'; }).join('')+
+      '</tbody></table>'+
+      (stuck.length>20?'<div class="muted" style="margin-top:8px">…and '+(stuck.length-20)+' more</div>':'');
+  } else { html+='<div class="muted" style="color:#166534">👍 Nothing stuck — every vehicle has moved within 48 hours.</div>'; }
+  html+='</div>';
+
+  /* CTAs */
+  html+='<div class="ctas">'+
+    '<a class="cta" href="index.html"><i class="fas fa-gauge-high"></i> Open Dashboard</a>'+
+    '<a class="cta ghost" href="inventory.html"><i class="fas fa-warehouse"></i> Inventory</a>'+
+    '<a class="cta ghost" href="workflow.html"><i class="fas fa-diagram-project"></i> Workflow</a>'+
+    '<button class="cta ghost" onclick="window.print()"><i class="fas fa-print"></i> Print / PDF</button>'+
+  '</div>';
+
+  html+='<div class="foot">Daily Business Overview — Auto Capital · generated by CapEye<br>'+todayStr()+'</div>';
+
+  document.getElementById('report').innerHTML=html;
+}
+function kpi(n,l,dir){ var d=dir==='up'?'<div class="d up"><i class="fas fa-arrow-trend-up"></i></div>':dir==='down'?'<div class="d down"><i class="fas fa-triangle-exclamation"></i> watch</div>':''; return '<div class="kpi"><div class="n">'+n+'</div><div class="l">'+l+'</div>'+d+'</div>'; }
+function mini(l,n){ return '<div style="background:var(--bg);border-radius:11px;padding:11px 12px"><div style="font-size:24px;font-weight:800;color:var(--navy);line-height:1">'+n+'</div><div style="font-size:11px;color:var(--ink3);font-weight:700;margin-top:4px">'+l+'</div></div>'; }
+
+loadAll();
+</script>
+</body>
+</html>

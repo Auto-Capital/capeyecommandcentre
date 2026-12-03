@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=nov26xb">
+<link rel="manifest" href="staff-manifest.json?v=Nov27ab">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -51,13 +51,13 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=nov26x"></script>
-<script src="./ac-data.js?v=nov26x"></script>
-<script src="firebase-init.js?v=nov26x"></script>
-<script src="jobs-sync.js?v=nov26x"></script>
+<script src="firebase-config.js?v=Nov27a"></script>
+<script src="./ac-data.js?v=Nov27a"></script>
+<script src="firebase-init.js?v=Nov27a"></script>
+<script src="jobs-sync.js?v=Nov27a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=nov26x"></script>
-<script src="notifications-sync.js?v=nov26x"></script>
+<script src="notifications.js?v=Nov27a"></script>
+<script src="notifications-sync.js?v=Nov27a"></script>
 <style>
 :root{
   --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
@@ -1372,25 +1372,124 @@ function _acAssignee(v){
 // All vehicles the app knows about (imports included).
 function _acAll(){ try { return (typeof vehicles!=='undefined' && vehicles && vehicles.length) ? vehicles : (typeof getVehicles==='function'?getVehicles():[]); } catch(e){ return []; } }
 
+// Vehicles currently ALLOCATED to a person — any vehicle with an open job
+// assigned to them (so "how many vans does David have" is David's workload).
+function _acVehiclesForPerson(name){
+  var s=(typeof _acStaffByName==='function'?_acStaffByName(name):null); var who=(s?s.name:name)||''; var wl=who.toLowerCase();
+  if(!wl) return [];
+  var jobs=(typeof CE_JOBS!=='undefined'?(CE_JOBS.all()||[]):[]);
+  var stocks={};
+  jobs.forEach(function(j){ if(j.status==='done'||j.status==='Done'||j.completedAt) return;
+    if((j.assignedTo||'').toLowerCase()===wl) stocks[String(j.stockNo)]=true; });
+  var all=_acAll();
+  return all.filter(function(v){ return stocks[String(v.stockNo)]; });
+}
+// Who was last on a vehicle? latest job by completedAt, else latest assignedAt.
+function _acLastOnVehicle(v){
+  try {
+    if(typeof CE_JOBS==='undefined') return null;
+    var jobs=(CE_JOBS.all()||[]).filter(function(j){ return String(j.stockNo)===String(v.stockNo); });
+    if(!jobs.length) return null;
+    // prefer most recently COMPLETED job (that's who actually last worked it)
+    var done=jobs.filter(function(j){return j.completedAt;}).sort(function(a,b){return b.completedAt-a.completedAt;});
+    if(done.length){ var d=done[0]; return { who:(d.completedBy||d.assignedTo||''), stage:(d.stageName||d.title||''), when:d.completedAt, state:'completed' }; }
+    // else the most recently assigned (current)
+    var asn=jobs.slice().sort(function(a,b){return (b.assignedAt||0)-(a.assignedAt||0);});
+    var g=asn[0]; return { who:(g.assignedTo||''), stage:(g.stageName||g.title||''), when:g.assignedAt, state:'assigned' };
+  } catch(e){ return null; }
+}
+function _acWhenAgo(ms){ if(!ms) return ''; var d=Math.floor((Date.now()-ms)/86400000); if(d<=0) return 'today'; if(d===1) return 'yesterday'; return d+' days ago'; }
+
 // Normalise a spoken UK reg: "yankee foxtrot seven four..." is too much; we keep
 // it simple — strip spaces/punctuation, uppercase, and also map common
 // speech-to-text slips (letter O vs zero handled by trying both).
 function _acNormReg(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+
+// Phonetic alphabet + number words → convert a SPOKEN reg into letters/digits.
+var _AC_PHON = {alpha:'A',bravo:'B',charlie:'C',delta:'D',echo:'E',foxtrot:'F',golf:'G',hotel:'H',india:'I',juliet:'J',juliett:'J',kilo:'K',lima:'L',mike:'M',november:'N',oscar:'O',papa:'P',quebec:'Q',romeo:'R',sierra:'S',tango:'T',uniform:'U',victor:'V',whiskey:'W',xray:'X','x-ray':'X',yankee:'Y',zulu:'Z'};
+var _AC_NUMWORD = {zero:'0',oh:'0','o':'0',one:'1',won:'1',two:'2',to:'2',too:'2',three:'3',four:'4',for:'4',fore:'4',five:'5',six:'6',seven:'7',eight:'8',ate:'8',nine:'9',niner:'9',
+  twenty:'20',thirty:'30',forty:'40',fifty:'50',sixty:'60',seventy:'70',eighty:'80',ninety:'90'};
+// Letters spoken as their sound ("bee"→B, "kay"→K, "vee"→V …)
+var _AC_LETTERSOUND = {ay:'A',bee:'B',cee:'C',see:'C',sea:'C',dee:'D',ee:'E',eff:'F',gee:'G',aitch:'H',haitch:'H',jay:'J',kay:'K',cue:'Q',queue:'Q',ar:'R',are:'R',ess:'S',tee:'T',tea:'T',vee:'V',dub:'W','double-u':'W',ex:'X',wye:'Y',why:'Y',zed:'Z',em:'M',en:'N',el:'L',pee:'P'};
+// Words that are never part of a reg — drop them before decoding so a reg spoken
+// inside a sentence ("status of RF twenty three KXL") decodes cleanly.
+var _AC_FILLER={status:1,of:1,'the':1,is:1,where:1,find:1,locate:1,on:1,show:1,me:1,a:1,an:1,for:1,'this':1,that:1,vehicle:1,van:1,reg:1,registration:1,number:1,plate:1,check:1,'what':1,'whats':1,"what's":1,about:1,'please':1,'get':1,'give':1,tell:1,me:1,'do':1,we:1,have:1,got:1,ace:1,ask:1};
+var _AC_TENS={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+var _AC_UNITS={zero:0,oh:0,'o':0,one:1,won:1,two:2,to:2,too:2,three:3,four:4,'for':4,fore:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,niner:9};
+// Turn a spoken phrase into a compact candidate reg string. Handles compound
+// numbers ("twenty three" → 23, "seventy five" → 75) and filler words.
+function _acSpokenToReg(text){
+  var t=String(text||'').toLowerCase().replace(/[.,?!]/g,' ');
+  var words=t.split(/\s+/).filter(Boolean).filter(function(w){ return !_AC_FILLER[w]; });
+  var out='';
+  for(var i=0;i<words.length;i++){
+    var w=words[i];
+    // compound "tens + unit": twenty + three → 23 (consume the next word)
+    if (_AC_TENS[w]!==undefined){
+      var nx=words[i+1];
+      if (nx && _AC_UNITS[nx]!==undefined && _AC_UNITS[nx]!==0){ out+=String(_AC_TENS[w]+_AC_UNITS[nx]); i++; continue; }
+      out+=String(_AC_TENS[w]); continue;   // "seventy" alone → 70
+    }
+    if (_AC_PHON[w]!==undefined){ out+=_AC_PHON[w]; continue; }
+    if (_AC_LETTERSOUND[w]!==undefined){ out+=_AC_LETTERSOUND[w]; continue; }
+    if (_AC_UNITS[w]!==undefined){ out+=String(_AC_UNITS[w]); continue; }
+    if (_AC_NUMWORD[w]!==undefined){ out+=_AC_NUMWORD[w]; continue; }
+    // "golf5" style glued tokens, or already-plate chunks
+    var cleaned=w.replace(/[^a-z0-9]/g,'');
+    var mm=cleaned.match(/^([a-z]+)(\d.*)$/);
+    if (mm && _AC_PHON[mm[1]]!==undefined){ out+=_AC_PHON[mm[1]]+mm[2]; continue; }
+    out+=cleaned;
+  }
+  // safety net for any "70"+"5" that slipped through as separate digit tokens
+  out=out.replace(/([2-9])0([1-9])/g, '$1$2');
+  return out.toUpperCase();
+}
+// Levenshtein distance for best-guess fuzzy matching.
+function _acLev(a,b){
+  a=a||'';b=b||''; var m=a.length,n=b.length; if(!m)return n; if(!n)return m;
+  var d=[]; for(var i=0;i<=m;i++)d[i]=[i]; for(var j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){ var c=a[i-1]===b[j-1]?0:1; d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c); }
+  return d[m][n];
+}
 function _acFindVehicle(text){
   var all=_acAll(); if(!all.length) return null;
+  // Build candidate strings from the raw text AND the spoken-decoded version.
   var raw=_acNormReg(text);
-  // 1) direct contains match on reg or stock no
-  var hit = all.find(function(v){ var r=_acNormReg(v.registration); return r && raw.indexOf(r)>-1; });
-  if (hit) return hit;
-  hit = all.find(function(v){ var s=_acNormReg(v.stockNo); return s && s.length>=4 && raw.indexOf(s)>-1; });
-  if (hit) return hit;
-  // 2) try swapping O<->0 and I<->1 (common mis-hearings)
-  var alt = raw.replace(/O/g,'0').replace(/I/g,'1');
-  hit = all.find(function(v){ var r=_acNormReg(v.registration).replace(/O/g,'0').replace(/I/g,'1'); return r && alt.indexOf(r)>-1; });
-  if (hit) return hit;
-  // 3) look for a UK-plate-shaped token in the text and fuzzy match
-  var m = raw.match(/[A-Z]{2}[0-9]{2}[A-Z]{3}/);
-  if (m){ hit = all.find(function(v){ return _acNormReg(v.registration)===m[0]; }); if(hit) return hit; }
+  var spoken=_acNormReg(_acSpokenToReg(text));
+  var cands=[raw]; if(spoken && spoken!==raw) cands.push(spoken);
+  // Swap-variants for O/0 and I/1
+  cands.slice().forEach(function(c){ cands.push(c.replace(/O/g,'0').replace(/I/g,'1')); });
+
+  function tryExact(list){
+    for(var ci=0;ci<cands.length;ci++){ var raw2=cands[ci];
+      var hit=list.find(function(v){ var r=_acNormReg(v.registration); return r && (raw2.indexOf(r)>-1 || r===raw2); });
+      if(hit) return hit;
+      hit=list.find(function(v){ var s=_acNormReg(v.stockNo); return s && s.length>=4 && raw2.indexOf(s)>-1; });
+      if(hit) return hit;
+      // O/0, I/1 normalised compare
+      var a=raw2.replace(/O/g,'0').replace(/I/g,'1');
+      hit=list.find(function(v){ var r=_acNormReg(v.registration).replace(/O/g,'0').replace(/I/g,'1'); return r && (a.indexOf(r)>-1||r===a); });
+      if(hit) return hit;
+    }
+    return null;
+  }
+  var exact=tryExact(all); if(exact) return exact;
+
+  // UK-plate-shaped token inside any candidate
+  for(var ci=0;ci<cands.length;ci++){ var m=cands[ci].match(/[A-Z]{2}[0-9]{2}[A-Z]{3}/);
+    if(m){ var h=all.find(function(v){ return _acNormReg(v.registration)===m[0]; }); if(h) return h; } }
+
+  // FUZZY fallback: closest reg by edit distance, if the candidate is reg-ish
+  // (at least 5 chars, contains digits) and the match is close enough.
+  var best=null, bestD=99;
+  cands.forEach(function(c){
+    if(c.length<5 || !/\d/.test(c)) return;
+    all.forEach(function(v){ var r=_acNormReg(v.registration); if(r.length<5)return;
+      var d=_acLev(c, r); if(d<bestD){ bestD=d; best=v; } });
+  });
+  // accept if within ~2 edits, or ≤3 for a full 7-char plate (one or two
+  // mis-heard characters on a spoken reg is common).
+  if(best){ var bl=_acNormReg(best.registration).length; if(bestD<=2 || (bl>=7 && bestD<=3)) return best; }
   return null;
 }
 
@@ -1464,11 +1563,53 @@ function _acListCard(title, list){
   '</div>';
 }
 
+// Convert spoken number words in free text to digits so filters work by voice:
+// "thirty thousand" → "30000", "twenty three" → "23". Leaves plate-style words
+// (handled separately by the reg finder) alone.
+function _acWordsToNumbers(s){
+  var t=' '+String(s||'').toLowerCase()+' ';
+  // "<n> thousand" and "<n>k"
+  t=t.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]?(one|two|three|four|five|six|seven|eight|nine)?\s+thousand\b/g,function(m,tens,unit){
+    var _T={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};var _U={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+    return ' '+((_T[tens]||0)+(unit?_U[unit]:0))*1000+' ';
+  });
+  t=t.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s+thousand\b/g,function(m,w){
+    var _N={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
+    return ' '+((_N[w]||0)*1000)+' ';
+  });
+  // bare compound tens "twenty three" → 23
+  t=t.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-](one|two|three|four|five|six|seven|eight|nine)\b/g,function(m,tens,unit){
+    var _T={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};var _U={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+    return ' '+(_T[tens]+_U[unit])+' ';
+  });
+  return t.trim();
+}
 // The interpreter: text question → {spoken answer, html card}.
 function _acAnswer(q){
   var text=(q||'').trim(); if(!text) return {say:'I didn\'t catch that — try again.', html:''};
-  var low=text.toLowerCase();
+  var low=_acWordsToNumbers(text.toLowerCase());
   var all=_acAll();
+
+  // 0a) WHO WAS LAST ON <vehicle> — needs the reg but wants the worker, so it is
+  // checked before the plain status branch.
+  if (/\b(who)\b.*\b(last|worked|work|on|did|touched|inspected|handled)\b/.test(low) || /\blast\s+(on|worked)\b/.test(low)){
+    var lv=_acFindVehicle(text);
+    if(lv){ var li=_acLastOnVehicle(lv);
+      if(li && li.who){ var verb=li.state==='completed'?'last worked on':'is currently on';
+        return { say: (li.who)+' '+verb+' '+lv.registration+(li.stage?(' ('+li.stage+')'):'')+(li.when?(', '+_acWhenAgo(li.when)):'')+'.', html:_acVehicleCard(lv) }; }
+      return { say: 'No one is logged against '+lv.registration+' yet — no jobs recorded.', html:_acVehicleCard(lv) };
+    }
+  }
+
+  // 0b) ALLOCATION — "how many vans does David have / David's allocated vehicles".
+  if (/\b(allocated|allocation|assigned to|working on|has got|have got|does .* have|responsible for|looking after)\b/.test(low) || /\bhow many (vans|vehicles).*\b(has|have|does)\b/.test(low)){
+    var person1=null, staffA=_acStaffList();
+    for (var ai=0;ai<staffA.length;ai++){ var fnA=(staffA[ai].name||'').split(' ')[0].toLowerCase(); if(fnA && low.indexOf(fnA)>-1){ person1=staffA[ai].name; break; } }
+    if (person1){
+      var pv=_acVehiclesForPerson(person1); var fn1=person1.split(' ')[0];
+      return { say: fn1+' has '+pv.length+' vehicle'+(pv.length===1?'':'s')+' allocated.', html:_acListCard(fn1+"'s allocated vehicles", pv) };
+    }
+  }
 
   // 1) A specific vehicle? (status/where is/find + a reg)
   var veh=_acFindVehicle(text);
@@ -1681,11 +1822,14 @@ function _acRunFilter(f){
 }
 
 // Speak a line — ElevenLabs if a key+voice is set, else the browser voice.
+// ONE reusable Audio element, primed on the mic tap (see _acUnlockAudio). iOS
+// Safari only lets an element play if it was first played inside a user gesture,
+// so we keep and reuse that same primed element and just swap its src here.
 var _acAudioEl=null;
 function _acSpeak(text){
   if(!text) return;
   try { if('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e){}
-  try { if(_acAudioEl){ _acAudioEl.pause(); _acAudioEl=null; } } catch(e){}
+  try { if(_acAudioEl){ _acAudioEl.pause(); } } catch(e){}
   var tts=_acGetTTS();
   if (tts.key && tts.voice){
     try {
@@ -1694,7 +1838,12 @@ function _acSpeak(text){
         body:JSON.stringify({text:text,model_id:'eleven_turbo_v2_5',voice_settings:{stability:0.5,similarity_boost:0.75}})})
         .then(function(r){ if(!r.ok) throw new Error('tts '+r.status); return r.blob(); })
         .then(function(b){
-          var url=URL.createObjectURL(b); _acAudioEl=new Audio(url); _acAudioEl.volume=1;
+          var url=URL.createObjectURL(b);
+          // Reuse the element unlocked during the mic tap; create one only if
+          // we somehow don't have it yet (e.g. typed question on desktop).
+          if(!_acAudioEl){ _acAudioEl=new Audio(); _acAudioEl.setAttribute('playsinline',''); }
+          try { _acAudioEl.pause(); _acAudioEl.currentTime=0; } catch(e){}
+          _acAudioEl.src=url; _acAudioEl.volume=1; _acAudioEl.muted=false;
           var pr=_acAudioEl.play();
           if(pr&&pr.catch) pr.catch(function(){ _acBrowserSpeak(text); });  // blocked → browser voice
         })
@@ -1705,10 +1854,19 @@ function _acSpeak(text){
   _acBrowserSpeak(text);
 }
 function _acBrowserSpeak(text){
-  try { if(!('speechSynthesis' in window)) return; window.speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=1.02;
-    var vs=window.speechSynthesis.getVoices(); var gb=vs.find(function(v){return /en-GB/i.test(v.lang);}); if(gb)u.voice=gb;
-    window.speechSynthesis.speak(u);
+  try {
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    function go(){
+      var u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=1.02;
+      var vs=window.speechSynthesis.getVoices()||[];
+      var gb=vs.find(function(v){return /en-GB/i.test(v.lang);})||vs.find(function(v){return /^en/i.test(v.lang);});
+      if(gb)u.voice=gb;
+      window.speechSynthesis.speak(u);
+    }
+    // iOS/Safari loads voices async — if none yet, wait once for them.
+    if((window.speechSynthesis.getVoices()||[]).length){ go(); }
+    else { window.speechSynthesis.onvoiceschanged=function(){ window.speechSynthesis.onvoiceschanged=null; go(); }; setTimeout(go,250); }
   } catch(e){}
 }
 
@@ -1784,14 +1942,82 @@ function _acRenderHistory(){
     '</div>';
   }).join('');
 }
+// ── Predefined questions, grouped by who asks them. Each returns real data via
+// the same acAsk() engine, so a manager/sales/mechanic can tap instead of speak.
+var AC_QBANK = {
+  'Manager': [
+    "What's overdue?",
+    "How many vehicles are ready for sale?",
+    "How many vans do we have in stock?",
+    "How many are in Mechanical?",
+    "What's reserved?",
+    "How many vehicles are at Stanmore?"
+  ],
+  'Sales': [
+    "How many are ready for sale?",
+    "White vans under 30,000 miles",
+    "Show me vans under £15,000",
+    "What's reserved?",
+    "How many Ford Transits do we have?",
+    "What's sold?"
+  ],
+  'Workshop': [
+    "How many are in Mechanical?",
+    "What's overdue?",
+    "How many jobs are open?",
+    "Who is in the workshop?",
+    "What's in External Work?"
+  ],
+  'Valeting': [
+    "How many are in Valeting?",
+    "What's ready for valet?",
+    "How many jobs has the Valeting team got?"
+  ],
+  'Intake': [
+    "How many are in Intake?",
+    "What came in recently?",
+    "How many vehicles in total?"
+  ],
+  'Staff & jobs': [
+    "Who is on the team?",
+    "How many jobs are open?",
+    "How many vehicles does David have allocated?",
+    "How many jobs has Sia got?"
+  ]
+};
+var _acQDept = null;  // which department panel is open in the picker
+function _acPickerHTML(){
+  if(!_acQDept){
+    // department chips
+    return '<div style="margin-top:14px"><div style="font-size:12px;font-weight:800;color:#001a4d;margin-bottom:8px">Or pick a ready-made question:</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:7px">'+
+      Object.keys(AC_QBANK).map(function(d){
+        return '<button onclick="_acOpenDept(\''+d.replace(/\x27/g,"")+'\')" style="background:#001a4d;color:#fff;border:none;border-radius:20px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer">'+d+' <i class="fas fa-chevron-right" style="font-size:10px;opacity:.7"></i></button>';
+      }).join('')+
+      '</div></div>';
+  }
+  var qs=AC_QBANK[_acQDept]||[];
+  return '<div style="margin-top:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+
+    '<button onclick="_acOpenDept(null)" style="background:#f1f5f9;border:none;border-radius:8px;width:30px;height:30px;color:#475569;cursor:pointer"><i class="fas fa-arrow-left"></i></button>'+
+    '<span style="font-size:13px;font-weight:800;color:#001a4d">'+_acQDept+' — tap a question</span></div>'+
+    '<div style="display:flex;flex-direction:column;gap:6px">'+
+    qs.map(function(q){
+      return '<button onclick="acAsk(this.getAttribute(\'data-q\'))" data-q="'+q.replace(/"/g,'&quot;')+'" style="text-align:left;background:#eef2ff;color:#1e293b;border:1px solid #e0e7ff;border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600;cursor:pointer"><i class="fas fa-circle-question" style="color:#3730a3;margin-right:8px"></i>'+q+'</button>';
+    }).join('')+
+    '</div></div>';
+}
+function _acOpenDept(d){ _acQDept=d; var w=document.getElementById('acPicker'); if(w) w.innerHTML=_acPickerHTML(); }
 function _acRenderChat(){
   var chat=document.getElementById('acChat'); if(!chat||!_acCurrent) return;
   if(!_acCurrent.msgs.length){
+    _acQDept=null;
     chat.innerHTML='<div style="animation:acin .3s"><div style="background:#fff;border:1px solid #eef1f5;border-radius:16px;padding:16px;font-size:14px;color:#334155">'+
-      "Hi, I'm "+AC_NAME+" 👋  Ask me anything about the yard — vehicles, stock, tasks or staff. Try:"+
+      "Hi, I'm "+AC_NAME+" 👋  Tap the mic and speak, type a question or a reg, or pick one below. I'll answer with live yard data."+
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">'+
-        _acChip('White Ford Transit under 30,000 miles')+_acChip("What's overdue?")+_acChip('How many jobs has Sia got?')+_acChip('Who is in the workshop?')+_acChip("What's at Stanmore?")+
-      '</div></div></div>';
+        _acChip('White Ford Transit under 30,000 miles')+_acChip("What's overdue?")+_acChip('Who was last on this vehicle?')+
+      '</div>'+
+      '<div id="acPicker">'+_acPickerHTML()+'</div>'+
+      '</div></div>';
     return;
   }
   chat.innerHTML=_acCurrent.msgs.map(function(m){ return _acBubbleHTML(m.role, m.html); }).join('');
@@ -1808,10 +2034,20 @@ function closeAskCap(){ try{ if(_acRecog&&_acListening)_acRecog.stop(); }catch(e
 // Unlock audio playback on a user gesture (mobile blocks autoplay otherwise).
 // Called on every mic tap so the spoken reply can play when it arrives later.
 var _acAudioUnlocked=false;
+// A 0.05s silent WAV — playing this on the reusable element DURING the tap is
+// what unlocks HTML5 audio on iOS Safari, so the ElevenLabs reply can play later.
+var _AC_SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
 function _acUnlockAudio(){
+  // Always try to (re)prime the audio element on every tap — iOS can re-lock it.
+  try {
+    if(!_acAudioEl){ _acAudioEl=new Audio(); _acAudioEl.setAttribute('playsinline',''); _acAudioEl.preload='auto'; }
+    _acAudioEl.muted=true; _acAudioEl.src=_AC_SILENT;
+    var p=_acAudioEl.play();
+    if(p&&p.then) p.then(function(){ try{ _acAudioEl.pause(); _acAudioEl.currentTime=0; _acAudioEl.muted=false; }catch(e){} }).catch(function(){});
+  } catch(e){}
   if(_acAudioUnlocked) return;
   try {
-    if('speechSynthesis' in window){ var u=new SpeechSynthesisUtterance(''); u.volume=0; window.speechSynthesis.speak(u); }
+    if('speechSynthesis' in window){ var u=new SpeechSynthesisUtterance(' '); u.volume=0; window.speechSynthesis.speak(u); window.speechSynthesis.cancel(); }
     var AC=window.AudioContext||window.webkitAudioContext;
     if(AC){ if(!window._acCtx) window._acCtx=new AC(); if(window._acCtx.state==='suspended') window._acCtx.resume(); }
   } catch(e){}
@@ -1848,6 +2084,7 @@ function _acAddMsg(role, html){
 // Main ask flow: show thinking → AI parse → local data → render (min ~2.4s for feel).
 function acAsk(q){
   if(!q||!q.trim()||_acBusy) return;
+  _acUnlockAudio();  // typing+send is also a gesture — prime audio so ACE can speak
   var inp=document.getElementById('acTextInput'); if(inp)inp.value='';
   _acAddMsg('me', q.replace(/</g,'&lt;'));
   _acBusy=true;
@@ -3326,7 +3563,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov26x';   // bump each release
+var CE_APP_VERSION = 'Nov27a';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.

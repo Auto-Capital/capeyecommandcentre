@@ -1,0 +1,254 @@
+<!doctype html>
+<!-- CapEye Auto Capital — PUBLIC read-only vehicle history (QR target).
+     No login. Reads the vehicles + workflows Firestore collections and renders
+     a complete, branded rundown for one registration: details, workflow
+     timeline, all photos, inspection summary and job history. Nov27a. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vehicle History — Auto Capital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{ --navy:#001a4d; --navy2:#0b1b3a; --red:#C8102E; --gold:#f5c518; --teal:#0d9488;
+         --ink:#0f172a; --ink2:#334155; --ink3:#64748b; --border:#e4e7ec; --bg:#f1f5f9; --card:#fff; }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px 60px}
+  /* header */
+  .top{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;padding:20px 16px 18px;border-radius:0 0 20px 20px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+  .top-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .brandmark{width:46px;height:46px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .brandmark b{color:var(--navy);font-weight:800;font-size:19px;letter-spacing:-1px}
+  .brand-t{font-weight:800;font-size:18px;line-height:1.1}
+  .brand-s{font-size:11px;opacity:.75;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+  .verified{margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 11px;font-size:11px;font-weight:700;white-space:nowrap}
+  /* plate + hero */
+  .hero{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-top:16px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .plate{font-family:'Courier New',monospace;font-weight:800;background:var(--gold);color:#000;padding:8px 16px;border-radius:7px;font-size:26px;letter-spacing:1px;display:inline-block}
+  .mkmodel{font-size:20px;font-weight:800;margin:12px 0 2px}
+  .variant{font-size:14px;color:var(--ink3);font-weight:600}
+  .stage-badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;padding:6px 13px;border-radius:20px;margin-top:12px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+  .fact{background:var(--bg);border-radius:11px;padding:11px 12px}
+  .fact .k{font-size:10px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .fact .v{font-size:16px;font-weight:700;margin-top:3px}
+  /* sections */
+  .sec{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-top:14px;padding:16px 16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .sec-h{font-size:15px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .sec-h i{color:var(--red)}
+  /* timeline */
+  .tl{position:relative;padding-left:26px}
+  .tl:before{content:'';position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:var(--border)}
+  .tl-item{position:relative;padding:0 0 16px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-dot{position:absolute;left:-26px;top:1px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--border)}
+  .tl-name{font-weight:700;font-size:14px}
+  .tl-meta{font-size:12px;color:var(--ink3);margin-top:1px}
+  .tl-pending{opacity:.5}
+  /* photos */
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer}
+  .ph-cap{font-size:9px;color:var(--ink3);text-align:center;margin-top:2px}
+  /* inspection chips */
+  .insp{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:12px;font-weight:700;padding:6px 11px;border-radius:9px}
+  .chip.ok{background:#dcfce7;color:#166534}.chip.att{background:#fef9c3;color:#854d0e}.chip.fault{background:#fee2e2;color:#991b1b}
+  .faults{margin-top:10px;font-size:13px;color:var(--ink2)}
+  .faults li{margin:3px 0}
+  /* job log */
+  .job{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9}
+  .job:last-child{border-bottom:0}
+  .job .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}
+  .muted{color:var(--ink3);font-size:13px;font-style:italic}
+  .foot{text-align:center;color:var(--ink3);font-size:11px;margin-top:22px;line-height:1.6}
+  .btn{display:inline-flex;align-items:center;gap:7px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 15px;border-radius:10px;border:none;cursor:pointer}
+  .loading{text-align:center;padding:60px 20px;color:var(--ink3)}
+  .spin{display:inline-block;width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  /* lightbox */
+  #lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
+  #lb img{max-width:100%;max-height:100%;border-radius:8px}
+  @media print{ .top{box-shadow:none} .btn,#lb{display:none!important} body{background:#fff} }
+</style>
+</head>
+<body>
+  <div class="top"><div class="top-in">
+    <div class="brandmark"><b>AC</b></div>
+    <div><div class="brand-t">Auto Capital</div><div class="brand-s">Vehicle History Record</div></div>
+    <div class="verified"><i class="fas fa-shield-halved"></i> Verified record</div>
+  </div></div>
+
+  <div class="wrap">
+    <div id="content"><div class="loading"><div class="spin"></div><div style="margin-top:14px">Loading vehicle history…</div></div></div>
+    <div class="foot">
+      This is an official preparation history generated by CapEye for Auto Capital.<br>
+      Scanned from the vehicle's QR code · <span id="genAt"></span>
+    </div>
+  </div>
+
+  <div id="lb" onclick="this.style.display='none'"><img id="lbImg" src="" alt=""></div>
+
+<!-- Firebase (compat) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+/* --- config (same project as the app) --- */
+var FIREBASE_CONFIG = {
+  apiKey:"AIzaSyDsQLg2AckX6C0ULPTtKR_qKjPUcoyetos",
+  authDomain:"capeye-autocapital.firebaseapp.com",
+  projectId:"capeye-autocapital",
+  storageBucket:"capeye-autocapital.firebasestorage.app",
+  messagingSenderId:"222716392005",
+  appId:"1:222716392005:web:25836bb36135e7e8a0692c"
+};
+/* workflow stages (mirror of ac-data.js) */
+var STAGES=[
+  {id:1,name:"Intake",color:"#6366f1"},{id:2,name:"Bodywork",color:"#f97316"},
+  {id:3,name:"Dent Repair",color:"#fb923c"},{id:4,name:"Mechanical",color:"#ef4444"},
+  {id:5,name:"External Work",color:"#dc2626"},{id:6,name:"Valeting",color:"#10b981"},
+  {id:7,name:"Prep for Sale",color:"#8b5cf6"},{id:8,name:"Sold",color:"#64748b"}
+];
+function stageColor(nm){ var s=STAGES.find(function(x){return x.name===nm;}); return s?s.color:'#64748b'; }
+
+var FS=null;
+try{ firebase.initializeApp(FIREBASE_CONFIG); FS=firebase.firestore(); }catch(e){ console.warn(e); }
+
+function qp(n){ try{ return new URLSearchParams(location.search).get(n); }catch(e){ return null; } }
+function normReg(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function esc(s){ return String(s==null?'':s).replace(/[<>&]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;'}[c];}); }
+function fmtDate(t){ if(!t)return'—'; var d=new Date(t); if(isNaN(d))return'—'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtDT(t){ if(!t)return''; var d=new Date(t); if(isNaN(d))return''; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+function gbp(n){ return (n||n===0)?('£'+Number(n).toLocaleString('en-GB')):'—'; }
+
+document.getElementById('genAt').textContent=new Date().toLocaleString('en-GB');
+
+var REG=qp('reg')||qp('r')||'';
+if(!REG){ fail('No vehicle specified. This page is opened by scanning a vehicle QR code.'); }
+else { load(normReg(REG)); }
+
+function fail(msg){ document.getElementById('content').innerHTML='<div class="sec" style="text-align:center;padding:40px 20px"><i class="fas fa-triangle-exclamation" style="font-size:34px;color:var(--ink3)"></i><div style="font-weight:700;margin-top:12px;font-size:16px">'+esc(msg)+'</div></div>'; }
+
+function load(reg){
+  if(!FS){ fail('Unable to connect right now. Please try again shortly.'); return; }
+  // Find the vehicle doc (keyed by registration). Try exact then scan.
+  FS.collection('vehicles').get().then(function(snap){
+    var veh=null, normWant=reg;
+    snap.forEach(function(doc){ var d=doc.data()||{}; if(normReg(d.registration||doc.id)===normWant) veh=d; });
+    if(!veh){ fail('Vehicle '+esc(REG)+' was not found in the Auto Capital records.'); return; }
+    // Pull its workflow (keyed by stockNo)
+    var stock=String(veh.stockNo||'');
+    if(!stock){ render(veh,{}); return; }
+    FS.collection('workflows').doc(stock).get().then(function(wdoc){
+      render(veh, wdoc.exists?(wdoc.data()||{}):{});
+    }).catch(function(){ render(veh,{}); });
+  }).catch(function(err){ console.warn(err); fail('Unable to load the record right now. Please try again shortly.'); });
+}
+
+function liveStage(wf){
+  if(wf[8]&&wf[8].completed) return 'Sold';
+  if(wf[7]&&wf[7].completed) return 'Ready for Sale';
+  if(wf.currentStage) return wf.currentStage;
+  var done=Object.keys(wf).map(Number).filter(function(n){return wf[n]&&wf[n].completed;});
+  if(done.length){ var mx=Math.max.apply(null,done); var nx=STAGES.find(function(s){return s.id===mx+1;}); return nx?nx.name:'Ready for Sale'; }
+  return 'Intake';
+}
+
+function render(v, wf){
+  var stage=liveStage(wf), col=stageColor(stage);
+  var html='';
+  /* hero */
+  html+='<div class="hero">'+
+    '<span class="plate">'+esc(v.registration||REG)+'</span>'+
+    '<div class="mkmodel">'+esc(v.make||'')+' '+esc(v.model||'')+'</div>'+
+    (v.variant?'<div class="variant">'+esc(v.variant)+'</div>':'')+
+    '<div class="stage-badge" style="background:'+col+'1a;color:'+col+'"><span style="width:8px;height:8px;border-radius:50%;background:'+col+'"></span>'+esc(stage)+'</div>'+
+    '<div class="facts">'+
+      fact('Colour', v.colour||'—')+
+      fact('Mileage', v.mileage?Number(v.mileage).toLocaleString('en-GB')+' mi':'—')+
+      fact('Year', (String(v.registration||'').match(/\d{2}/)||['—'])[0])+
+      fact('MOT', v.mot||v.motExpiry||'—')+
+      fact('Stock no', v.stockNo||'—')+
+      fact('Location', v.location||'—')+
+    '</div>'+
+  '</div>';
+
+  /* preparation timeline */
+  html+='<div class="sec"><div class="sec-h"><i class="fas fa-timeline"></i> Preparation timeline</div><div class="tl">';
+  STAGES.forEach(function(s){
+    var st=wf[s.id]||{};
+    var done=!!st.completed, cur=(stage===s.name);
+    var dot=done?s.color:(cur?s.color:'#cbd5e1');
+    var when=st.completedAt||st.inspectedAt||st.at;
+    html+='<div class="tl-item'+(done||cur?'':' tl-pending')+'">'+
+      '<span class="tl-dot" style="background:'+dot+'"></span>'+
+      '<div class="tl-name">'+esc(s.name)+(done?' <i class="fas fa-check" style="color:'+s.color+';font-size:11px"></i>':(cur?' <span style="font-size:10px;color:'+s.color+';font-weight:800">● IN PROGRESS</span>':''))+'</div>'+
+      '<div class="tl-meta">'+(done?('Completed '+fmtDT(when)+(st.completedBy||st.by?(' · '+esc(st.completedBy||st.by)):'')):(cur?'Currently here':'Pending'))+'</div>'+
+    '</div>';
+  });
+  html+='</div></div>';
+
+  /* photos from every stage */
+  var photos=[];
+  Object.keys(wf).forEach(function(k){
+    var st=wf[k]; if(!st||typeof st!=='object')return;
+    var sname=(STAGES.find(function(s){return String(s.id)===String(k);})||{}).name||k;
+    ['photosBefore','photosWork','photosAfter','photos','work'].forEach(function(key){
+      var arr=st[key]; if(Array.isArray(arr)) arr.forEach(function(u){ if(u&&typeof u==='string') photos.push({u:u,label:sname+' · '+key.replace('photos','')}); });
+    });
+  });
+  html+='<div class="sec"><div class="sec-h"><i class="fas fa-camera"></i> Photos ('+photos.length+')</div>'+
+    (photos.length?'<div class="photos">'+photos.map(function(p){ return '<div><img src="'+esc(p.u)+'" onclick="lb(this.src)" alt=""><div class="ph-cap">'+esc(p.label)+'</div></div>'; }).join('')+'</div>'
+      :'<div class="muted">No photos have been uploaded for this vehicle yet.</div>')+'</div>';
+
+  /* inspection summary (stage 4 mechanical) */
+  var insp=wf[4]||{}; var ok=0,att=0,fault=0,faultItems=[];
+  Object.keys(insp).forEach(function(k){
+    if(k.indexOf('ci_')===0){ var val=insp[k]; if(val==='g')ok++; else if(val==='a'){att++;faultItems.push({t:k.replace('ci_','').replace(/_/g,' '),s:'att'});} else if(val==='r'){fault++;faultItems.push({t:k.replace('ci_','').replace(/_/g,' '),s:'fault'});} }
+  });
+  if(ok+att+fault>0){
+    html+='<div class="sec"><div class="sec-h"><i class="fas fa-clipboard-check"></i> Mechanical inspection</div>'+
+      '<div class="insp"><span class="chip ok">'+ok+' OK</span>'+(att?'<span class="chip att">'+att+' Attention</span>':'')+(fault?'<span class="chip fault">'+fault+' Fault</span>':'')+'</div>'+
+      (faultItems.length?'<ul class="faults">'+faultItems.slice(0,20).map(function(f){ return '<li>'+(f.s==='fault'?'✗ ':'⚠ ')+esc(f.t)+'</li>'; }).join('')+'</ul>':'<div class="faults" style="color:#166534;font-style:italic">All inspected items passed.</div>')+
+    '</div>';
+  }
+
+  /* notes / parts */
+  if(insp.f_parts || insp.f_notes || (wf[1]&&wf[1].f_notes)){
+    html+='<div class="sec"><div class="sec-h"><i class="fas fa-note-sticky"></i> Notes</div>';
+    if(wf[1]&&wf[1].f_notes) html+='<div style="font-size:13px;margin-bottom:8px"><b>On arrival:</b> '+esc(wf[1].f_notes)+'</div>';
+    if(insp.f_parts) html+='<div style="font-size:13px;margin-bottom:8px"><b>Parts required:</b> '+esc(insp.f_parts)+'</div>';
+    html+='</div>';
+  }
+
+  /* job history */
+  html+='<div class="sec" id="jobsSec"><div class="sec-h"><i class="fas fa-screwdriver-wrench"></i> Work history</div><div id="jobsBody"><div class="muted">Loading work history…</div></div></div>';
+
+  html+='<div style="text-align:center;margin-top:16px"><button class="btn" onclick="window.print()"><i class="fas fa-print"></i> Print / Save as PDF</button></div>';
+
+  document.getElementById('content').innerHTML=html;
+  loadJobs(v);
+}
+function fact(k,val){ return '<div class="fact"><div class="k">'+esc(k)+'</div><div class="v">'+esc(val)+'</div></div>'; }
+function lb(src){ document.getElementById('lbImg').src=src; document.getElementById('lb').style.display='flex'; }
+
+function loadJobs(v){
+  var body=document.getElementById('jobsBody'); if(!body||!FS) return;
+  FS.collection('staff_jobs').get().then(function(snap){
+    var jobs=[]; snap.forEach(function(doc){ var d=doc.data()||{}; if(String(d.stockNo)===String(v.stockNo)) jobs.push(d); });
+    jobs.sort(function(a,b){ return (b.assignedAt||0)-(a.assignedAt||0); });
+    if(!jobs.length){ body.innerHTML='<div class="muted">No individual jobs logged — see the preparation timeline above.</div>'; return; }
+    body.innerHTML=jobs.slice(0,40).map(function(j){
+      var done=!!j.completedAt; var c=done?'#16a34a':(/urgent/i.test(j.priority||'')?'#ef4444':'#f59e0b');
+      return '<div class="job"><span class="dot" style="background:'+c+'"></span><div style="flex:1">'+
+        '<div style="font-weight:600;font-size:13px">'+esc(j.stageName||j.title||'Task')+(done?' <span style="color:#16a34a;font-size:11px">✓ done</span>':'')+'</div>'+
+        '<div style="font-size:11px;color:var(--ink3)">'+esc(j.assignedTo||'—')+(j.assignedAt?(' · assigned '+fmtDT(j.assignedAt)):'')+(done?(' · completed '+fmtDT(j.completedAt)+(j.completedBy?(' by '+esc(j.completedBy)):'')):'')+'</div>'+
+      '</div></div>';
+    }).join('');
+  }).catch(function(){ body.innerHTML='<div class="muted">Work history unavailable right now.</div>'; });
+}
+</script>
+</body>
+</html>
