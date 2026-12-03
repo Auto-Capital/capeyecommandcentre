@@ -1,6 +1,6 @@
 // CapEye Auto Capital | CapEye Final V1.1
-// Build: v20261203-Dec03e  (bump this on each release so old caches are purged)
-const CACHE_NAME = 'capeye-Dec03e';
+// Build: v20261203-Dec03g  (bump this on each release so old caches are purged)
+const CACHE_NAME = 'capeye-Dec03g';
 
 // Install — DON'T skip waiting automatically. The app shows an
 // "Update available" banner and the user taps "Update now", which posts

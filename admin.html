@@ -9,19 +9,19 @@
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Dec03e — Admin</title>
+<title>CapEye Dec03g — Admin</title>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./ac-data.js?v=Dec03e"></script>
-<script src="firebase-init.js?v=Dec03e"></script>
-<script src="live-sync.js?v=Dec03e"></script>
-<script src="jobs-sync.js?v=Dec03e"></script>
+<script src="./ac-data.js?v=Dec03g"></script>
+<script src="firebase-init.js?v=Dec03g"></script>
+<script src="live-sync.js?v=Dec03g"></script>
+<script src="jobs-sync.js?v=Dec03g"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -38,8 +38,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec03e"></script>
-<script src="notifications-sync.js?v=Dec03e"></script>
+<script src="notifications.js?v=Dec03g"></script>
+<script src="notifications-sync.js?v=Dec03g"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -366,7 +366,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec03e">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec03g">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -642,7 +642,7 @@ let staff  = load('staff',  AC_STAFF.map((s,i)=>({...s,id:i+1,loginId:s.id})));
 let depts  = load('depts',  AC_DEPARTMENTS.map((d,i)=>({...d,id:i+1})));
 let locs   = load('locs',   [...AC_LOCATIONS]);
 let faults = load('faults', [...AC_FAULTS]);
-let repairs= load('repairs',[...AC_REPAIRS]);
+let repairs= load('repairs',(typeof AC_REPAIRS!=='undefined')?[...AC_REPAIRS]:[]);
 let parts  = load('parts',  [...AC_PARTS]);
 const DEPT_C={Management:'#64748b',Sales:'#003DA5',Workshop:'#ef4444',Valeting:'#10b981',Marketing:'#8b5cf6',Finance:'#a855f7',Bodyshop:'#f97316',Intake:'#6366f1'};
 
@@ -1036,6 +1036,6 @@ function declineRequest(idx) {
   }
 }
 </script>
-<script src="mobile-menu.js?v=Dec03e"></script>
+<script src="mobile-menu.js?v=Dec03g"></script>
 </body>
 </html>
