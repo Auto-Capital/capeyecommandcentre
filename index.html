@@ -53,11 +53,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27g"></script>
-<script src="ac-data.js?v=Nov27g"></script>
-<script src="firebase-init.js?v=Nov27g"></script>
-<script src="jobs-sync.js?v=Nov27g"></script>
-<script src="live-sync.js?v=Nov27g"></script>
+<script src="firebase-config.js?v=Nov27h"></script>
+<script src="ac-data.js?v=Nov27h"></script>
+<script src="firebase-init.js?v=Nov27h"></script>
+<script src="jobs-sync.js?v=Nov27h"></script>
+<script src="live-sync.js?v=Nov27h"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -70,8 +70,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Nov27g"></script>
-<script src="notifications-sync.js?v=Nov27g"></script>
+<script src="notifications.js?v=Nov27h"></script>
+<script src="notifications-sync.js?v=Nov27h"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -195,7 +195,13 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 
 /* Cards */
 .card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);
+  border-top:3px solid var(--navy);
   padding:16px;box-shadow:var(--shadow-sm);overflow:hidden}
+/* Clickable cards — navy top border, subtle lift + arrow on hover */
+.card.clickable{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.card.clickable:hover{box-shadow:0 6px 18px rgba(0,26,77,.14);transform:translateY(-2px)}
+.card .card-go{float:right;color:#cbd5e1;font-size:12px}
+.card.clickable:hover .card-go{color:var(--navy)}
 .card-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;
   color:var(--ink3);margin-bottom:14px;display:flex;align-items:center;gap:7px}
 .card-h-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -273,7 +279,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Nov27g">
+<link rel="stylesheet" href="mobile-responsive.css?v=Nov27h">
 </head>
 <body>
 
@@ -360,13 +366,14 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
       <div class="ql-icon" style="background:#374151"><i class="fas fa-key"></i></div>
       <span class="ql-label">eTrack Keys</span>
     </a>
+    <a class="ql-btn" href="management-report.html">
+      <div class="ql-icon" style="background:#001a4d"><i class="fas fa-file-invoice"></i></div>
+      <span class="ql-label">Daily Report</span>
+    </a>
   </div>
 
   <!-- KPI ROW -->
   <div class="kpi-row" id="kpi-row"></div>
-
-  <!-- DAILY OVERVIEW — live movement, productivity & stuck vehicles (replaces the email report) -->
-  <div id="daily-overview" style="margin:0 0 14px"></div>
 
   <!-- PENDING DRAFTS STRIP (saved-but-not-completed checks across the team) -->
   <div id="drafts-strip" style="display:none;margin:0 0 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px">
@@ -382,7 +389,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   <div style="display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start">
 
     <!-- COL 1: Active Vehicles — full height -->
-    <div class="card" style="grid-row:span 2">
+    <div class="card clickable" style="grid-row:span 2" onclick="_cardGo(event,'inventory.html?filter=instock')">
       <div class="card-h-row">
         <div class="card-h"><i class="fas fa-car-side" style="color:var(--amber)"></i> Active Vehicles</div>
         <span id="active-count" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink3)"></span>
@@ -392,15 +399,15 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 
     <!-- COL 2 ROW 1: Pipeline + Stock Age + Alerts -->
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
-      <div class="card">
-        <div class="card-h"><i class="fas fa-layer-group" style="color:var(--navy)"></i> Vehicles by Stage</div>
+      <div class="card clickable" onclick="_cardGo(event,'workflow.html')">
+        <div class="card-h"><i class="fas fa-layer-group" style="color:var(--navy)"></i> Vehicles by Stage <i class="fas fa-arrow-right card-go"></i></div>
         <div id="pipeline"></div>
       </div>
-      <div class="card">
-        <div class="card-h"><i class="fas fa-calendar-days" style="color:var(--green)"></i> Stock Age</div>
+      <div class="card clickable" onclick="_cardGo(event,'inventory.html')">
+        <div class="card-h"><i class="fas fa-calendar-days" style="color:var(--green)"></i> Stock Age <i class="fas fa-arrow-right card-go"></i></div>
         <div id="age-chart"></div>
       </div>
-      <div class="card">
+      <div class="card clickable" onclick="_cardGo(event,'alerts.html')">
         <div class="card-h-row">
           <div class="card-h"><i class="fas fa-triangle-exclamation" style="color:var(--red)"></i> Alerts</div>
           <span id="alert-count" style="font-size:11px;color:var(--ink3)"></span>
@@ -410,7 +417,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
     </div>
 
     <!-- READY FOR SALE — vehicles that have finished Prep for Sale -->
-    <div class="card">
+    <div class="card clickable" onclick="_cardGo(event,'inventory.html?filter=ready')">
       <div class="card-h-row">
         <div class="card-h"><i class="fas fa-circle-check" style="color:#0891b2"></i> Ready for Sale</div>
         <span id="rfs-count" style="font-size:11px;color:var(--ink3)"></span>
@@ -437,8 +444,8 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
     </div>
 
     <!-- COL 2 ROW 2: Department Workload — full width -->
-    <div class="card">
-      <div class="card-h"><i class="fas fa-people-group" style="color:var(--navy)"></i> Department Workload</div>
+    <div class="card clickable" onclick="_cardGo(event,'staff-jobs.html')">
+      <div class="card-h"><i class="fas fa-people-group" style="color:var(--navy)"></i> Department Workload <i class="fas fa-arrow-right card-go"></i></div>
       <div id="emp-chart" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px"></div>
     </div>
 
@@ -579,10 +586,23 @@ function _ceRefreshDashboard() {
     buildSalesToConfirm();
     buildSoldList();
     buildDraftsStrip();
-    buildDailyOverview();
   } catch (e) { console.warn('[CapEye] dashboard refresh error', e); }
 }
 
+// Navigate when a card's blank area is clicked, but let inner rows/links/buttons
+// (which have their own handlers) do their own thing.
+function _cardGo(ev, href){
+  try {
+    var t=ev.target;
+    // if the click landed on (or inside) an interactive element, don't hijack it
+    var el=t;
+    while(el && el.classList && !el.classList.contains('card')){
+      if(el.tagName==='A' || el.tagName==='BUTTON' || el.onclick || el.getAttribute && el.getAttribute('onclick')) return;
+      el=el.parentElement;
+    }
+  } catch(e){}
+  location.href=href;
+}
 // ── DAILY OVERVIEW — live business summary on the dashboard (replaces the email).
 // Movement today, productivity, and vehicles stuck 48h+ in a stage.
 function buildDailyOverview(){
@@ -1184,7 +1204,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=Nov27g"></script>
+<script src="mobile-menu.js?v=Nov27h"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1241,6 +1261,6 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=Nov27g"></script>
+  <script src="ace-widget.js?v=Nov27h"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#C8102E">
-<link rel="manifest" href="staff-manifest.json?v=Nov27gb">
+<link rel="manifest" href="staff-manifest.json?v=Nov27hb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
@@ -51,13 +51,13 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27g"></script>
-<script src="./ac-data.js?v=Nov27g"></script>
-<script src="firebase-init.js?v=Nov27g"></script>
-<script src="jobs-sync.js?v=Nov27g"></script>
+<script src="firebase-config.js?v=Nov27h"></script>
+<script src="./ac-data.js?v=Nov27h"></script>
+<script src="firebase-init.js?v=Nov27h"></script>
+<script src="jobs-sync.js?v=Nov27h"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Nov27g"></script>
-<script src="notifications-sync.js?v=Nov27g"></script>
+<script src="notifications.js?v=Nov27h"></script>
+<script src="notifications-sync.js?v=Nov27h"></script>
 <style>
 :root{
   --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
@@ -3632,7 +3632,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Nov27g';   // bump each release
+var CE_APP_VERSION = 'Nov27h';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -3702,6 +3702,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Nov27g"></script>
+  <script src="ace-qr.js?v=Nov27h"></script>
 </body>
 </html>
