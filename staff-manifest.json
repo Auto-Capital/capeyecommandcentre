@@ -1,6 +1,6 @@
 {
-  "name": "CapEye Staff",
-  "short_name": "CapEye",
+  "name": "CapEYE Staff",
+  "short_name": "CapEYE",
   "description": "Auto Capital — my jobs & tasks",
   "start_url": "staff-app.html",
   "scope": "./",

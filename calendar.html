@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Nov27n — Calendar</title>
+<title>CapEye Nov27p — Calendar</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{--navy:#001a4d;--red:#C8102E;--bg:#f4f6f9;--bg2:#fff;--border:#e4e7ec;--ink:#0f172a;--ink3:#64748b;--green:#1a7f37;--orange:#f59e0b}
@@ -112,10 +112,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <button class="btn green" onclick="openAdd()"><i class="fas fa-plus"></i> Add entry</button>
   </div>
 
-  <!-- TABS: Calendar | Staff Rota -->
+  <!-- TABS: Calendar | Staff Attendance -->
   <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:2px solid var(--border)">
     <button id="tabBtnCal" onclick="showCalTab('cal')" style="background:none;border:none;border-bottom:3px solid var(--navy);color:var(--navy);font-weight:800;font-size:14px;padding:10px 14px;margin-bottom:-2px;cursor:pointer"><i class="fas fa-calendar-days"></i> Calendar</button>
-    <button id="tabBtnRota" onclick="showCalTab('rota')" style="background:none;border:none;border-bottom:3px solid transparent;color:var(--ink3);font-weight:800;font-size:14px;padding:10px 14px;margin-bottom:-2px;cursor:pointer"><i class="fas fa-clock"></i> Staff Rota</button>
+    <button id="tabBtnRota" onclick="showCalTab('rota')" style="background:none;border:none;border-bottom:3px solid transparent;color:var(--ink3);font-weight:800;font-size:14px;padding:10px 14px;margin-bottom:-2px;cursor:pointer"><i class="fas fa-clock"></i> Staff Attendance</button>
   </div>
 
   <!-- CALENDAR TAB -->
@@ -187,9 +187,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27n"></script>
-<script src="./ac-data.js?v=Nov27n"></script>
-<script src="firebase-init.js?v=Nov27n"></script>
+<script src="firebase-config.js?v=Nov27p"></script>
+<script src="./ac-data.js?v=Nov27p"></script>
+<script src="firebase-init.js?v=Nov27p"></script>
 <script>
 // ── SESSION ──
 (function(){ var ts=parseInt(localStorage.getItem('ce_auth_ts')||'0'); if(!ts||(Date.now()-ts)>12*60*60*1000){ ['ce_user_id','ce_user_name','ce_user_dept','ce_auth_ts'].forEach(function(k){localStorage.removeItem(k);}); location.replace('login.html'); } })();
@@ -474,7 +474,7 @@ function renderRota(){
       }).join('');
 
     body.innerHTML='<div style="background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden">'+
-      '<div style="background:var(--navy);color:#fff;padding:11px 14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px"><i class="fas fa-user-clock"></i> Staff Rota — '+new Date(dateStr).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+
+      '<div style="background:var(--navy);color:#fff;padding:11px 14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px"><i class="fas fa-user-clock"></i> Staff Attendance — '+new Date(dateStr).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+
         '<span style="margin-left:auto;font-size:11px;font-weight:600;opacity:.8">Preset rota '+ROTA_PRESET.start+'–'+ROTA_PRESET.end+'</span></div>'+
       '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:640px">'+head+'<tbody>'+rows+'</tbody></table></div>'+
       '<div style="padding:9px 14px;font-size:11px;color:#94a3b8;border-top:1px solid var(--border)">Rota is preset to '+ROTA_PRESET.start+'–'+ROTA_PRESET.end+' for all staff. Clock On/Off are the actual signed times; Difference compares worked hours to the rota.</div>'+
@@ -490,6 +490,6 @@ attachLive();
 try { var _rd=document.getElementById('rotaDate'); if(_rd) _rd.value=ymd(new Date()); } catch(e){}
 try { _loadRotaPreset(); } catch(e){}
 </script>
-<script src="mobile-menu.js?v=Nov27n"></script>
+<script src="mobile-menu.js?v=Nov27p"></script>
 </body>
 </html>
