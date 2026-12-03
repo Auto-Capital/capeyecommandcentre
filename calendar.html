@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Nov27m — Calendar</title>
+<title>CapEye Nov27n — Calendar</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{--navy:#001a4d;--red:#C8102E;--bg:#f4f6f9;--bg2:#fff;--border:#e4e7ec;--ink:#0f172a;--ink3:#64748b;--green:#1a7f37;--orange:#f59e0b}
@@ -145,6 +145,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <input type="date" id="rotaDate" class="fi" style="width:auto" onchange="renderRota()">
       <button class="btn ghost" onclick="rotaToday()" style="padding:8px 12px">Today</button>
       <button class="btn ghost" onclick="renderRota()" style="padding:8px 12px"><i class="fas fa-rotate"></i> Refresh</button>
+      <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3);font-weight:700">Rota
+        <input type="time" id="rotaPresetStart" value="09:00" onchange="_saveRotaPreset()" class="fi" style="width:auto;padding:6px 8px">
+        <span>–</span>
+        <input type="time" id="rotaPresetEnd" value="17:00" onchange="_saveRotaPreset()" class="fi" style="width:auto;padding:6px 8px"></span>
       <span id="rotaSummary" style="margin-left:auto;font-size:13px;color:var(--ink3);font-weight:700"></span>
     </div>
     <div id="rotaBody"></div>
@@ -183,9 +187,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27m"></script>
-<script src="./ac-data.js?v=Nov27m"></script>
-<script src="firebase-init.js?v=Nov27m"></script>
+<script src="firebase-config.js?v=Nov27n"></script>
+<script src="./ac-data.js?v=Nov27n"></script>
+<script src="firebase-init.js?v=Nov27n"></script>
 <script>
 // ── SESSION ──
 (function(){ var ts=parseInt(localStorage.getItem('ce_auth_ts')||'0'); if(!ts||(Date.now()-ts)>12*60*60*1000){ ['ce_user_id','ce_user_name','ce_user_dept','ce_auth_ts'].forEach(function(k){localStorage.removeItem(k);}); location.replace('login.html'); } })();
@@ -382,6 +386,16 @@ function showCalTab(which){
   if(isRota){ var d=document.getElementById('rotaDate'); if(d&&!d.value){ d.value=ymd(new Date()); } renderRota(); }
 }
 function rotaToday(){ var d=document.getElementById('rotaDate'); if(d) d.value=ymd(new Date()); renderRota(); }
+function _saveRotaPreset(){
+  var s=(document.getElementById('rotaPresetStart')||{}).value||'09:00';
+  var e=(document.getElementById('rotaPresetEnd')||{}).value||'17:00';
+  ROTA_PRESET={start:s,end:e};
+  try { localStorage.setItem('ce_rota_preset', JSON.stringify(ROTA_PRESET)); }catch(x){}
+  renderRota();
+}
+function _loadRotaPreset(){
+  try { var p=JSON.parse(localStorage.getItem('ce_rota_preset')||'null'); if(p&&p.start&&p.end){ ROTA_PRESET=p; var a=document.getElementById('rotaPresetStart'),b=document.getElementById('rotaPresetEnd'); if(a)a.value=p.start; if(b)b.value=p.end; } }catch(x){}
+}
 
 var _ROTA_SHIFTS=[];
 function _rotaLoad(cb){
@@ -401,6 +415,11 @@ function _rotaLoad(cb){
     } else { done=true; clearTimeout(t); cb(local); }
   } catch(e){ if(!done){ done=true; clearTimeout(t); cb(local); } }
 }
+// Preset rota for everyone (editable default). Format HH:MM.
+var ROTA_PRESET = { start:'09:00', end:'17:00' };
+function _posOf(name){ try { var s=(typeof AC_STAFF!=='undefined')?AC_STAFF.find(function(x){return x.name===name;}):null; return s?(s.role||s.position||'Staff'):'Staff'; } catch(e){ return 'Staff'; } }
+function _presetHours(){ try { var a=ROTA_PRESET.start.split(':'),b=ROTA_PRESET.end.split(':'); return ((+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]))/60; } catch(e){ return 8; } }
+
 function renderRota(){
   var body=document.getElementById('rotaBody'); if(!body) return;
   var dateStr=(document.getElementById('rotaDate')||{}).value || ymd(new Date());
@@ -408,33 +427,58 @@ function renderRota(){
   _rotaLoad(function(shifts){
     _ROTA_SHIFTS=shifts||[];
     var day=_ROTA_SHIFTS.filter(function(r){ return (r.date|| (r.at? new Date(r.at).toISOString().slice(0,10):'')) === dateStr; });
-    // group by person
     var byPerson={};
     day.forEach(function(r){ var k=r.name||r.staffId||'Unknown'; (byPerson[k]=byPerson[k]||[]).push(r); });
     var names=Object.keys(byPerson).sort();
     var onCount=names.filter(function(n){ return byPerson[n].some(function(r){return r.type==='on';}); }).length;
-    document.getElementById('rotaSummary').textContent = names.length ? (onCount+' signed on · '+names.length+' staff') : '';
-    if(!names.length){ body.innerHTML='<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:30px;text-align:center;color:#64748b"><i class="fas fa-user-clock" style="font-size:26px;color:#cbd5e1"></i><div style="margin-top:10px;font-weight:600">No sign-on records for '+new Date(dateStr).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.</div></div>'; return; }
-    var rows=names.map(function(n){
-      var list=byPerson[n].slice().sort(function(a,b){return (a.at||0)-(b.at||0);});
-      var on=list.filter(function(r){return r.type==='on';})[0];
-      var off=list.filter(function(r){return r.type==='off';}).slice(-1)[0];
-      var onT=on?new Date(on.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—';
-      var offT=off?new Date(off.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):(on?'<span style="color:#16a34a">On now</span>':'—');
-      var hours='—';
-      if(on&&off){ var h=(off.at-on.at)/3600000; hours=(h>0?h.toFixed(1)+'h':'—'); }
-      else if(on&&!off){ var h2=(Date.now()-on.at)/3600000; if(new Date(on.at).toDateString()===new Date().toDateString()) hours='<span style="color:#16a34a">'+h2.toFixed(1)+'h</span>'; }
-      var photo=(on&&on.photo)||(off&&off.photo)||'';
-      var avatar = photo ? '<img src="'+photo+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none">' : '<span style="width:40px;height:40px;border-radius:50%;background:#001a4d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">'+n.charAt(0)+'</span>';
-      return '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #f1f5f9">'+
-        avatar+
-        '<div style="flex:1"><div style="font-weight:700;color:#0f172a">'+n+'</div><div style="font-size:12px;color:#64748b">'+(on?('Signed on '+onT):'No sign-on')+(off?(' · off '+offT):'')+'</div></div>'+
-        '<div style="text-align:right"><div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase">Hours</div><div style="font-weight:800;color:#001a4d">'+hours+'</div></div>'+
-      '</div>';
-    }).join('');
+    document.getElementById('rotaSummary').textContent = names.length ? (onCount+' on · '+names.length+' staff · rota '+ROTA_PRESET.start+'–'+ROTA_PRESET.end) : '';
+    var isToday = dateStr===ymd(new Date());
+
+    var head='<thead><tr>'+
+      ['Name','Position','Rota','Clock On','Clock Off','Difference','Hours','Photo'].map(function(h,i){
+        return '<th style="text-align:'+(i>=2&&i<=6?'center':'left')+';padding:9px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);border-bottom:2px solid var(--border);white-space:nowrap">'+h+'</th>'; }).join('')+
+      '</tr></thead>';
+
+    var rows = !names.length ? '<tr><td colspan="8" style="padding:30px;text-align:center;color:#64748b">No sign-on records for this day.</td></tr>'
+      : names.map(function(n){
+        var list=byPerson[n].slice().sort(function(a,b){return (a.at||0)-(b.at||0);});
+        var on=list.filter(function(r){return r.type==='on';})[0];
+        var off=list.filter(function(r){return r.type==='off';}).slice(-1)[0];
+        var onT=on?new Date(on.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—';
+        var offT=off?new Date(off.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—';
+        // worked hours
+        var worked=null;
+        if(on&&off){ worked=(off.at-on.at)/3600000; }
+        else if(on&&!off&&isToday){ worked=(Date.now()-on.at)/3600000; }
+        var workedTxt = worked!=null ? worked.toFixed(1)+'h' : '—';
+        // difference vs preset
+        var diff=null; if(worked!=null) diff=worked-_presetHours();
+        var diffTxt = diff==null ? '—' : (diff>=0?'+':'')+diff.toFixed(1)+'h';
+        var diffCol = diff==null ? '#94a3b8' : (diff>=-0.25 ? '#16a34a' : '#dc2626');
+        // status chip
+        var status = on&&!off ? '<span style="background:#dcfce7;color:#166534;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap">● On shift</span>'
+                   : on&&off ? '<span style="background:#f1f5f9;color:#475569;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">Finished</span>'
+                   : '<span style="color:#94a3b8;font-size:11px">—</span>';
+        var photo=(on&&on.photo)||(off&&off.photo)||'';
+        var avatar = photo ? '<img src="'+photo+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover">' : '<span style="width:36px;height:36px;border-radius:50%;background:#001a4d;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">'+n.charAt(0)+'</span>';
+        return '<tr>'+
+          '<td style="padding:9px 10px;border-bottom:1px solid #f1f5f9"><div style="font-weight:700;color:#0f172a">'+n+'</div><div style="margin-top:2px">'+status+'</div></td>'+
+          '<td style="padding:9px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;color:#475569">'+_posOf(n)+'</td>'+
+          '<td style="padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:center;font-size:12px;color:#94a3b8;white-space:nowrap">'+ROTA_PRESET.start+'–'+ROTA_PRESET.end+'</td>'+
+          '<td style="padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:center;font-weight:700;font-size:13px;color:#166534">'+onT+'</td>'+
+          '<td style="padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:center;font-weight:700;font-size:13px;color:'+(off?'#991b1b':'#16a34a')+'">'+(off?offT:(on?'still in':'—'))+'</td>'+
+          '<td style="padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:center;font-weight:700;font-size:13px;color:'+diffCol+'">'+diffTxt+'</td>'+
+          '<td style="padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:center;font-weight:800;font-size:14px;color:#001a4d">'+workedTxt+'</td>'+
+          '<td style="padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:center">'+avatar+'</td>'+
+        '</tr>';
+      }).join('');
+
     body.innerHTML='<div style="background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden">'+
-      '<div style="background:var(--navy);color:#fff;padding:11px 14px;font-size:13px;font-weight:800"><i class="fas fa-user-clock"></i> Rota — '+new Date(dateStr).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</div>'+
-      rows+'</div>';
+      '<div style="background:var(--navy);color:#fff;padding:11px 14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px"><i class="fas fa-user-clock"></i> Staff Rota — '+new Date(dateStr).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+
+        '<span style="margin-left:auto;font-size:11px;font-weight:600;opacity:.8">Preset rota '+ROTA_PRESET.start+'–'+ROTA_PRESET.end+'</span></div>'+
+      '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:640px">'+head+'<tbody>'+rows+'</tbody></table></div>'+
+      '<div style="padding:9px 14px;font-size:11px;color:#94a3b8;border-top:1px solid var(--border)">Rota is preset to '+ROTA_PRESET.start+'–'+ROTA_PRESET.end+' for all staff. Clock On/Off are the actual signed times; Difference compares worked hours to the rota.</div>'+
+    '</div>';
   });
 }
 
@@ -444,7 +488,8 @@ fillStaff();
 render();
 attachLive();
 try { var _rd=document.getElementById('rotaDate'); if(_rd) _rd.value=ymd(new Date()); } catch(e){}
+try { _loadRotaPreset(); } catch(e){}
 </script>
-<script src="mobile-menu.js?v=Nov27m"></script>
+<script src="mobile-menu.js?v=Nov27n"></script>
 </body>
 </html>

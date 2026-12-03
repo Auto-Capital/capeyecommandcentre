@@ -9,7 +9,7 @@
   'use strict';
   if (window.ceShowQR) return;
 
-  var QR_LIB = 'qrcode-lib.js?v=Nov27m';   // vendored locally — no external CDN
+  var QR_LIB = 'qrcode-lib.js?v=Nov27n';   // vendored locally — no external CDN
   var _qrReady = false, _qrLoading = false, _qrQueue = [];
 
   function loadQR(cb){
@@ -41,9 +41,11 @@
       '</div>'+
       '<div style="padding:20px;text-align:center">'+
         '<div id="ceQrPlate" style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:6px 14px;border-radius:6px;font-size:20px;display:inline-block;margin-bottom:4px"></div>'+
-        '<div id="ceQrModel" style="font-size:13px;color:#64748b;font-weight:600;margin-bottom:14px"></div>'+
-        '<div id="ceQrBox" style="display:inline-block;padding:14px;background:#fff;border:1px solid #e4e7ec;border-radius:14px"></div>'+
+        '<div id="ceQrModel" style="font-size:13px;color:#64748b;font-weight:600;margin-bottom:12px"></div>'+
+        '<div style="font-size:14px;font-weight:800;color:#001a4d;margin-bottom:10px">Please Scan Below for Vehicle Status</div>'+
+        '<div id="ceQrBox" style="display:inline-block;padding:14px;background:#fff;border:2px solid #001a4d;border-radius:14px"></div>'+
         '<div style="font-size:11px;color:#94a3b8;margin-top:10px;word-break:break-all" id="ceQrUrl"></div>'+
+        '<div style="margin-top:12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#9a3412;font-weight:600">⚠ Should any scanned details not match the vehicle, please report to management.</div>'+
         '<div style="display:flex;gap:8px;margin-top:16px">'+
           '<button id="ceQrPrint" style="flex:1;background:#001a4d;color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:13px;cursor:pointer"><i class="fas fa-print"></i> Print label</button>'+
           '<button id="ceQrDownload" style="flex:1;background:#0d9488;color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:13px;cursor:pointer"><i class="fas fa-download"></i> Download</button>'+

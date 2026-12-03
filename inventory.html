@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Nov27m — Inventory</title>
+<title>CapEye Nov27n — Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Nov27m"></script>
-<script src="ac-data.js?v=Nov27m"></script>
-<script src="firebase-init.js?v=Nov27m"></script>
-<script src="live-sync.js?v=Nov27m"></script>
-<script src="jobs-sync.js?v=Nov27m"></script>
+<script src="firebase-config.js?v=Nov27n"></script>
+<script src="ac-data.js?v=Nov27n"></script>
+<script src="firebase-init.js?v=Nov27n"></script>
+<script src="live-sync.js?v=Nov27n"></script>
+<script src="jobs-sync.js?v=Nov27n"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Nov27m"></script>
-<script src="notifications-sync.js?v=Nov27m"></script>
+<script src="notifications.js?v=Nov27n"></script>
+<script src="notifications-sync.js?v=Nov27n"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -298,7 +298,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Nov27m">
+<link rel="stylesheet" href="mobile-responsive.css?v=Nov27n">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -393,7 +393,7 @@ input, select, textarea {
     <table>
       <thead>
         <tr>
-          <th></th><th>Reg</th><th>Make / Model</th><th>Colour</th><th>Mileage</th><th>MOT</th>
+          <th>QR</th><th>Reg</th><th>Make / Model</th><th>Colour</th><th>Mileage</th><th>MOT</th>
           <th>Stage</th><th>Days in Stage</th><th>Price</th><th id="pp-header" style="display:none">Purchase Price</th><th>Status</th><th>Ready Date</th><th>Action</th>
         </tr>
       </thead>
@@ -611,7 +611,7 @@ function renderTable() {
     const mot = getMOTDaysLeft(v.mot);
     const motCls = mot <= 60 ? 'color:#ef4444;font-weight:700' : mot <= 180 ? 'color:#f59e0b;font-weight:600' : '';
     return `<tr onclick="location.href='vehicle-overview.html?reg='+encodeURIComponent('${(v.registration||'').trim()}')">
-      <td>${v.urgent?'<span class="urgent-dot"></span>':''}</td>
+      <td style="white-space:nowrap">${v.urgent?'<span class="urgent-dot"></span>':''}<button onclick="event.stopPropagation();ceShowQR('${(v.registration||'').trim()}',{make:'${(v.make||'').replace(/'/g,'')}',model:'${(v.model||'').replace(/'/g,'')}'})" title="Vehicle QR code" style="padding:5px 8px;border:1px solid #0d9488;border-radius:6px;background:#f0fdfa;font-size:12px;font-weight:700;cursor:pointer;color:#0d9488"><i class="fas fa-qrcode"></i></button></td>
       <td class="reg">${v.registration}</td>
       <td>${v.make} ${v.model} <span style="color:var(--ink3)">${v.variant||''}</span></td>
       <td>${v.colour}</td>
@@ -834,8 +834,8 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Nov27m"></script>
-  <script src="ace-widget.js?v=Nov27m"></script>
-  <script src="ace-qr.js?v=Nov27m"></script>
+<script src="mobile-menu.js?v=Nov27n"></script>
+  <script src="ace-widget.js?v=Nov27n"></script>
+  <script src="ace-qr.js?v=Nov27n"></script>
 </body>
 </html>
