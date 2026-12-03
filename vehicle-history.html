@@ -127,8 +127,9 @@ function _ensureAuth(cb){
   var done=false;
   AUTH.signInAnonymously().then(function(){ if(!done){ done=true; cb(); } })
     .catch(function(err){ console.warn('anon sign-in failed', err); if(!done){ done=true; cb(); } });
-  // Safety: if auth is slow, proceed anyway after 4s so the page never hangs.
-  setTimeout(function(){ if(!done){ done=true; cb(); } }, 4000);
+  // The vehicles collection is public-readable, so we don't actually NEED auth;
+  // proceed quickly if sign-in is slow or disabled so the page never hangs.
+  setTimeout(function(){ if(!done){ done=true; cb(); } }, 2500);
 }
 
 function qp(n){ try{ return new URLSearchParams(location.search).get(n); }catch(e){ return null; } }
@@ -141,30 +142,62 @@ function gbp(n){ return (n||n===0)?('£'+Number(n).toLocaleString('en-GB')):'—
 document.getElementById('genAt').textContent=new Date().toLocaleString('en-GB');
 
 var REG=qp('reg')||qp('r')||'';
+var STOCK=qp('stock')||'';   // optional stockNo hint from the app's History link
 if(!REG){ fail('No vehicle specified. This page is opened by scanning a vehicle QR code.'); }
 else { _ensureAuth(function(){ load(normReg(REG)); }); }
 
-function fail(msg){ document.getElementById('content').innerHTML='<div class="sec" style="text-align:center;padding:40px 20px"><i class="fas fa-triangle-exclamation" style="font-size:34px;color:var(--ink3)"></i><div style="font-weight:700;margin-top:12px;font-size:16px">'+esc(msg)+'</div></div>'; }
+function fail(msg, searched){
+  var diag = (typeof searched==='number') ? '<div style="font-size:11px;color:var(--ink3);margin-top:10px;opacity:.8">Searched '+searched+' vehicle record'+(searched===1?'':'s')+'.</div>' : '';
+  document.getElementById('content').innerHTML='<div class="sec" style="text-align:center;padding:40px 20px"><i class="fas fa-triangle-exclamation" style="font-size:34px;color:var(--ink3)"></i><div style="font-weight:700;margin-top:12px;font-size:16px">'+esc(msg)+'</div>'+diag+'</div>';
+}
 
+function _failNotFound(count){
+  if(count===0){
+    fail('Unable to load records right now (no data returned). If this keeps happening, the vehicle database may be locked to public viewers — check the Firestore rules.');
+  } else {
+    fail('Vehicle '+esc(REG)+' was not found in the Auto Capital records.', count);
+  }
+}
 function load(reg){
   if(!FS){ fail('Unable to connect right now. Please try again shortly.'); return; }
-  // Find the vehicle doc (keyed by registration). Try exact then scan.
+  // Vehicles are stored with the doc ID = the registration as entered, which may
+  // contain a space (e.g. "GJ75 RRV"). We don't know the exact spelling from the
+  // QR (it carries the squashed reg), so we scan the collection and match on the
+  // NORMALISED reg (spaces/punctuation removed) against both the stored
+  // registration field and the doc ID. This is the reliable match.
   FS.collection('vehicles').get().then(function(snap){
-    var veh=null, normWant=reg, count=0;
-    snap.forEach(function(doc){ count++; var d=doc.data()||{}; if(normReg(d.registration||doc.id)===normWant) veh=d; });
+    var veh=null, normWant=reg, count=0, sample=[];
+    snap.forEach(function(doc){
+      count++;
+      var d=doc.data()||{};
+      var a=normReg(d.registration||''); var b=normReg(doc.id||'');
+      if(sample.length<3) sample.push(doc.id);
+      if(a===normWant || b===normWant){ veh=d; if(!veh.registration) veh.registration=doc.id; }
+    });
     if(!veh){
-      // Distinguish a connection/permission problem (no docs at all) from a
-      // genuine "reg not on record" so staff can tell what's going on.
-      if(count===0){ fail('Unable to load records right now. Please check your connection and try again.'); return; }
-      fail('Vehicle '+esc(REG)+' was not found in the Auto Capital records.'); return;
+      // Fallback: if the app passed a stockNo, render from the workflow record
+      // directly (the workflows collection is written on every stage action, so
+      // it's the most reliably-populated source).
+      if(STOCK){
+        FS.collection('workflows').doc(String(STOCK)).get().then(function(wdoc){
+          if(wdoc.exists){ render({registration:REG, stockNo:STOCK}, wdoc.data()||{}); }
+          else { _failNotFound(count); }
+        }).catch(function(){ _failNotFound(count); });
+        return;
+      }
+      _failNotFound(count);
+      return;
     }
-    // Pull its workflow (keyed by stockNo)
     var stock=String(veh.stockNo||'');
     if(!stock){ render(veh,{}); return; }
     FS.collection('workflows').doc(stock).get().then(function(wdoc){
       render(veh, wdoc.exists?(wdoc.data()||{}):{});
     }).catch(function(){ render(veh,{}); });
-  }).catch(function(err){ console.warn(err); fail('Unable to load the record right now. Please try again shortly.'); });
+  }).catch(function(err){
+    console.warn(err);
+    var code=(err&&err.code)?(' ['+err.code+']'):'';
+    fail('Unable to load the record right now'+code+'. Please try again shortly.');
+  });
 }
 
 function liveStage(wf){
