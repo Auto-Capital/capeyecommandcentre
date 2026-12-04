@@ -2279,7 +2279,7 @@ var AC_DEFAULT_AI_KEY = 'AQ.Ab8RN6JKxj4jqDCD0sOgs4k52y5Mez4sobLyGNChZognlDqHyQ';
 // stay server-side), so the app calls a tiny proxy that holds the key and talks
 // to DVLA. Deploy the included Cloudflare Worker and paste its URL here.
 // Until then, lookups return null and the app simply falls back to manual entry.
-var CE_DVLA_PROXY = 'https://capeye-dvla.YOUR-SUBDOMAIN.workers.dev';   // ← set after deploying the worker
+var CE_DVLA_PROXY = 'https://capeye-dvla.ajaykawa71.workers.dev';   // Auto Capital DVLA proxy (Cloudflare Worker)
 function _ceDvlaReady(){ return /^https?:\/\//.test(CE_DVLA_PROXY) && !/YOUR-SUBDOMAIN/.test(CE_DVLA_PROXY); }
 // Look up a registration. cb(info, errMsg) — info is the DVLA record or null.
 var _ceDvlaCache = {};

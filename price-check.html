@@ -122,7 +122,7 @@ function yearFromRegDate(rd){ var m=String(rd||'').match(/(\d{4})/); return m?m[
 // ── DVLA lookup (via proxy) ──
 // DVLA's free API needs a server-side key, so we call a small proxy (the same
 // Cloudflare Worker the app uses). Paste its URL here after deploying.
-var CE_DVLA_PROXY = 'https://capeye-dvla.YOUR-SUBDOMAIN.workers.dev';   // ← set after deploying the worker
+var CE_DVLA_PROXY = 'https://capeye-dvla.ajaykawa71.workers.dev';   // Auto Capital DVLA proxy (Cloudflare Worker)
 function _dvlaReady(){ return /^https?:\/\//.test(CE_DVLA_PROXY) && !/YOUR-SUBDOMAIN/.test(CE_DVLA_PROXY); }
 function dvlaLookup(reg, cb){
   reg=(reg||'').toUpperCase().replace(/\s+/g,'');
