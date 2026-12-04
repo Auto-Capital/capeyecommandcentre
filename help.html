@@ -1,0 +1,229 @@
+<!doctype html>
+<!-- CapEYE Help & User Guide — a shareable how-to for Auto Capital staff and
+     management covering the desktop command centre, the mobile staff app, QR
+     codes and the management report. Dec04c. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CapEYE Help &amp; User Guide — Auto Capital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{ --grey:#414042; --blue:#2f6cff; --red:#e2231a; --teal:#0d9488; --green:#16a34a; --gold:#d9a200; --purple:#8b5cf6;
+         --ink:#0f172a; --ink2:#334155; --ink3:#64748b; --border:#e4e7ec; --bg:#eef1f6; --card:#fff; }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:var(--blue)}
+
+  /* header */
+  .top{background:linear-gradient(135deg,#4b4a4c,var(--grey));color:#fff;padding:26px 20px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+  .top-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:16px}
+  .mark{width:60px;height:60px;border-radius:15px;background:#fff;padding:7px;flex:none}
+  .mark img{width:100%;height:100%;object-fit:contain}
+  .t-title{font-weight:800;font-size:24px;line-height:1.05}
+  .t-title .eye{color:#8fd3ff}
+  .t-sub{font-size:13px;opacity:.72;font-weight:600;margin-top:3px}
+  .top-back{margin-left:auto}
+  .top-back a{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:9px 15px;border-radius:10px;font-size:13px;font-weight:700}
+
+  .wrap{max-width:1000px;margin:0 auto;padding:0 16px 70px;display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:start}
+  /* contents nav */
+  .toc{position:sticky;top:20px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-top:22px}
+  .toc h4{margin:0 0 10px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--ink3)}
+  .toc a{display:block;padding:7px 10px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:13.5px;font-weight:600}
+  .toc a:hover{background:var(--bg);color:var(--grey)}
+  .toc a i{width:18px;color:var(--blue)}
+
+  .content{margin-top:22px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.05);scroll-margin-top:20px}
+  .card h2{margin:0 0 4px;font-size:20px;color:var(--grey);display:flex;align-items:center;gap:10px}
+  .card h2 i{color:var(--blue)}
+  .card .lede{color:var(--ink3);font-size:14px;margin:0 0 16px}
+  .card h3{font-size:15px;margin:18px 0 6px;color:var(--grey)}
+  .card p{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+  .card ul,.card ol{margin:0 0 14px;padding-left:22px;color:var(--ink2);font-size:14.5px}
+  .card li{margin-bottom:6px}
+  .card b{color:var(--grey)}
+  .pill{display:inline-block;background:#eef2ff;color:#3730a3;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px}
+  .tip{background:#f0f9ff;border-left:4px solid var(--blue);border-radius:0 10px 10px 0;padding:12px 15px;margin:0 0 14px;font-size:14px}
+  .warn{background:#fff7ed;border-left:4px solid #ea580c;border-radius:0 10px 10px 0;padding:12px 15px;margin:0 0 14px;font-size:14px;color:#9a3412}
+  .step{display:flex;gap:12px;margin-bottom:12px}
+  .step .num{width:26px;height:26px;border-radius:50%;background:var(--grey);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .step .st{font-size:14.5px;color:var(--ink2)}
+  .step .st b{color:var(--grey)}
+  .faq{border-bottom:1px solid var(--border);padding:12px 0}
+  .faq:last-child{border-bottom:none}
+  .faq .q{font-weight:700;color:var(--grey);font-size:14.5px;margin-bottom:5px}
+  .faq .a{font-size:14px;color:var(--ink2)}
+  .intro{background:linear-gradient(135deg,#f8fafc,#eef2f9);border:1px solid var(--border)}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .btn{display:inline-flex;align-items:center;gap:7px;background:var(--grey);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:11px 16px;border-radius:10px;border:none;cursor:pointer}
+  .btn.ghost{background:#eef1f6;color:var(--grey)}
+  .foot{text-align:center;color:var(--ink3);font-size:12px;margin-top:10px}
+
+  @media(max-width:820px){ .wrap{grid-template-columns:1fr} .toc{position:static;margin-top:0} }
+  @media print{ .toc,.top-back,.ctas{display:none} .wrap{grid-template-columns:1fr} body{background:#fff} .card{box-shadow:none;break-inside:avoid} }
+</style>
+</head>
+<body>
+  <div class="top"><div class="top-in">
+    <div class="mark"><img src="capeye-eye.png?v=Dec04c" alt="CapEYE"></div>
+    <div>
+      <div class="t-title"><span>Cap</span><span class="eye">EYE</span> — Help &amp; User Guide</div>
+      <div class="t-sub">Auto Capital · How to use the vehicle preparation system</div>
+    </div>
+    <div class="top-back"><a href="index.html"><i class="fas fa-arrow-left"></i> Back to dashboard</a></div>
+  </div></div>
+
+  <div class="wrap">
+    <nav class="toc">
+      <h4>Contents</h4>
+      <a href="#intro"><i class="fas fa-circle-info"></i> What is CapEYE?</a>
+      <a href="#start"><i class="fas fa-rocket"></i> Getting started</a>
+      <a href="#desktop"><i class="fas fa-desktop"></i> The command centre</a>
+      <a href="#mobile"><i class="fas fa-mobile-screen"></i> The staff app</a>
+      <a href="#qr"><i class="fas fa-qrcode"></i> Vehicle QR codes</a>
+      <a href="#report"><i class="fas fa-file-invoice"></i> Management report</a>
+      <a href="#roles"><i class="fas fa-user-shield"></i> Who can see what</a>
+      <a href="#faq"><i class="fas fa-circle-question"></i> FAQs</a>
+      <a href="#help"><i class="fas fa-life-ring"></i> Need more help?</a>
+    </nav>
+
+    <div class="content">
+
+      <!-- INTRO -->
+      <div class="card intro" id="intro">
+        <h2><i class="fas fa-circle-info"></i> What is CapEYE?</h2>
+        <p><b>CapEYE</b> is Auto Capital's vehicle preparation system. It tracks every vehicle from the moment it arrives until it's ready for sale — through intake, bodywork, mechanical, valeting and final prep — so everyone can see exactly where each vehicle is and what still needs doing.</p>
+        <p>There are two ways to use it:</p>
+        <ul>
+          <li><b>The command centre</b> (on a computer) — the full dashboard for management and office staff: stock, workflow, reporting, imports and admin.</li>
+          <li><b>The staff app</b> (on a phone) — a simple app for the workshop and yard team to see their jobs, scan vehicles, complete sales and clock in and out.</li>
+        </ul>
+        <p>Both work from the same live data, so a change made on a phone shows on the dashboard straight away.</p>
+      </div>
+
+      <!-- GETTING STARTED -->
+      <div class="card" id="start">
+        <h2><i class="fas fa-rocket"></i> Getting started</h2>
+        <h3>On a computer (office / management)</h3>
+        <div class="step"><div class="num">1</div><div class="st">Open <b>capeye.co.uk</b> in a web browser (Chrome works best).</div></div>
+        <div class="step"><div class="num">2</div><div class="st">Sign in with your <b>email and password</b>.</div></div>
+        <div class="step"><div class="num">3</div><div class="st">You'll land on the <b>Dashboard</b> — the main overview. Use the menu along the top to move between sections.</div></div>
+
+        <h3>On a phone (workshop / yard staff)</h3>
+        <div class="step"><div class="num">1</div><div class="st">Open <b>capeye.co.uk/staff-app.html</b> in your phone's browser.</div></div>
+        <div class="step"><div class="num">2</div><div class="st">Follow the on-screen steps to <b>Add to Home Screen</b> — this makes it open like a normal app.</div></div>
+        <div class="step"><div class="num">3</div><div class="st">Allow <b>notifications, camera and microphone</b> when asked (needed for job alerts, scanning and voice).</div></div>
+        <div class="step"><div class="num">4</div><div class="st"><b>Select your name and enter your PIN</b>, then <b>sign on</b> for the day (a quick photo + timestamp).</div></div>
+        <div class="tip"><i class="fas fa-lightbulb"></i> <b>Tip:</b> Tap the <b>CapEYE logo</b> at the top of the app at any time to jump back to the home screen.</div>
+      </div>
+
+      <!-- DESKTOP SECTIONS -->
+      <div class="card" id="desktop">
+        <h2><i class="fas fa-desktop"></i> The command centre (desktop)</h2>
+        <p class="lede">What each section of the top menu does.</p>
+        <ul>
+          <li><b><i class="fas fa-gauge-high" style="color:var(--blue)"></i> Dashboard</b> — the big picture: vehicles in stock, ready for sale, sold, alerts, stock by stage and age, and quick links to key tools.</li>
+          <li><b><i class="fas fa-arrows-rotate" style="color:var(--teal)"></i> Workflow</b> — move a vehicle through its preparation stages. Open a vehicle, complete a stage, and it advances automatically.</li>
+          <li><b><i class="fas fa-car" style="color:var(--gold)"></i> Inventory</b> — the full stock list. Search, filter, open any vehicle, and print its QR code.</li>
+          <li><b><i class="fas fa-calendar-days" style="color:var(--purple)"></i> Calendar / Attendance</b> — staff rota and who has clocked in and out.</li>
+          <li><b><i class="fas fa-bell" style="color:var(--red)"></i> Alerts</b> — vehicles overdue, stuck, or needing attention.</li>
+          <li><b><i class="fas fa-chart-bar" style="color:var(--blue)"></i> Analytics</b> — performance charts and trends over time.</li>
+          <li><b><i class="fas fa-file-invoice" style="color:var(--grey)"></i> Daily Report</b> — the printable management report (password protected — see below).</li>
+          <li><b><i class="fas fa-gavel"></i> Auction</b>, <b><i class="fas fa-wrench"></i> Accessories</b>, <b><i class="fas fa-headset"></i> Aftersales</b> — specialist logs for those areas.</li>
+          <li><b><i class="fas fa-clipboard-list" style="color:var(--teal)"></i> Staff Jobs</b> — assign and track preparation jobs for the team.</li>
+          <li><b><i class="fas fa-file-import"></i> Import</b> — bring in new stock (e.g. from a spreadsheet export).</li>
+          <li><b><i class="fas fa-list-check"></i> Audit</b> — a record of changes for accountability.</li>
+          <li><b><i class="fas fa-users"></i> Team</b> &amp; <b><i class="fas fa-cog"></i> Admin</b> — manage staff, PINs and settings (management only).</li>
+        </ul>
+      </div>
+
+      <!-- MOBILE APP -->
+      <div class="card" id="mobile">
+        <h2><i class="fas fa-mobile-screen"></i> The staff app (phone)</h2>
+        <p class="lede">What the team can do from their phone.</p>
+        <ul>
+          <li><b>Sign On / Sign Off</b> — clock in and out with a photo and timestamp. This is what feeds the "Who's in" board and attendance.</li>
+          <li><b>My Tasks</b> — the jobs assigned to you.</li>
+          <li><b>Scan QR</b> — point the camera at a vehicle's QR code to pull up its details instantly.</li>
+          <li><b>Find Vehicle</b> — search any vehicle by registration.</li>
+          <li><b>Intake</b> — book a new vehicle in and print its window poster.</li>
+          <li><b>Complete Sale</b> — record a sale (managers confirm it on the dashboard).</li>
+          <li><b>Who's In</b> — see which colleagues are clocked in, grouped by department.</li>
+          <li><b>Ask ACE</b> — the built-in assistant. Ask it about a vehicle or a process by typing or speaking.</li>
+        </ul>
+        <div class="tip"><i class="fas fa-lightbulb"></i> <b>Tip:</b> You must <b>sign on</b> before the app will let you start work — this keeps attendance accurate.</div>
+      </div>
+
+      <!-- QR -->
+      <div class="card" id="qr">
+        <h2><i class="fas fa-qrcode"></i> Vehicle QR codes</h2>
+        <p>Every vehicle has its own QR code. When scanned — by staff <b>or a customer</b> — it opens a clean, read-only <b>vehicle history page</b> showing that vehicle's live preparation status and progress. No login needed to view it.</p>
+        <h3>Printing &amp; placing them</h3>
+        <ol>
+          <li>From <b>Inventory</b> or a vehicle record, click the <b>QR</b> button.</li>
+          <li>Choose <b>Print Vehicle Poster (A4)</b> for a full-size branded sheet to place in the vehicle window, or the small label / download options.</li>
+          <li>A ready-made PDF of <b>all</b> vehicle posters can also be printed in one go (ask management for the latest file).</li>
+        </ol>
+        <div class="warn"><i class="fas fa-triangle-exclamation"></i> Every poster carries the note: <b>"Should any of the details scanned not match the vehicle, please report to management immediately."</b></div>
+      </div>
+
+      <!-- MANAGEMENT REPORT -->
+      <div class="card" id="report">
+        <h2><i class="fas fa-file-invoice"></i> Management report</h2>
+        <p>The <b>Daily Report</b> is a branded, printable management summary: financial position (stock value, ready-for-sale value, sold), stock analysis, intake trends, stock by make/location/year, staff attendance and productivity, and anything stuck needing attention. It also writes a plain-English business overview.</p>
+        <ul>
+          <li>It is <b>password protected</b> so general staff can't see financial figures — managers enter the passcode to view.</li>
+          <li>Use <b>Print / Save as PDF</b> to produce a document to file or send out, or <b>Email summary</b> to send a text version.</li>
+        </ul>
+        <div class="tip"><i class="fas fa-key"></i> The report passcode is held by management. Ask Keith or Ibrahim if you need it.</div>
+      </div>
+
+      <!-- ROLES -->
+      <div class="card" id="roles">
+        <h2><i class="fas fa-user-shield"></i> Who can see what</h2>
+        <ul>
+          <li><b>Workshop &amp; yard staff</b> — use the phone app: their jobs, scanning, intake, sign on/off. They do not see financial figures.</li>
+          <li><b>Office staff</b> — the command centre: stock, workflow, inventory, imports.</li>
+          <li><b>Management</b> — everything, including the password-protected management report, Team and Admin.</li>
+        </ul>
+        <p>Each person signs in with their own name and PIN (app) or email and password (desktop), so actions are recorded against them in the Audit log.</p>
+      </div>
+
+      <!-- FAQ -->
+      <div class="card" id="faq">
+        <h2><i class="fas fa-circle-question"></i> Frequently asked questions</h2>
+        <div class="faq"><div class="q">A scan says "vehicle not found" — why?</div><div class="a">That vehicle hasn't synced to the cloud yet. A manager just needs to open the desktop dashboard once; it tops up any missing vehicles automatically, and the scan will then work.</div></div>
+        <div class="faq"><div class="q">The app won't let me start — it keeps asking me to sign on.</div><div class="a">That's deliberate. Tap <b>Sign On</b>, take the quick photo, and you're in. It keeps attendance accurate.</div></div>
+        <div class="faq"><div class="q">The QR code won't scan.</div><div class="a">Make sure there's enough light and hold steady. If the camera doesn't open, check the app has camera permission (you allowed this during setup). You can also use <b>Find Vehicle</b> and type the registration instead.</div></div>
+        <div class="faq"><div class="q">I can't see the Daily Report figures.</div><div class="a">The management report is passcode protected. Ask management for the code.</div></div>
+        <div class="faq"><div class="q">Do I need to install anything?</div><div class="a">No. It runs in your web browser. On a phone, "Add to Home Screen" gives you an app icon, but there's nothing to download from an app store.</div></div>
+        <div class="faq"><div class="q">Does the customer need a login to scan?</div><div class="a">No. The QR history page is read-only and public — anyone can scan and view a vehicle's status. Nothing editable is exposed.</div></div>
+      </div>
+
+      <!-- HELP -->
+      <div class="card" id="help">
+        <h2><i class="fas fa-life-ring"></i> Need more help?</h2>
+        <p>For anything not covered here, speak to management (Keith or Ibrahim). This guide can be printed or shared with new staff.</p>
+        <div class="ctas">
+          <button class="btn" onclick="window.print()"><i class="fas fa-print"></i> Print this guide</button>
+          <a class="btn ghost" href="index.html"><i class="fas fa-gauge-high"></i> Back to dashboard</a>
+        </div>
+      </div>
+
+      <div class="foot">CapEYE — Auto Capital · The Van Centre · Help &amp; User Guide</div>
+    </div>
+  </div>
+
+<script>
+// smooth scroll for the contents links
+document.querySelectorAll('.toc a').forEach(function(a){
+  a.addEventListener('click',function(e){ var id=a.getAttribute('href'); var el=document.querySelector(id);
+    if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth'}); } });
+});
+</script>
+</body>
+</html>
