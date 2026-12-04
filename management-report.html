@@ -1,82 +1,127 @@
 <!doctype html>
-<!-- CapEye Auto Capital — Daily Management Report ("Daily Business Overview").
-     Branded business summary: vehicle movement, staff productivity, stock &
-     inventory position, and vehicles stuck 48h+ in a stage. Click-through to
-     the live dashboard. This same layout is rendered server-side by the daily
-     email Cloud Function (functions/). Dec03g. -->
+<!-- CapEYE Auto Capital — Daily MANAGEMENT REPORT.
+     Branded, printable management summary with a password gate (managers only):
+     financial position, stock & pipeline, staff attendance & productivity, a
+     written business overview, and vehicles stuck 48h+. Dec04a. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Daily Business Overview — Auto Capital</title>
+<title>CapEYE Management Report — Auto Capital</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-  :root{ --navy:#001a4d; --navy2:#0b1b3a; --red:#C8102E; --gold:#f5c518; --teal:#0d9488;
+  :root{ --grey:#414042; --navy:#1b2440; --blue:#2f6cff; --red:#e2231a; --gold:#f5c518; --teal:#0d9488;
+         --green:#16a34a; --amber:#f59e0b; --purple:#8b5cf6;
          --ink:#0f172a; --ink2:#334155; --ink3:#64748b; --border:#e4e7ec; --bg:#eef1f6; --card:#fff; }
   *{box-sizing:border-box} html,body{margin:0}
-  body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-  .page{max-width:860px;margin:0 auto;padding:0 14px 60px}
-  .top{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;padding:22px 18px;border-radius:0 0 20px 20px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
-  .top-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .mark{width:48px;height:48px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-  .mark b{color:var(--navy);font-weight:800;font-size:20px;letter-spacing:-1px}
-  .t-title{font-weight:800;font-size:20px;line-height:1.1}
-  .t-sub{font-size:12px;opacity:.78;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
-  .t-date{margin-left:auto;text-align:right;font-size:13px;font-weight:700}
-  .t-date small{display:block;font-weight:500;opacity:.7;font-size:11px}
-  /* KPI strip */
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:16px}
-  .kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-  .kpi .n{font-size:30px;font-weight:800;line-height:1;color:var(--navy)}
-  .kpi .l{font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:5px}
-  .kpi .d{font-size:11px;font-weight:700;margin-top:6px}
-  .up{color:#16a34a}.down{color:#ef4444}.flat{color:var(--ink3)}
-  /* sections */
-  .sec{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-top:14px;padding:16px 16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-  .sec-h{font-size:15px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:9px;margin-bottom:12px}
-  .sec-h i{color:var(--red)}
+  body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:900px;margin:0 auto;padding:0 16px 60px}
+
+  /* ── PASSWORD GATE ── */
+  #gate{position:fixed;inset:0;background:var(--grey);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+  #gate img{width:84px;height:84px;object-fit:contain;margin-bottom:10px}
+  #gate .g-title{font-weight:800;font-size:22px;color:#fff;letter-spacing:1px}
+  #gate .g-sub{font-size:13px;color:rgba(255,255,255,.6);margin:4px 0 22px}
+  #gate input{width:100%;max-width:280px;padding:15px;border:none;border-radius:12px;font-size:20px;text-align:center;letter-spacing:6px;font-weight:700;outline:none}
+  #gate button{width:100%;max-width:280px;margin-top:12px;padding:14px;border:none;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+  #gate .g-err{color:#ff9ba6;font-size:13px;font-weight:600;height:18px;margin-top:10px}
+
+  /* ── HEADER (branded) ── */
+  .top{background:linear-gradient(135deg,#4b4a4c,var(--grey));color:#fff;padding:24px 20px;border-radius:0 0 20px 20px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+  .top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .mark{width:58px;height:58px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;padding:6px}
+  .mark img{width:100%;height:100%;object-fit:contain}
+  .t-title{font-weight:800;font-size:22px;line-height:1.05}
+  .t-title .cap{color:#fff}.t-title .eye{color:#8fd3ff}
+  .t-sub{font-size:12px;opacity:.72;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+  .t-date{margin-left:auto;text-align:right;font-size:14px;font-weight:800}
+  .t-date small{display:block;font-weight:500;opacity:.7;font-size:12px}
+
+  /* ── SECTION HEADS ── */
+  .sec{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-top:16px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .sec-h{font-size:15px;font-weight:800;color:var(--grey);display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .sec-h i{color:var(--blue)}
   .sec-h .more{margin-left:auto;font-size:12px}
   .sec-h .more a{color:var(--teal);text-decoration:none;font-weight:700}
+  .band{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);margin:22px 2px 2px}
+
+  /* ── KPIs ── */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:16px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--blue);border-radius:14px;padding:15px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .kpi.k-green{border-top-color:var(--green)} .kpi.k-gold{border-top-color:var(--gold)} .kpi.k-red{border-top-color:var(--red)} .kpi.k-purple{border-top-color:var(--purple)} .kpi.k-teal{border-top-color:var(--teal)}
+  .kpi .n{font-size:28px;font-weight:800;line-height:1;color:var(--grey)}
+  .kpi .l{font-size:10.5px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:6px}
+  .kpi .d{font-size:11px;font-weight:700;margin-top:6px}
+  .up{color:#16a34a}.down{color:#ef4444}.flat{color:var(--ink3)}
+
+  /* ── financial cards ── */
+  .fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .fin-card{background:linear-gradient(135deg,#f8fafc,#eef2f9);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .fin-card .fv{font-size:24px;font-weight:800;color:var(--grey);line-height:1}
+  .fin-card .fl{font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:6px}
+  .fin-card .fn{font-size:11px;color:var(--ink3);margin-top:4px}
+
+  /* ── charts ── */
+  .chart-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .legend{display:flex;flex-direction:column;gap:7px;flex:1;min-width:160px}
+  .legend .lg{display:flex;align-items:center;gap:8px;font-size:12.5px}
+  .legend .sw{width:11px;height:11px;border-radius:3px;flex:none}
+  .legend .lv{margin-left:auto;font-weight:700}
+
+  /* ── tables ── */
   table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--border)}
-  td{padding:8px;border-bottom:1px solid #f1f5f9}
+  th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);font-weight:700;padding:7px 8px;border-bottom:2px solid var(--border)}
+  td{padding:9px 8px;border-bottom:1px solid #f1f5f9}
   .plate{font-family:'Courier New',monospace;font-weight:700;background:var(--gold);color:#000;padding:2px 7px;border-radius:4px;font-size:12px}
   .pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;display:inline-block}
-  .bar-row{display:flex;align-items:center;gap:10px;margin:6px 0}
-  .bar-row .name{width:120px;font-size:12px;font-weight:600;flex:none}
-  .bar-track{flex:1;background:var(--bg);border-radius:6px;height:20px;overflow:hidden}
-  .bar-fill{height:100%;border-radius:6px}
-  .bar-row .val{width:34px;text-align:right;font-size:12px;font-weight:700;flex:none}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+
+  /* ── narrative ── */
+  .narr{background:#f8fafc;border-left:4px solid var(--blue);border-radius:0 12px 12px 0;padding:16px 18px;font-size:14px;line-height:1.7;color:var(--ink2)}
+  .narr b{color:var(--grey)}
+
   .stuck{background:#fff7ed;border:1px solid #fed7aa}
   .muted{color:var(--ink3);font-size:13px;font-style:italic}
-  .cta{display:inline-flex;align-items:center;gap:7px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:11px 16px;border-radius:10px;border:none;cursor:pointer}
-  .cta.ghost{background:#eef1f6;color:var(--navy)}
-  .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
-  .foot{text-align:center;color:var(--ink3);font-size:11px;margin-top:22px;line-height:1.7}
+  .cta{display:inline-flex;align-items:center;gap:7px;background:var(--grey);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:12px 18px;border-radius:10px;border:none;cursor:pointer}
+  .cta.ghost{background:#eef1f6;color:var(--grey)}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:center}
+  .foot{text-align:center;color:var(--ink3);font-size:11px;margin-top:24px;line-height:1.7}
   .loading{text-align:center;padding:60px 20px;color:var(--ink3)}
-  .spin{display:inline-block;width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:sp 1s linear infinite}
+  .spin{display:inline-block;width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--grey);border-radius:50%;animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
-  @media print{ .top{box-shadow:none} .cta{display:none} body{background:#fff} }
-</style>
-<style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
-.nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
-.nav-link{color:#cfced1 !important}
-.nav-link:hover{background:rgba(255,255,255,.1) !important;color:#fff !important}
-.nav-link.active{background:#e2231a !important;color:#fff !important}
-.nav-div{background:rgba(255,255,255,.15) !important}
-.nav-user{color:#fff !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important}
-.nav-bell{color:#cfced1 !important}.nav-bell:hover{background:rgba(255,255,255,.12) !important;color:#fff !important}
-.nav-import{color:#a3a2a6 !important}
-.nav-mark{background:#e2231a !important}
-.nav-signout{background:rgba(226,35,26,.2) !important;border-color:rgba(226,35,26,.4) !important;color:#ff9a93 !important}
+
+  @media(max-width:620px){ .chart-grid{grid-template-columns:1fr !important} }
+  @media print{
+    @page{ size:A4; margin:12mm }
+    body{background:#fff}
+    .top{box-shadow:none;border-radius:0}
+    .cta,.ctas,#gate{display:none !important}
+    .sec,.kpi,.fin-card{box-shadow:none;break-inside:avoid}
+    .band{break-after:avoid}
+  }
 </style>
 </head>
 <body>
+
+  <!-- ── PASSWORD GATE (managers only, 2323) ── -->
+  <div id="gate">
+    <img src="capeye-eye.png?v=Dec04a" alt="CapEYE">
+    <div class="g-title">Management Report</div>
+    <div class="g-sub">Enter the manager passcode to view</div>
+    <input id="gatePin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off"
+           onkeydown="if(event.key==='Enter')checkGate()">
+    <button onclick="checkGate()">View Report</button>
+    <div class="g-err" id="gateErr"></div>
+  </div>
+
   <div class="top"><div class="top-in">
-    <div class="mark"><b>AC</b></div>
-    <div><div class="t-title">Daily Business Overview</div><div class="t-sub">Auto Capital · Management Report</div></div>
+    <div class="mark"><img src="capeye-eye.png?v=Dec04a" alt="CapEYE"></div>
+    <div>
+      <div class="t-title"><span class="cap">Cap</span><span class="eye">EYE</span> Management Report</div>
+      <div class="t-sub">Auto Capital · The Van Centre</div>
+    </div>
     <div class="t-date" id="hdrDate">—</div>
   </div></div>
 
@@ -86,8 +131,18 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="ac-data.js?v=Dec03g"></script>
+<script src="ac-data.js?v=Dec04a"></script>
 <script>
+/* ── PASSWORD GATE ── */
+var GATE_PIN='2323';
+(function(){ try{ if(sessionStorage.getItem('ce_mgr_report')==='1'){ document.getElementById('gate').style.display='none'; } }catch(e){} })();
+function checkGate(){
+  var v=(document.getElementById('gatePin').value||'').trim();
+  if(v===GATE_PIN){ try{sessionStorage.setItem('ce_mgr_report','1');}catch(e){} document.getElementById('gate').style.display='none'; }
+  else { document.getElementById('gateErr').textContent='Incorrect passcode'; document.getElementById('gatePin').value=''; }
+}
+document.addEventListener('DOMContentLoaded',function(){ var g=document.getElementById('gatePin'); if(g&&document.getElementById('gate').style.display!=='none') g.focus(); });
+
 var FIREBASE_CONFIG = {
   apiKey:"AIzaSyDsQLg2AckX6C0ULPTtKR_qKjPUcoyetos",
   authDomain:"capeye-autocapital.firebaseapp.com",
@@ -105,19 +160,21 @@ var STAGES=(typeof AC_WORKFLOW_STAGES!=='undefined')?AC_WORKFLOW_STAGES:[
 function stageColor(nm){ var s=STAGES.find(function(x){return x.name===nm;}); return s?s.color:'#64748b'; }
 function esc(s){ return String(s==null?'':s).replace(/[<>&]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;'}[c];}); }
 function todayStr(){ return new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
-document.getElementById('hdrDate').innerHTML = new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'<small>'+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</small>';
+function gbp(n){ n=Number(n)||0; return '£'+Math.round(n).toLocaleString('en-GB'); }
+function gbpK(n){ n=Number(n)||0; if(n>=1000000) return '£'+(n/1000000).toFixed(2)+'m'; if(n>=1000) return '£'+Math.round(n/1000)+'k'; return '£'+Math.round(n); }
+document.getElementById('hdrDate').innerHTML = new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+'<small>'+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</small>';
 
-var DATA={ vehicles:[], workflows:{}, jobs:[], sales:[] };
+var DATA={ vehicles:[], workflows:{}, jobs:[], sales:[], shifts:[] };
 function loadAll(){
   if(!FS){ build(); return; }
-  var done=0, need=3;
+  var done=0, need=4;
   function tick(){ if(++done>=need) build(); }
-  FS.collection('vehicles').get().then(function(s){ s.forEach(function(d){ DATA.vehicles.push(Object.assign({},d.data())); }); tick(); }).catch(tick);
+  FS.collection('vehicles').get().then(function(s){ s.forEach(function(d){ DATA.vehicles.push(Object.assign({registration:d.id},d.data())); }); tick(); }).catch(tick);
   FS.collection('workflows').get().then(function(s){ s.forEach(function(d){ DATA.workflows[d.id]=d.data(); }); tick(); }).catch(tick);
   FS.collection('staff_jobs').get().then(function(s){ s.forEach(function(d){ DATA.jobs.push(Object.assign({},d.data())); }); tick(); }).catch(tick);
+  FS.collection('staff_shifts').get().then(function(s){ s.forEach(function(d){ DATA.shifts.push(Object.assign({},d.data())); }); tick(); }).catch(tick);
   FS.collection('sales').get().then(function(s){ s.forEach(function(d){ DATA.sales.push(Object.assign({_id:d.id},d.data())); }); }).catch(function(){});
 }
-// If no Firestore vehicles (e.g. demo), fall back to the baked list.
 function vehicles(){ if(DATA.vehicles.length) return DATA.vehicles; try{ return (typeof getVehicles==='function')?getVehicles():[]; }catch(e){ return []; } }
 function wfOf(v){ return DATA.workflows[String(v.stockNo)]||{}; }
 function stageOf(v){ var wf=wfOf(v);
@@ -127,153 +184,237 @@ function stageOf(v){ var wf=wfOf(v);
   if(done.length){ var mx=Math.max.apply(null,done); var nx=STAGES.find(function(s){return s.id===mx+1;}); return nx?nx.name:'Ready for Sale'; }
   return v.workflowStage||'Intake';
 }
+function priceOf(v){ var p=Number(v.price||v.salePrice||v.askingPrice||0); return isFinite(p)?p:0; }
+function daysInStock(v){ var t=v.intakeAt||v.dateInMs||(wfOf(v)[1]&&(wfOf(v)[1].inspectedAt||wfOf(v)[1].at)); if(t){ var d=new Date(t); if(!isNaN(d)) return Math.floor((Date.now()-d.getTime())/86400000); } return null; }
 function hoursInStage(v){ var wf=wfOf(v); var t=wf.currentStageAt||(wf[1]&&wf[1].inspectedAt)||null;
   if(t){ var d=new Date(t); if(!isNaN(d)) return (Date.now()-d.getTime())/3600000; } return null; }
 function startOfToday(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+function startOfMonth(){ var d=new Date(); return new Date(d.getFullYear(),d.getMonth(),1).getTime(); }
+
+/* ── SVG donut chart (no CDN) ── */
+function donut(segs,opts){
+  opts=opts||{}; var size=opts.size||150, stroke=opts.stroke||24;
+  var r=(size-stroke)/2, cx=size/2, cy=size/2, circ=2*Math.PI*r;
+  var total=segs.reduce(function(s,x){return s+(x.value||0);},0)||1, off=0;
+  var centreVal=(opts.centreVal!=null)?opts.centreVal:total, centreLbl=opts.centreLbl||'';
+  var arcs=segs.map(function(sg){ var len=((sg.value||0)/total)*circ;
+    var a='<circle r="'+r+'" cx="'+cx+'" cy="'+cy+'" fill="none" stroke="'+sg.color+'" stroke-width="'+stroke+'" stroke-dasharray="'+len+' '+(circ-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+cx+' '+cy+')"></circle>';
+    off+=len; return a; }).join('');
+  return '<svg viewBox="0 0 '+size+' '+size+'" style="width:'+size+'px;height:'+size+'px">'+
+    '<circle r="'+r+'" cx="'+cx+'" cy="'+cy+'" fill="none" stroke="#eef1f6" stroke-width="'+stroke+'"></circle>'+arcs+
+    '<text x="'+cx+'" y="'+(cy-1)+'" text-anchor="middle" font-size="'+(size*0.23)+'" font-weight="800" fill="#0f172a" font-family="IBM Plex Sans">'+centreVal+'</text>'+
+    (centreLbl?'<text x="'+cx+'" y="'+(cy+size*0.15)+'" text-anchor="middle" font-size="'+(size*0.08)+'" font-weight="700" fill="#94a3b8" font-family="IBM Plex Sans" letter-spacing="1">'+centreLbl.toUpperCase()+'</text>':'')+
+  '</svg>';
+}
+function legend(segs){ return '<div class="legend">'+segs.filter(function(s){return s.value>0;}).map(function(s){
+  return '<div class="lg"><span class="sw" style="background:'+s.color+'"></span><span>'+esc(s.label)+'</span><span class="lv" style="color:'+s.color+'">'+s.value+'</span></div>';
+}).join('')+'</div>'; }
 
 function build(){
   var all=vehicles();
-  var inStock=all.filter(function(v){ var s=stageOf(v); return s!=='Sold' && !/archived/i.test(v.status||''); });
-  var t0=startOfToday();
+  var inStock=all.filter(function(v){ var s=stageOf(v); return s!=='Sold' && !/archiv/i.test(v.status||''); });
+  var t0=startOfToday(), m0=startOfMonth();
 
-  /* ── movement today ── */
+  /* ── FINANCIALS ── */
+  var priced=inStock.filter(function(v){ return priceOf(v)>0; });
+  var stockValue=priced.reduce(function(s,v){ return s+priceOf(v); },0);
+  var noPrice=inStock.length-priced.length;
+  var avgPrice=priced.length?Math.round(stockValue/priced.length):0;
+  var readyList=inStock.filter(function(v){ return stageOf(v)==='Ready for Sale'; });
+  var readyValue=readyList.reduce(function(s,v){ return s+priceOf(v); },0);
+  // sold this month (from sales collection + sold vehicles)
+  var soldMonth=0, soldMonthValue=0, soldToday=0;
+  all.forEach(function(v){ var wf=wfOf(v); var sAt=wf[8]&&wf[8].completedAt;
+    if(sAt&&sAt>=m0){ soldMonth++; soldMonthValue+=priceOf(v); } if(sAt&&sAt>=t0) soldToday++; });
+  (DATA.sales||[]).forEach(function(s){ var t=s.confirmedAt||s.soldAt||s.submittedAt; var tm=(typeof t==='number')?t:Date.parse(t||'');
+    if(tm&&tm>=m0){ /* prefer sales records if present */ } });
+
+  /* ── MOVEMENT TODAY ── */
   var arrivedToday=all.filter(function(v){ var wf=wfOf(v); var t=wf[1]&&(wf[1].inspectedAt||wf[1].at); return t&&t>=t0; }).length;
-  var soldToday=0, stageMovesToday=0;
-  all.forEach(function(v){ var wf=wfOf(v);
-    if((wf[8]&&wf[8].completedAt&&wf[8].completedAt>=t0)) soldToday++;
-    Object.keys(wf).forEach(function(k){ var st=wf[k]; if(st&&st.completedAt&&st.completedAt>=t0) stageMovesToday++; });
-  });
+  var stageMovesToday=0;
+  all.forEach(function(v){ var wf=wfOf(v); Object.keys(wf).forEach(function(k){ var st=wf[k]; if(st&&st.completedAt&&st.completedAt>=t0) stageMovesToday++; }); });
 
-  /* ── jobs productivity ── */
+  /* ── JOBS ── */
   var jobs=DATA.jobs;
   var assignedToday=jobs.filter(function(j){ return j.assignedAt&&j.assignedAt>=t0; }).length;
   var completedToday=jobs.filter(function(j){ return j.completedAt&&j.completedAt>=t0; }).length;
   var openJobs=jobs.filter(function(j){ return !j.completedAt && j.status!=='done' && j.status!=='Done'; });
 
-  /* per-person productivity */
   var people={};
   jobs.forEach(function(j){ var who=j.assignedTo||'Unassigned'; if(!people[who])people[who]={open:0,doneToday:0,done:0};
     if(j.completedAt){ people[who].done++; if(j.completedAt>=t0)people[who].doneToday++; }
     else if(j.status!=='done'&&j.status!=='Done'){ people[who].open++; } });
-  var peopleRows=Object.keys(people).map(function(n){ return {name:n,open:people[n].open,doneToday:people[n].doneToday}; })
+  var peopleRows=Object.keys(people).map(function(n){ return {name:n,open:people[n].open,doneToday:people[n].doneToday,done:people[n].done}; })
     .filter(function(p){ return p.name!=='Management'&&p.name!=='Unassigned'; })
     .sort(function(a,b){ return (b.open+b.doneToday)-(a.open+a.doneToday); });
 
-  /* ── stage position ── */
+  /* ── ATTENDANCE (staff_shifts today) ── */
+  var todayISO=new Date().toISOString().slice(0,10);
+  var shiftState={}; // id -> latest event today
+  (DATA.shifts||[]).forEach(function(r){ if(!r||!r.at) return; var d=r.date||new Date(r.at).toISOString().slice(0,10); if(d!==todayISO) return;
+    var id=r.staffId||r.id||r.name; if(!id) return; if(!shiftState[id]||r.at>shiftState[id].at) shiftState[id]={at:r.at,type:r.type,name:r.name,onAt:(r.type==='on'?r.at:(r.shiftStart||null)),offAt:(r.type==='off'?r.at:null)}; });
+  var onNow=[], doneToday=[];
+  Object.keys(shiftState).forEach(function(id){ var s=shiftState[id]; if(s.type==='on') onNow.push(s); else if(s.type==='off') doneToday.push(s); });
+
+  /* ── STAGE POSITION ── */
   var byStage={}; STAGES.forEach(function(s){ byStage[s.name]=0; });
   inStock.forEach(function(v){ var s=stageOf(v); if(byStage[s]==null)byStage[s]=0; byStage[s]++; });
-  var maxStage=Math.max(1, Math.max.apply(null, STAGES.map(function(s){return byStage[s.name]||0;})));
 
-  /* ── stuck 48h+ ── */
+  /* ── STOCK AGE ── */
+  var ageBands=[{l:'0–14 days',min:0,max:14,c:'#16a34a'},{l:'15–30 days',min:15,max:30,c:'#3b82f6'},{l:'31–60 days',min:31,max:60,c:'#f59e0b'},{l:'61–90 days',min:61,max:90,c:'#f97316'},{l:'90+ days',min:91,max:99999,c:'#ef4444'}];
+  var ageSegs=ageBands.map(function(b){ var n=inStock.filter(function(v){ var d=daysInStock(v); return d!=null && d>=b.min && d<=b.max; }).length; return {label:b.l,value:n,color:b.c}; });
+  var agedStock=ageSegs[3].value+ageSegs[4].value; // 61+ days
+
+  /* ── STUCK 48h+ ── */
   var stuck=inStock.map(function(v){ return {v:v,h:hoursInStage(v),s:stageOf(v)}; })
     .filter(function(x){ return x.h!=null && x.h>=48 && x.s!=='Ready for Sale' && x.s!=='Sold'; })
     .sort(function(a,b){ return b.h-a.h; });
 
-  /* ── overdue (3+ days) & ready ── */
-  var readyCount=inStock.filter(function(v){ return stageOf(v)==='Ready for Sale'; }).length;
   var reservedCount=all.filter(function(v){ return /reserved/i.test(v.status||''); }).length;
 
+  /* ═══════════════ RENDER ═══════════════ */
   var html='';
-  /* KPI strip */
-  html+='<div class="kpis">'+
-    kpi(inStock.length,'Vehicles in stock','')+
-    kpi(arrivedToday,'Arrived today', arrivedToday?'up':'flat')+
-    kpi(stageMovesToday,'Stage moves today', stageMovesToday?'up':'flat')+
-    kpi(soldToday,'Sold today', soldToday?'up':'flat')+
-    kpi(readyCount,'Ready for sale','')+
-    kpi(stuck.length,'Stuck 48h+', stuck.length?'down':'up')+
-  '</div>';
 
-  /* movement + jobs summary */
-  html+='<div class="sec"><div class="sec-h"><i class="fas fa-right-left"></i> Vehicle movement & productivity <span class="more"><a href="index.html">Open dashboard →</a></span></div>'+
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">'+
-      mini('Jobs assigned today', assignedToday)+
-      mini('Jobs completed today', completedToday)+
-      mini('Open jobs (all)', openJobs.length)+
-      mini('Reserved / ordered', reservedCount)+
+  /* ── BUSINESS OVERVIEW NARRATIVE ── */
+  var busiest=peopleRows.length?peopleRows[0]:null;
+  html+='<div class="sec"><div class="sec-h"><i class="fas fa-file-lines"></i> Business Overview</div>'+
+    '<div class="narr">'+
+      'As of <b>'+todayStr()+'</b>, Auto Capital holds <b>'+inStock.length+' vehicles</b> in stock with a total retail value of <b>'+gbp(stockValue)+'</b>'+(noPrice?(' ('+noPrice+' not yet priced)'):'')+'. '+
+      '<b>'+readyList.length+' vehicles</b> are ready for sale, worth <b>'+gbp(readyValue)+'</b>. '+
+      (soldMonth?('So far this month <b>'+soldMonth+' vehicles</b> have been sold'+(soldMonthValue?(', generating <b>'+gbp(soldMonthValue)+'</b> in retail value'):'')+'. '):'No vehicles have been recorded as sold yet this month. ')+
+      'The workshop has <b>'+openJobs.length+' open preparation jobs</b>, with <b>'+completedToday+'</b> completed today. '+
+      (stuck.length?('<b style="color:#b91c1c">'+stuck.length+' vehicle'+(stuck.length>1?'s have':' has')+' been stuck in a stage for over 48 hours</b> and need'+(stuck.length>1?'':'s')+' attention. '):'Every vehicle has moved through its stage within 48 hours — pipeline is flowing well. ')+
+      (agedStock?('<b>'+agedStock+' vehicles</b> have now been in stock for over 60 days and should be prioritised for sale. '):'')+
+      '<b>'+onNow.length+' staff</b> are currently clocked in.'+
     '</div></div>';
 
-  /* staff productivity bars */
-  html+='<div class="sec"><div class="sec-h"><i class="fas fa-users-gear"></i> Staff productivity <span class="more"><a href="staff-jobs.html">Staff jobs →</a></span></div>';
+  /* ── FINANCIAL POSITION ── */
+  html+='<div class="band">Financial Position</div>'+
+    '<div class="sec"><div class="fin">'+
+      finCard(gbp(stockValue),'Total stock value',priced.length+' priced vehicles')+
+      finCard(gbp(readyValue),'Ready-for-sale value',readyList.length+' vehicles ready')+
+      finCard(gbp(avgPrice),'Average retail price','across priced stock')+
+      finCard(soldMonth?gbp(soldMonthValue):'—','Sold this month',soldMonth+' vehicle'+(soldMonth===1?'':'s'))+
+    '</div></div>';
+
+  /* ── TODAY AT A GLANCE ── */
+  html+='<div class="band">Today at a Glance</div>'+
+    '<div class="kpis">'+
+      kpi(inStock.length,'In stock','','k-')+
+      kpi(arrivedToday,'Arrived today',arrivedToday?'up':'flat','k-green')+
+      kpi(stageMovesToday,'Stage moves','','k-teal')+
+      kpi(soldToday,'Sold today',soldToday?'up':'flat','k-gold')+
+      kpi(readyList.length,'Ready for sale','','k-green')+
+      kpi(stuck.length,'Stuck 48h+',stuck.length?'down':'up','k-red')+
+    '</div>';
+
+  /* ── CHARTS: stage + age ── */
+  var stageSegs=STAGES.filter(function(s){return s.name!=='Sold';}).map(function(s){ return {label:s.name,value:byStage[s.name]||0,color:s.color}; });
+  html+='<div class="band">Stock Analysis</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="chart-grid">'+
+      '<div class="sec"><div class="sec-h"><i class="fas fa-layer-group"></i> By preparation stage</div>'+
+        '<div class="chart-wrap"><div>'+donut(stageSegs,{centreVal:inStock.length,centreLbl:'in prep'})+'</div>'+legend(stageSegs)+'</div></div>'+
+      '<div class="sec"><div class="sec-h"><i class="fas fa-calendar-days"></i> By stock age</div>'+
+        '<div class="chart-wrap"><div>'+donut(ageSegs,{centreVal:inStock.length,centreLbl:'in stock'})+'</div>'+legend(ageSegs)+'</div></div>'+
+    '</div>';
+
+  /* ── STAFF ATTENDANCE ── */
+  html+='<div class="band">Staff Attendance — Today</div>'+
+    '<div class="sec"><div class="sec-h"><i class="fas fa-user-clock"></i> Who\'s in <span class="more"><a href="calendar.html">Attendance →</a></span></div>'+
+      '<div style="display:flex;gap:12px;margin-bottom:12px">'+
+        '<div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#16a34a">'+onNow.length+'</div><div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase">On site now</div></div>'+
+        '<div style="flex:1;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#64748b">'+doneToday.length+'</div><div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase">Signed off</div></div>'+
+      '</div>';
+  if(onNow.length||doneToday.length){
+    html+='<table><thead><tr><th>Team member</th><th>Status</th><th style="text-align:right">Signed on</th></tr></thead><tbody>'+
+      onNow.concat(doneToday).map(function(s){ var on=s.type==='on';
+        return '<tr><td style="font-weight:600">'+esc(s.name||'—')+'</td>'+
+          '<td><span class="dot" style="background:'+(on?'#16a34a':'#cbd5e1')+'"></span>'+(on?'On site':'Signed off')+'</td>'+
+          '<td style="text-align:right;color:var(--ink3)">'+(s.onAt?new Date(s.onAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—')+'</td></tr>'; }).join('')+
+      '</tbody></table>';
+  } else { html+='<div class="muted">No sign-ons recorded today yet.</div>'; }
+  html+='</div>';
+
+  /* ── STAFF PRODUCTIVITY ── */
+  html+='<div class="band">Staff Productivity</div>'+
+    '<div class="sec"><div class="sec-h"><i class="fas fa-users-gear"></i> Jobs by team member <span class="more"><a href="staff-jobs.html">Staff jobs →</a></span></div>';
   if(peopleRows.length){
     html+='<table><thead><tr><th>Team member</th><th style="text-align:center">Completed today</th><th style="text-align:center">Open jobs</th></tr></thead><tbody>'+
-      peopleRows.slice(0,12).map(function(p){ return '<tr><td style="font-weight:600">'+esc(p.name)+'</td>'+
+      peopleRows.slice(0,14).map(function(p){ return '<tr><td style="font-weight:600">'+esc(p.name)+'</td>'+
         '<td style="text-align:center"><span class="pill" style="background:#dcfce7;color:#166534">'+p.doneToday+'</span></td>'+
         '<td style="text-align:center"><span class="pill" style="background:'+(p.open>3?'#fee2e2;color:#991b1b':'#eef2ff;color:#3730a3')+'">'+p.open+'</span></td></tr>'; }).join('')+
       '</tbody></table>';
   } else { html+='<div class="muted">No job activity recorded yet.</div>'; }
   html+='</div>';
 
-  /* stock by stage bars */
-  html+='<div class="sec"><div class="sec-h"><i class="fas fa-layer-group"></i> Stock position by stage <span class="more"><a href="workflow.html">Workflow →</a></span></div>';
-  STAGES.filter(function(s){return s.name!=='Sold';}).forEach(function(s){ var n=byStage[s.name]||0;
-    html+='<div class="bar-row"><span class="name">'+esc(s.name)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round((n/maxStage)*100)+'%;background:'+s.color+'"></div></div><span class="val">'+n+'</span></div>';
-  });
-  html+='</div>';
-
-  /* stuck 48h+ */
-  html+='<div class="sec stuck"><div class="sec-h" style="color:#9a3412"><i class="fas fa-hourglass-half" style="color:#ea580c"></i> Vehicles stuck 48 hours+ in a stage</div>';
+  /* ── STUCK 48h+ ── */
+  html+='<div class="band">Attention Required</div>'+
+    '<div class="sec stuck"><div class="sec-h" style="color:#9a3412"><i class="fas fa-hourglass-half" style="color:#ea580c"></i> Vehicles stuck 48 hours+ in a stage</div>';
   if(stuck.length){
     html+='<table><thead><tr><th>Reg</th><th>Vehicle</th><th>Stage</th><th style="text-align:right">Time in stage</th></tr></thead><tbody>'+
       stuck.slice(0,20).map(function(x){ var days=Math.floor(x.h/24), hrs=Math.round(x.h%24);
-        return '<tr><td><a href="vehicle-overview.html?reg='+encodeURIComponent((x.v.registration||'').trim())+'" style="text-decoration:none"><span class="plate">'+esc(x.v.registration)+'</span></a></td>'+
+        return '<tr><td><span class="plate">'+esc(x.v.registration)+'</span></td>'+
           '<td>'+esc(x.v.make||'')+' '+esc(x.v.model||'')+'</td>'+
           '<td><span class="pill" style="background:'+stageColor(x.s)+'1a;color:'+stageColor(x.s)+'">'+esc(x.s)+'</span></td>'+
           '<td style="text-align:right;font-weight:700;color:#9a3412">'+(days?days+'d ':'')+hrs+'h</td></tr>'; }).join('')+
-      '</tbody></table>'+
-      (stuck.length>20?'<div class="muted" style="margin-top:8px">…and '+(stuck.length-20)+' more</div>':'');
+      '</tbody></table>'+(stuck.length>20?'<div class="muted" style="margin-top:8px">…and '+(stuck.length-20)+' more</div>':'');
   } else { html+='<div class="muted" style="color:#166534">👍 Nothing stuck — every vehicle has moved within 48 hours.</div>'; }
   html+='</div>';
 
-  /* CTAs */
+  /* ── ACTIONS ── */
   html+='<div class="ctas">'+
-    '<button class="cta" onclick="window.print()"><i class="fas fa-print"></i> Print / Download PDF</button>'+
-    '<button class="cta" onclick="emailReport()" style="background:#0d9488"><i class="fas fa-envelope"></i> Email report</button>'+
-    '<a class="cta ghost" href="index.html"><i class="fas fa-gauge-high"></i> Dashboard</a>'+
+    '<button class="cta" onclick="window.print()"><i class="fas fa-print"></i> Print / Save as PDF</button>'+
+    '<button class="cta" onclick="emailReport()" style="background:#2f6cff"><i class="fas fa-envelope"></i> Email summary</button>'+
+    '<a class="cta ghost" href="index.html"><i class="fas fa-gauge-high"></i> Live dashboard</a>'+
   '</div>';
-  // stash the plain-text summary for the email button
-  window._ACReportText = _buildReportText({ inStock:inStock.length, arrivedToday:arrivedToday, stageMovesToday:stageMovesToday, soldToday:soldToday, assignedToday:assignedToday, completedToday:completedToday, readyCount:readyCount, reservedCount:reservedCount, stuck:stuck });
 
-  html+='<div class="foot">Daily Business Overview — Auto Capital · generated by CapEye<br>'+todayStr()+'</div>';
+  window._ACReportText=_buildReportText({ inStock:inStock.length, stockValue:stockValue, readyCount:readyList.length, readyValue:readyValue, soldMonth:soldMonth, soldMonthValue:soldMonthValue, soldToday:soldToday, arrivedToday:arrivedToday, stageMovesToday:stageMovesToday, assignedToday:assignedToday, completedToday:completedToday, openJobs:openJobs.length, onNow:onNow.length, stuck:stuck });
+
+  html+='<div class="foot"><b>CapEYE Management Report</b> — Auto Capital · The Van Centre<br>Generated '+new Date().toLocaleString('en-GB')+' · Confidential — management use only</div>';
 
   document.getElementById('report').innerHTML=html;
 }
-// Plain-text version of the report for the email client.
+
+function finCard(v,l,n){ return '<div class="fin-card"><div class="fv">'+v+'</div><div class="fl">'+l+'</div>'+(n?'<div class="fn">'+n+'</div>':'')+'</div>'; }
+function kpi(n,l,dir,cls){ var d=dir==='up'?'<div class="d up"><i class="fas fa-arrow-trend-up"></i> good</div>':dir==='down'?'<div class="d down"><i class="fas fa-triangle-exclamation"></i> watch</div>':''; return '<div class="kpi '+(cls||'')+'"><div class="n">'+n+'</div><div class="l">'+l+'</div>'+d+'</div>'; }
+
 function _buildReportText(S){
   var L=[];
-  L.push('DAILY BUSINESS OVERVIEW — AUTO CAPITAL');
+  L.push('CAPEYE MANAGEMENT REPORT — AUTO CAPITAL');
   L.push(todayStr());
+  L.push('================================================');
   L.push('');
-  L.push('Vehicles in stock: '+S.inStock);
-  L.push('Arrived today: '+S.arrivedToday);
-  L.push('Stage moves today: '+S.stageMovesToday);
-  L.push('Sold today: '+S.soldToday);
-  L.push('Ready for sale: '+S.readyCount);
-  L.push('Reserved / ordered: '+S.reservedCount);
-  L.push('Jobs assigned today: '+S.assignedToday);
-  L.push('Jobs completed today: '+S.completedToday);
+  L.push('FINANCIAL POSITION');
+  L.push('  Total stock value:    '+gbp(S.stockValue));
+  L.push('  Ready-for-sale value: '+gbp(S.readyValue)+'  ('+S.readyCount+' vehicles)');
+  L.push('  Sold this month:      '+(S.soldMonth?gbp(S.soldMonthValue)+'  ('+S.soldMonth+' vehicles)':'none yet'));
   L.push('');
-  L.push('VEHICLES STUCK 48 HOURS+ IN A STAGE ('+S.stuck.length+'):');
-  if(S.stuck.length){
-    S.stuck.slice(0,30).forEach(function(x){ var days=Math.floor(x.h/24), hrs=Math.round(x.h%24);
-      L.push('  '+(x.v.registration||'')+'  '+(x.v.make||'')+' '+(x.v.model||'')+'  —  '+x.s+'  ('+(days?days+'d ':'')+hrs+'h)'); });
+  L.push('STOCK & MOVEMENT');
+  L.push('  Vehicles in stock:    '+S.inStock);
+  L.push('  Arrived today:        '+S.arrivedToday);
+  L.push('  Stage moves today:    '+S.stageMovesToday);
+  L.push('  Sold today:           '+S.soldToday);
+  L.push('  Ready for sale:       '+S.readyCount);
+  L.push('');
+  L.push('WORKSHOP & STAFF');
+  L.push('  Staff on site now:    '+S.onNow);
+  L.push('  Jobs completed today: '+S.completedToday);
+  L.push('  Open jobs (all):      '+S.openJobs);
+  L.push('');
+  L.push('ATTENTION — STUCK 48 HOURS+ ('+S.stuck.length+'):');
+  if(S.stuck.length){ S.stuck.slice(0,30).forEach(function(x){ var days=Math.floor(x.h/24), hrs=Math.round(x.h%24);
+    L.push('  '+(x.v.registration||'')+'  '+(x.v.make||'')+' '+(x.v.model||'')+'  —  '+x.s+'  ('+(days?days+'d ':'')+hrs+'h)'); });
     if(S.stuck.length>30) L.push('  …and '+(S.stuck.length-30)+' more');
-  } else {
-    L.push('  Nothing stuck — every vehicle has moved within 48 hours.');
-  }
+  } else { L.push('  Nothing stuck — every vehicle has moved within 48 hours.'); }
   L.push('');
   L.push('Full live report: '+location.href);
   return L.join('\n');
 }
 function emailReport(){
-  var subject='Daily Business Overview — Auto Capital · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  var body=window._ACReportText||'Daily Business Overview — Auto Capital';
-  // mailto opens the user's own email client with the summary ready to send.
-  var href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  window.location.href=href;
+  var subject='CapEYE Management Report — Auto Capital · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  var body=window._ACReportText||'CapEYE Management Report — Auto Capital';
+  window.location.href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 }
-function kpi(n,l,dir){ var d=dir==='up'?'<div class="d up"><i class="fas fa-arrow-trend-up"></i></div>':dir==='down'?'<div class="d down"><i class="fas fa-triangle-exclamation"></i> watch</div>':''; return '<div class="kpi"><div class="n">'+n+'</div><div class="l">'+l+'</div>'+d+'</div>'; }
-function mini(l,n){ return '<div style="background:var(--bg);border-radius:11px;padding:11px 12px"><div style="font-size:24px;font-weight:800;color:var(--navy);line-height:1">'+n+'</div><div style="font-size:11px;color:var(--ink3);font-weight:700;margin-top:4px">'+l+'</div></div>'; }
 
 loadAll();
 </script>
