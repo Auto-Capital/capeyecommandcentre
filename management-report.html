@@ -2,7 +2,7 @@
 <!-- CapEYE Auto Capital — Daily MANAGEMENT REPORT.
      Branded, printable management summary with a password gate (managers only):
      financial position, stock & pipeline, staff attendance & productivity, a
-     written business overview, and vehicles stuck 48h+. Dec04a. -->
+     written business overview, and vehicles stuck 48h+. Dec04b. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -36,6 +36,7 @@
   .t-title{font-weight:800;font-size:22px;line-height:1.05}
   .t-title .cap{color:#fff}.t-title .eye{color:#8fd3ff}
   .t-sub{font-size:12px;opacity:.72;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+  .t-period{font-size:12px;opacity:.6;font-weight:500;margin-top:5px}
   .t-date{margin-left:auto;text-align:right;font-size:14px;font-weight:800}
   .t-date small{display:block;font-weight:500;opacity:.7;font-size:12px}
 
@@ -107,7 +108,7 @@
 
   <!-- ── PASSWORD GATE (managers only, 2323) ── -->
   <div id="gate">
-    <img src="capeye-eye.png?v=Dec04a" alt="CapEYE">
+    <img src="capeye-eye.png?v=Dec04b" alt="CapEYE">
     <div class="g-title">Management Report</div>
     <div class="g-sub">Enter the manager passcode to view</div>
     <input id="gatePin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off"
@@ -117,10 +118,11 @@
   </div>
 
   <div class="top"><div class="top-in">
-    <div class="mark"><img src="capeye-eye.png?v=Dec04a" alt="CapEYE"></div>
+    <div class="mark"><img src="capeye-eye.png?v=Dec04b" alt="CapEYE"></div>
     <div>
       <div class="t-title"><span class="cap">Cap</span><span class="eye">EYE</span> Management Report</div>
       <div class="t-sub">Auto Capital · The Van Centre</div>
+      <div class="t-period" id="hdrPeriod"></div>
     </div>
     <div class="t-date" id="hdrDate">—</div>
   </div></div>
@@ -131,7 +133,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="ac-data.js?v=Dec04a"></script>
+<script src="ac-data.js?v=Dec04b"></script>
 <script>
 /* ── PASSWORD GATE ── */
 var GATE_PIN='2323';
@@ -163,6 +165,8 @@ function todayStr(){ return new Date().toLocaleDateString('en-GB',{weekday:'long
 function gbp(n){ n=Number(n)||0; return '£'+Math.round(n).toLocaleString('en-GB'); }
 function gbpK(n){ n=Number(n)||0; if(n>=1000000) return '£'+(n/1000000).toFixed(2)+'m'; if(n>=1000) return '£'+Math.round(n/1000)+'k'; return '£'+Math.round(n); }
 document.getElementById('hdrDate').innerHTML = new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+'<small>'+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</small>';
+(function(){ var now=new Date(); var mName=now.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  var el=document.getElementById('hdrPeriod'); if(el) el.innerHTML='<i class="fas fa-calendar-week" style="opacity:.7"></i> Reporting period: '+mName+' (month to date) · Snapshot as at '+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); })();
 
 var DATA={ vehicles:[], workflows:{}, jobs:[], sales:[], shifts:[] };
 function loadAll(){
@@ -185,7 +189,20 @@ function stageOf(v){ var wf=wfOf(v);
   return v.workflowStage||'Intake';
 }
 function priceOf(v){ var p=Number(v.price||v.salePrice||v.askingPrice||0); return isFinite(p)?p:0; }
-function daysInStock(v){ var t=v.intakeAt||v.dateInMs||(wfOf(v)[1]&&(wfOf(v)[1].inspectedAt||wfOf(v)[1].at)); if(t){ var d=new Date(t); if(!isNaN(d)) return Math.floor((Date.now()-d.getTime())/86400000); } return null; }
+// Parse a DD/MM/YYYY (or ISO/epoch) value into a Date.
+function parseDate(x){ if(!x) return null; if(typeof x==='number'){ var d=new Date(x); return isNaN(d)?null:d; }
+  var s=String(x).trim(); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m){ return new Date(+m[3],+m[2]-1,+m[1]); }
+  var d2=new Date(s); return isNaN(d2)?null:d2; }
+function intakeDate(v){ return parseDate(v.stageStarted||v.dateIn||v.intakeAt||(wfOf(v)[1]&&(wfOf(v)[1].inspectedAt||wfOf(v)[1].at))); }
+// UK plate → registration year. "71"/"21" style age identifiers.
+function regYear(v){
+  var rd=parseDate(v.regDate); if(rd) return rd.getFullYear();
+  var reg=String(v.registration||'').toUpperCase().replace(/\s/g,''); var m=reg.match(/^[A-Z]{2}(\d{2})/);
+  if(m){ var n=+m[1]; // 51–75 → 2001..2025 (Sep plates = +50); 01–25 → 2001..2025 (Mar plates)
+    if(n>=51&&n<=99) return 2000+(n-50); if(n>=1&&n<=50) return 2000+n; }
+  return null;
+}
+function daysInStock(v){ var t=intakeDate(v); if(t) return Math.floor((Date.now()-t.getTime())/86400000); return null; }
 function hoursInStage(v){ var wf=wfOf(v); var t=wf.currentStageAt||(wf[1]&&wf[1].inspectedAt)||null;
   if(t){ var d=new Date(t); if(!isNaN(d)) return (Date.now()-d.getTime())/3600000; } return null; }
 function startOfToday(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
@@ -209,6 +226,45 @@ function donut(segs,opts){
 function legend(segs){ return '<div class="legend">'+segs.filter(function(s){return s.value>0;}).map(function(s){
   return '<div class="lg"><span class="sw" style="background:'+s.color+'"></span><span>'+esc(s.label)+'</span><span class="lv" style="color:'+s.color+'">'+s.value+'</span></div>';
 }).join('')+'</div>'; }
+
+/* ── SVG line/area chart (no CDN) — pts=[{label,value}] ── */
+function lineChart(pts,opts){
+  opts=opts||{}; var W=opts.w||820, H=opts.h||220, padL=38, padR=14, padT=14, padB=34;
+  var iw=W-padL-padR, ih=H-padT-padB;
+  var max=Math.max.apply(null,pts.map(function(p){return p.value;}).concat([1]));
+  var step=pts.length>1?iw/(pts.length-1):0;
+  var col=opts.color||'#2f6cff';
+  function x(i){ return padL+i*step; } function y(v){ return padT+ih-(v/max)*ih; }
+  var line=pts.map(function(p,i){ return (i?'L':'M')+x(i).toFixed(1)+' '+y(p.value).toFixed(1); }).join(' ');
+  var area=line+' L'+x(pts.length-1).toFixed(1)+' '+(padT+ih)+' L'+padL+' '+(padT+ih)+' Z';
+  // y gridlines
+  var grid=''; for(var g=0;g<=3;g++){ var gv=Math.round(max*g/3); var gy=y(gv);
+    grid+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="#eef1f6" stroke-width="1"></line>'+
+          '<text x="'+(padL-6)+'" y="'+(gy+4)+'" text-anchor="end" font-size="10" fill="#94a3b8" font-family="IBM Plex Sans">'+gv+'</text>'; }
+  // x labels (thin out if many)
+  var lblEvery=Math.ceil(pts.length/8);
+  var xlabels=pts.map(function(p,i){ if(i%lblEvery!==0 && i!==pts.length-1) return ''; return '<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="IBM Plex Sans">'+esc(p.label)+'</text>'; }).join('');
+  var dots=pts.map(function(p,i){ return '<circle cx="'+x(i)+'" cy="'+y(p.value)+'" r="3" fill="'+col+'"><title>'+esc(p.label)+': '+p.value+'</title></circle>'; }).join('');
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" preserveAspectRatio="xMidYMid meet">'+
+    grid+
+    '<path d="'+area+'" fill="'+col+'" opacity="0.1"></path>'+
+    '<path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>'+
+    dots+xlabels+
+  '</svg>';
+}
+/* ── horizontal labelled bars — rows=[{label,value,color?}] ── */
+function hbars(rows,opts){
+  opts=opts||{}; var max=Math.max.apply(null,rows.map(function(r){return r.value;}).concat([1]));
+  var col=opts.color||'#2f6cff';
+  return '<div style="display:flex;flex-direction:column;gap:9px">'+rows.map(function(r){
+    var w=Math.max((r.value/max)*100, r.value>0?4:0);
+    return '<div style="display:flex;align-items:center;gap:10px">'+
+      '<span style="width:'+(opts.labelW||130)+'px;font-size:12.5px;font-weight:600;color:#334155;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.label)+'</span>'+
+      '<div style="flex:1;background:#eef1f6;border-radius:6px;height:20px;overflow:hidden"><div style="width:'+w+'%;height:100%;background:'+(r.color||col)+';border-radius:6px"></div></div>'+
+      '<span style="width:40px;text-align:right;font-size:12.5px;font-weight:700;color:'+(r.color||col)+';flex:none">'+r.value+'</span>'+
+    '</div>';
+  }).join('')+'</div>';
+}
 
 function build(){
   var all=vehicles();
@@ -265,6 +321,30 @@ function build(){
   var ageSegs=ageBands.map(function(b){ var n=inStock.filter(function(v){ var d=daysInStock(v); return d!=null && d>=b.min && d<=b.max; }).length; return {label:b.l,value:n,color:b.c}; });
   var agedStock=ageSegs[3].value+ageSegs[4].value; // 61+ days
 
+  /* ── BY MAKE ── */
+  var makeCount={}; inStock.forEach(function(v){ var mk=(v.make||'Unknown').trim(); makeCount[mk]=(makeCount[mk]||0)+1; });
+  var makeRows=Object.keys(makeCount).map(function(k){return {label:k,value:makeCount[k]};}).sort(function(a,b){return b.value-a.value;});
+
+  /* ── BY MODEL (make+model) ── */
+  var modelCount={}; inStock.forEach(function(v){ var key=((v.make||'')+' '+(v.model||'')).trim()||'Unknown'; if(!modelCount[key])modelCount[key]={n:0,val:0}; modelCount[key].n++; modelCount[key].val+=priceOf(v); });
+  var modelRows=Object.keys(modelCount).map(function(k){return {label:k,value:modelCount[k].n,val:modelCount[k].val};}).sort(function(a,b){return b.value-a.value;});
+
+  /* ── BY LOCATION ── */
+  var locColors=['#2f6cff','#0d9488','#8b5cf6','#f59e0b','#ef4444','#16a34a','#64748b'];
+  var locCount={}; inStock.forEach(function(v){ var l=(v.location||'Unspecified').trim()||'Unspecified'; locCount[l]=(locCount[l]||0)+1; });
+  var locSegs=Object.keys(locCount).map(function(k,i){return {label:k,value:locCount[k],color:locColors[i%locColors.length]};}).sort(function(a,b){return b.value-a.value;});
+
+  /* ── BY REGISTRATION YEAR ── */
+  var yrCount={}; inStock.forEach(function(v){ var y=regYear(v); if(y){ yrCount[y]=(yrCount[y]||0)+1; } });
+  var yrRows=Object.keys(yrCount).map(function(y){return {label:String(y),value:yrCount[y]};}).sort(function(a,b){return (+b.label)-(+a.label);});
+
+  /* ── INTAKE TIMELINE (last 30 days) ── */
+  var dayCount={}; var since=Date.now()-30*86400000;
+  inStock.forEach(function(v){ var d=intakeDate(v); if(d && d.getTime()>=since){ var key=d.toISOString().slice(0,10); dayCount[key]=(dayCount[key]||0)+1; } });
+  var tlPts=[]; for(var di=29;di>=0;di--){ var dt=new Date(Date.now()-di*86400000); var key=dt.toISOString().slice(0,10);
+    tlPts.push({label:dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'}), value:dayCount[key]||0}); }
+  var intakeLast30=tlPts.reduce(function(s,p){return s+p.value;},0);
+
   /* ── STUCK 48h+ ── */
   var stuck=inStock.map(function(v){ return {v:v,h:hoursInStage(v),s:stageOf(v)}; })
     .filter(function(x){ return x.h!=null && x.h>=48 && x.s!=='Ready for Sale' && x.s!=='Sold'; })
@@ -275,17 +355,26 @@ function build(){
   /* ═══════════════ RENDER ═══════════════ */
   var html='';
 
-  /* ── BUSINESS OVERVIEW NARRATIVE ── */
+  /* ── BUSINESS OVERVIEW NARRATIVE (expanded) ── */
   var busiest=peopleRows.length?peopleRows[0]:null;
-  html+='<div class="sec"><div class="sec-h"><i class="fas fa-file-lines"></i> Business Overview</div>'+
+  var topMake=makeRows.length?makeRows[0]:null, topModel=modelRows.length?modelRows[0]:null;
+  var topLoc=locSegs.length?locSegs[0]:null;
+  var newestYear=yrRows.length?yrRows[0]:null;
+  var periodName=new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  html+='<div class="sec"><div class="sec-h"><i class="fas fa-file-lines"></i> Executive Summary</div>'+
     '<div class="narr">'+
-      'As of <b>'+todayStr()+'</b>, Auto Capital holds <b>'+inStock.length+' vehicles</b> in stock with a total retail value of <b>'+gbp(stockValue)+'</b>'+(noPrice?(' ('+noPrice+' not yet priced)'):'')+'. '+
-      '<b>'+readyList.length+' vehicles</b> are ready for sale, worth <b>'+gbp(readyValue)+'</b>. '+
-      (soldMonth?('So far this month <b>'+soldMonth+' vehicles</b> have been sold'+(soldMonthValue?(', generating <b>'+gbp(soldMonthValue)+'</b> in retail value'):'')+'. '):'No vehicles have been recorded as sold yet this month. ')+
-      'The workshop has <b>'+openJobs.length+' open preparation jobs</b>, with <b>'+completedToday+'</b> completed today. '+
-      (stuck.length?('<b style="color:#b91c1c">'+stuck.length+' vehicle'+(stuck.length>1?'s have':' has')+' been stuck in a stage for over 48 hours</b> and need'+(stuck.length>1?'':'s')+' attention. '):'Every vehicle has moved through its stage within 48 hours — pipeline is flowing well. ')+
-      (agedStock?('<b>'+agedStock+' vehicles</b> have now been in stock for over 60 days and should be prioritised for sale. '):'')+
-      '<b>'+onNow.length+' staff</b> are currently clocked in.'+
+      '<p style="margin:0 0 12px">This report provides a management snapshot of Auto Capital’s vehicle preparation operation for <b>'+periodName+'</b>, prepared as at <b>'+todayStr()+'</b>. It covers stock position and value, the preparation pipeline, stock profile by make, location and registration year, recent intake activity, and staff attendance and productivity.</p>'+
+      '<p style="margin:0 0 12px">Auto Capital currently holds <b>'+inStock.length+' vehicles</b> in stock with a combined retail value of <b>'+gbp(stockValue)+'</b>'+(noPrice?(' ('+noPrice+' awaiting a price)'):'')+', at an average of <b>'+gbp(avgPrice)+'</b> per vehicle. Of these, <b>'+readyList.length+' vehicles</b> ('+(inStock.length?Math.round(readyList.length/inStock.length*100):0)+'% of stock) are ready for sale, representing <b>'+gbp(readyValue)+'</b> of immediately saleable inventory. '+
+      (soldMonth?('<b>'+soldMonth+' vehicles</b> have been sold so far this month'+(soldMonthValue?(', worth <b>'+gbp(soldMonthValue)+'</b>'):'')+'.'):'No sales have been recorded yet this period.')+'</p>'+
+      '<p style="margin:0 0 12px">'+
+        (topMake?('The stock is led by <b>'+esc(topMake.label)+'</b> ('+topMake.value+' vehicles)'+(topModel?(', with the <b>'+esc(topModel.label)+'</b> the most common model ('+topModel.value+' units)'):'')+'. '):'')+
+        (topLoc?('Most stock is held at <b>'+esc(topLoc.label)+'</b> ('+topLoc.value+' vehicles). '):'')+
+        (newestYear?('The newest plates on site are <b>'+newestYear.label+'</b> ('+newestYear.value+' vehicles). '):'')+
+        'Over the last 30 days, <b>'+intakeLast30+' vehicles</b> have been taken into stock.'+
+      '</p>'+
+      '<p style="margin:0">On the shop floor, the workshop has <b>'+openJobs.length+' open preparation jobs</b> with <b>'+completedToday+'</b> completed today, and <b>'+onNow.length+' staff</b> are currently clocked in. '+
+      (stuck.length?('<b style="color:#b91c1c">'+stuck.length+' vehicle'+(stuck.length>1?'s have':' has')+' been stuck in a single stage for over 48 hours</b> and require'+(stuck.length>1?'':'s')+' management attention. '):'Every vehicle has progressed through its stage within 48 hours, indicating a healthy pipeline flow. ')+
+      (agedStock?('<b>'+agedStock+' vehicles</b> have now been in stock for more than 60 days and should be prioritised for retail.'):'No stock has aged beyond 60 days.')+'</p>'+
     '</div></div>';
 
   /* ── FINANCIAL POSITION ── */
@@ -316,6 +405,34 @@ function build(){
         '<div class="chart-wrap"><div>'+donut(stageSegs,{centreVal:inStock.length,centreLbl:'in prep'})+'</div>'+legend(stageSegs)+'</div></div>'+
       '<div class="sec"><div class="sec-h"><i class="fas fa-calendar-days"></i> By stock age</div>'+
         '<div class="chart-wrap"><div>'+donut(ageSegs,{centreVal:inStock.length,centreLbl:'in stock'})+'</div>'+legend(ageSegs)+'</div></div>'+
+    '</div>';
+
+  /* ── INTAKE TIMELINE ── */
+  html+='<div class="band">Stock Intake — Last 30 Days</div>'+
+    '<div class="sec"><div class="sec-h"><i class="fas fa-chart-line"></i> Vehicles taken into stock by day <span class="more" style="margin-left:auto;font-size:12px;color:#64748b;font-weight:700">'+intakeLast30+' in 30 days</span></div>'+
+      lineChart(tlPts,{color:'#2f6cff'})+
+    '</div>';
+
+  /* ── BY MAKE + BY YEAR (two columns) ── */
+  html+='<div class="band">Stock Profile</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="chart-grid">'+
+      '<div class="sec"><div class="sec-h"><i class="fas fa-industry"></i> By manufacturer</div>'+
+        hbars(makeRows.slice(0,8),{color:'#2f6cff',labelW:120})+
+        (makeRows.length>8?'<div class="muted" style="margin-top:8px">+'+(makeRows.length-8)+' more makes</div>':'')+'</div>'+
+      '<div class="sec"><div class="sec-h"><i class="fas fa-calendar"></i> By registration year</div>'+
+        (yrRows.length?hbars(yrRows.slice(0,10),{color:'#0d9488',labelW:70}):'<div class="muted">No registration dates recorded.</div>')+'</div>'+
+    '</div>';
+
+  /* ── BY LOCATION + TOP MODELS ── */
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:0" class="chart-grid">'+
+      '<div class="sec"><div class="sec-h"><i class="fas fa-location-dot"></i> By location</div>'+
+        '<div class="chart-wrap"><div>'+donut(locSegs,{centreVal:inStock.length,centreLbl:'vehicles'})+'</div>'+legend(locSegs)+'</div></div>'+
+      '<div class="sec"><div class="sec-h"><i class="fas fa-car"></i> Top models in stock</div>'+
+        '<table><thead><tr><th>Model</th><th style="text-align:center">Qty</th><th style="text-align:right">Value</th></tr></thead><tbody>'+
+          modelRows.slice(0,8).map(function(m){ return '<tr><td style="font-weight:600">'+esc(m.label)+'</td>'+
+            '<td style="text-align:center"><span class="pill" style="background:#eef2ff;color:#3730a3">'+m.value+'</span></td>'+
+            '<td style="text-align:right;font-weight:600;color:#334155">'+(m.val?gbpK(m.val):'—')+'</td></tr>'; }).join('')+
+        '</tbody></table></div>'+
     '</div>';
 
   /* ── STAFF ATTENDANCE ── */
@@ -368,7 +485,7 @@ function build(){
     '<a class="cta ghost" href="index.html"><i class="fas fa-gauge-high"></i> Live dashboard</a>'+
   '</div>';
 
-  window._ACReportText=_buildReportText({ inStock:inStock.length, stockValue:stockValue, readyCount:readyList.length, readyValue:readyValue, soldMonth:soldMonth, soldMonthValue:soldMonthValue, soldToday:soldToday, arrivedToday:arrivedToday, stageMovesToday:stageMovesToday, assignedToday:assignedToday, completedToday:completedToday, openJobs:openJobs.length, onNow:onNow.length, stuck:stuck });
+  window._ACReportText=_buildReportText({ inStock:inStock.length, stockValue:stockValue, avgPrice:avgPrice, readyCount:readyList.length, readyValue:readyValue, soldMonth:soldMonth, soldMonthValue:soldMonthValue, soldToday:soldToday, arrivedToday:arrivedToday, stageMovesToday:stageMovesToday, assignedToday:assignedToday, completedToday:completedToday, openJobs:openJobs.length, onNow:onNow.length, stuck:stuck, makeRows:makeRows, yrRows:yrRows, locSegs:locSegs, intakeLast30:intakeLast30 });
 
   html+='<div class="foot"><b>CapEYE Management Report</b> — Auto Capital · The Van Centre<br>Generated '+new Date().toLocaleString('en-GB')+' · Confidential — management use only</div>';
 
@@ -384,18 +501,25 @@ function _buildReportText(S){
   L.push(todayStr());
   L.push('================================================');
   L.push('');
+  L.push('Reporting period: '+new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'})+' (month to date)');
+  L.push('');
   L.push('FINANCIAL POSITION');
   L.push('  Total stock value:    '+gbp(S.stockValue));
+  L.push('  Average retail price:  '+gbp(S.avgPrice));
   L.push('  Ready-for-sale value: '+gbp(S.readyValue)+'  ('+S.readyCount+' vehicles)');
   L.push('  Sold this month:      '+(S.soldMonth?gbp(S.soldMonthValue)+'  ('+S.soldMonth+' vehicles)':'none yet'));
   L.push('');
   L.push('STOCK & MOVEMENT');
   L.push('  Vehicles in stock:    '+S.inStock);
+  L.push('  Taken in (30 days):   '+S.intakeLast30);
   L.push('  Arrived today:        '+S.arrivedToday);
   L.push('  Stage moves today:    '+S.stageMovesToday);
   L.push('  Sold today:           '+S.soldToday);
   L.push('  Ready for sale:       '+S.readyCount);
   L.push('');
+  if(S.makeRows&&S.makeRows.length){ L.push('TOP MANUFACTURERS'); S.makeRows.slice(0,5).forEach(function(m){ L.push('  '+m.label+': '+m.value); }); L.push(''); }
+  if(S.yrRows&&S.yrRows.length){ L.push('BY REGISTRATION YEAR'); S.yrRows.slice(0,6).forEach(function(y){ L.push('  '+y.label+': '+y.value); }); L.push(''); }
+  if(S.locSegs&&S.locSegs.length){ L.push('BY LOCATION'); S.locSegs.forEach(function(l){ L.push('  '+l.label+': '+l.value); }); L.push(''); }
   L.push('WORKSHOP & STAFF');
   L.push('  Staff on site now:    '+S.onNow);
   L.push('  Jobs completed today: '+S.completedToday);
