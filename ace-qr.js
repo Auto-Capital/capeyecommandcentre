@@ -9,7 +9,7 @@
   'use strict';
   if (window.ceShowQR) return;
 
-  var QR_LIB = 'qrcode-lib.js?v=Dec04i';   // vendored locally — no external CDN
+  var QR_LIB = 'qrcode-lib.js?v=Dec04j';   // vendored locally — no external CDN
   var _qrReady = false, _qrLoading = false, _qrQueue = [];
 
   function loadQR(cb){
