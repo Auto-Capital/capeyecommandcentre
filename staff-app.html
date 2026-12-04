@@ -5,24 +5,6 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- ── MAINTENANCE SWITCH (app) ──────────────────────────────────────────
-     Same as the desktop: if maintenance.flag exists everyone is sent to the
-     holding page, EXCEPT a device that has used ?keith once, or is signed in as
-     Keith. So Keith can test the live app on his phone while others are held. -->
-<script>
-(function(){
-  try {
-    if (/[?&]keith\b/i.test(location.search)){ try{ sessionStorage.setItem('ce_maint_bypass','1'); }catch(e){} }
-    var bypass=false;
-    try { bypass = sessionStorage.getItem('ce_maint_bypass')==='1' || localStorage.getItem('ac_staff_id')==='keith'; } catch(e){}
-    if (bypass) return;
-    var xhr=new XMLHttpRequest();
-    xhr.open('HEAD','maintenance.flag?t='+Date.now(),false);
-    xhr.send(null);
-    if (xhr.status>=200 && xhr.status<300){ location.replace('capeye-maintenance.html'); }
-  } catch(e){}
-})();
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=Dec04h">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04h">
-<link rel="icon" type="image/png" href="favicon.png?v=Dec04h">
+<link rel="manifest" href="staff-manifest.json?v=Dec04i">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04i">
+<link rel="icon" type="image/png" href="favicon.png?v=Dec04i">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -45,19 +27,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE Dec04h — Staff App</title>
+<title>CapEYE Dec04i — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04h"></script>
-<script src="./ac-data.js?v=Dec04h"></script>
-<script src="firebase-init.js?v=Dec04h"></script>
-<script src="jobs-sync.js?v=Dec04h"></script>
+<script src="firebase-config.js?v=Dec04i"></script>
+<script src="./ac-data.js?v=Dec04i"></script>
+<script src="firebase-init.js?v=Dec04i"></script>
+<script src="jobs-sync.js?v=Dec04i"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04h"></script>
-<script src="notifications-sync.js?v=Dec04h"></script>
+<script src="notifications.js?v=Dec04i"></script>
+<script src="notifications-sync.js?v=Dec04i"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -237,7 +219,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=Dec04h" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=Dec04i" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -250,7 +232,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=Dec04h" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=Dec04i" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -283,7 +265,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04h" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=Dec04i" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -308,7 +290,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04h" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=Dec04i" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -347,7 +329,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=Dec04h" alt="CapEYE">
+      <img src="capeye-eye.png?v=Dec04i" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -416,6 +398,15 @@ html,
           </button>
         </div>
 
+        <!-- Quick links / shortcuts (managers + sales) — open external tools in a new tab -->
+        <div id="dashShortcutsWrap" style="display:none">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--on-dark-muted);margin:18px 0 10px">Shortcuts</div>
+          <div class="fn-grid" id="dashShortcuts"></div>
+        </div>
+
+        <!-- Management approval queue (managers only) -->
+        <div id="dashApproval" style="display:none"></div>
+
         <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--on-dark-muted);margin:18px 0 10px">Your Tasks</div>
         <div id="dashTasks"></div>
 
@@ -428,12 +419,22 @@ html,
     <!-- TASKS SCREEN -->
     <div class="screen" id="screenTasks">
       <div class="section-pad">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;letter-spacing:.5px">My Tasks</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div id="tasksTitle" style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;letter-spacing:.5px">My Tasks</div>
           <div style="display:flex;gap:6px">
             <button onclick="setTaskFilter('pending')" id="tfPending" class="t-btn t-btn-start" style="font-size:11px;padding:5px 12px;border-radius:8px;background:rgba(59,127,245,.2)">Pending</button>
             <button onclick="setTaskFilter('done')" id="tfDone" class="t-btn" style="font-size:11px;padding:5px 12px;border-radius:8px;background:var(--bg3)">Done</button>
           </div>
+        </div>
+        <!-- Managers only: My jobs ↔ All jobs, plus a person filter in All mode -->
+        <div id="taskScopeRow" style="display:none;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+          <div style="display:flex;gap:6px">
+            <button onclick="setTaskScope('mine')" id="tsMine" class="t-btn" style="font-size:11px;padding:5px 12px;border-radius:8px;background:rgba(59,127,245,.2)">My jobs</button>
+            <button onclick="setTaskScope('all')" id="tsAll" class="t-btn" style="font-size:11px;padding:5px 12px;border-radius:8px;background:var(--bg3)">All jobs</button>
+          </div>
+          <select id="taskPersonFilter" onchange="buildTasks()" style="display:none;font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--on-dark)">
+            <option value="">Everyone</option>
+          </select>
         </div>
         <div id="taskList"></div>
       </div>
@@ -540,6 +541,7 @@ function buildAppVehicles(){
 var vehicles = buildAppVehicles();
 let currentStaff = null;
 let taskFilter = 'pending';
+let taskScope = 'mine';   // managers can switch to 'all'
 let inspVehicle = null;
 let signoffTaskId = null;
 
@@ -566,27 +568,45 @@ function getMyTasks(staffName) {
   (depts.length ? depts : ['']).forEach(function(d){
     CE_JOBS.forStaff(staffName, d, sees).forEach(function(j){ byId[j.id] = j; });
   });
-  return Object.keys(byId).map(function(k){ return byId[k]; }).map(function (j) {
-    return {
-      id: j.id,
-      stockNo: j.stockNo,
-      reg: j.reg,
-      stageId: j.stageId,
-      stageName: j.stageName,
-      title: j.title,
-      note: j.note,
-      workRequired: j.workRequired || '',
-      assignedBy: j.assignedBy || '',
-      jobType: j.jobType || '',                 // 'authorise' for sign-off jobs
-      source: j.source || '',                   // 'aftersales' etc.
-      faultId: j.faultId || '',
-      startedAt: j.startedAt || null,
-      priority: (j.priority || 'normal').toLowerCase(),
-      status: (j.status === 'done' || j.status === 'Done') ? 'done' : 'pending',
-      assignedAt: j.assignedAt || j.createdAt || Date.now(),
-      completedAt: j.completedAt || null
-    };
-  });
+  return Object.keys(byId).map(function(k){ return byId[k]; }).map(_ceJobToTask);
+}
+
+// Normalise a shared job into the task-card shape used by the app.
+function _ceJobToTask(j){
+  return {
+    id: j.id,
+    stockNo: j.stockNo,
+    reg: j.reg,
+    stageId: j.stageId,
+    stageName: j.stageName,
+    title: j.title,
+    note: j.note,
+    workRequired: j.workRequired || '',
+    assignedBy: j.assignedBy || '',
+    assignedTo: j.assignedTo || j.assignedToName || j.assignedToDept || '',
+    assignedToDept: j.assignedToDept || '',
+    jobType: j.jobType || '',                 // 'authorise' for sign-off jobs
+    source: j.source || '',                   // 'aftersales' etc.
+    faultId: j.faultId || '',
+    startedAt: j.startedAt || null,
+    paused: !!j.paused,
+    pauseReason: j.pauseReason || '',
+    priority: (j.priority || 'normal').toLowerCase(),
+    status: (j.status === 'done' || j.status === 'Done') ? 'done' : 'pending',
+    assignedAt: j.assignedAt || j.createdAt || Date.now(),
+    completedAt: j.completedAt || null
+  };
+}
+
+// Managers only: EVERY job across the business (not just mine), newest first.
+function getAllTasks(){
+  var all = (typeof CE_JOBS!=='undefined' && CE_JOBS.all) ? (CE_JOBS.all()||[]) : [];
+  return all.map(_ceJobToTask);
+}
+// Distinct people who currently have jobs (for the All-jobs person filter).
+function _ceJobPeople(){
+  var set={}; getAllTasks().forEach(function(t){ var w=(t.assignedTo||'').trim(); if(w) set[w]=1; });
+  return Object.keys(set).sort();
 }
 
 // Mark a shared job complete (works with string or numeric id).
@@ -700,6 +720,25 @@ window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); 
       return;
     }
   }
+  // ── AUTO-RESUME: stay signed in across refreshes ──
+  // A refresh used to drop the user back to the PIN screen every time (worst on
+  // Samsung, which reloads the PWA aggressively). If this device has a recent
+  // sign-in for the known person, restore it and go straight into the app — no
+  // PIN re-entry — provided permissions were already granted once.
+  try {
+    var savedName = localStorage.getItem('ac_staff_session');
+    var savedAt   = parseInt(localStorage.getItem('ac_staff_session_at')||'0', 10);
+    var SESSION_MAX_MS = 16*60*60*1000;   // 16h — covers a full working day
+    if (me && savedName && me.name===savedName && savedAt && (Date.now()-savedAt) < SESSION_MAX_MS
+        && localStorage.getItem('ce_perms_done')) {
+      currentStaff = savedName;
+      // Refresh the timestamp so an active user isn't logged out mid-day.
+      try { localStorage.setItem('ac_staff_session_at', String(Date.now())); } catch(e){}
+      _ensureFirebaseSession(launchApp);
+      return;
+    }
+  } catch(e){}
+
   // Installed (or chose browser) → go to PIN for the known person.
   if (me) { setPinPerson(me.id); }
   else {
@@ -737,6 +776,7 @@ function appSignOut(){
   try {
     localStorage.removeItem('ac_staff_id');
     localStorage.removeItem('ac_staff_session');
+    localStorage.removeItem('ac_staff_session_at');
   } catch(e){}
   currentStaff = null; _pinPerson = null; _pinEntry = '';
   // Full sign out ALWAYS returns to the person picker so a shared device can
@@ -776,7 +816,7 @@ function checkPin(){
   if (!_pinPerson) return;
   if (_pinEntry === String(_pinPerson.pin)) {
     currentStaff = _pinPerson.name;
-    try { localStorage.setItem('ac_staff_id', _pinPerson.id); localStorage.setItem('ac_staff_session', _pinPerson.name); } catch(e){}
+    try { localStorage.setItem('ac_staff_id', _pinPerson.id); localStorage.setItem('ac_staff_session', _pinPerson.name); localStorage.setItem('ac_staff_session_at', String(Date.now())); } catch(e){}
     // First login on this device → show permissions screen once.
     if (!localStorage.getItem('ce_perms_done')) {
       showScreenEl('permScreen');
@@ -943,11 +983,10 @@ function launchApp() {
 }
 
 // Headless attendance check (no UI needed). Reads today's shifts, finds any
-// non-manager not clocked on past the 9:15 grace, and notifies management once.
+// non-manager not clocked on past THEIR department's grace, and notifies once.
 function _ceAttendanceSweep(){
   var now=new Date();
-  var graceMins=_ceMinsFromHHMM(CE_STD_HOURS.start)+CE_STD_HOURS.graceMin;
-  if((now.getHours()*60+now.getMinutes()) <= graceMins) return;   // too early
+  var nowMins=now.getHours()*60+now.getMinutes();
   if(now.getHours()>=18) return;                                   // past the working day
   var todayStr=now.toISOString().slice(0,10);
   function run(events){
@@ -960,9 +999,12 @@ function _ceAttendanceSweep(){
     var late=[];
     (AC_STAFF||[]).forEach(function(s){
       if(s.role==='Test User'||s.id==='master'||s.archived||s.dept==='Management') return;
+      var hrs=ceHoursFor(s.dept||'Other');
+      var graceMins=_ceMinsFromHHMM(hrs.start)+hrs.graceMin;
+      if(nowMins<=graceMins) return;          // this dept's grace not passed yet
       if(!onIds[s.id]) late.push({name:s.name, notIn:true, lateMin:0});
     });
-    _ceLateSweepNotify(late, todayStr);
+    if(late.length) _ceLateSweepNotify(late, todayStr);
   }
   try {
     if(typeof firebase!=='undefined' && firebase.firestore){
@@ -1056,6 +1098,8 @@ function buildDash() {
   if (fnAceIc && typeof ACE_ICON!=='undefined' && fnAceIc.querySelector('i')){ fnAceIc.innerHTML='<img src="'+ACE_ICON+'" alt="ACE">'; }
   // Sign-on status banner
   try { renderSignStatus(); } catch(e){}
+  try { buildApprovalQueue(); } catch(e){}
+  try { buildShortcuts(); } catch(e){}
 
   // Show up to 3 pending tasks on dash
   document.getElementById('dashTasks').innerHTML = pending.slice(0,3).map(t=>renderTaskCard(t,true)).join('')
@@ -1066,6 +1110,55 @@ function buildDash() {
   const notifDot = document.getElementById('notifDot');
   if(pending.length>0){badge.style.display='flex';badge.textContent=pending.length;notifDot.style.display='block';}
   else{badge.style.display='none';notifDot.style.display='none';}
+}
+
+// ── SHORTCUTS (managers + sales) — external tools, open in a new tab ─────
+var CE_APP_SHORTCUTS = [
+  { label:'HPI Check',   url:'https://trade.hpi.co.uk/trade/preLogin.do', ic:'fa-magnifying-glass', bg:'#1e3a5f' },
+  { label:'AC Website',  url:'https://www.autocapital.co.uk/',             ic:'fa-globe',            bg:'#003DA5' },
+  { label:'Finance',     url:'https://www.autocapital.co.uk/finance.php',  ic:'fa-pound-sign',       bg:'#065f46' },
+  { label:'ClickDealer', url:'https://dealer.clickdealer.co.uk/',          ic:'fa-car-side',         bg:'#6d28d9' },
+  { label:'CitNow',      url:'https://video.citnow.com/dashboard/overview/service', ic:'fa-video',   bg:'#0ea5e9' }
+];
+function _ceOpenLink(url){ try { window.open(url, '_blank', 'noopener'); } catch(e){ location.href=url; } }
+function buildShortcuts(){
+  var wrap=document.getElementById('dashShortcutsWrap'), host=document.getElementById('dashShortcuts');
+  if(!wrap||!host) return;
+  // Managers and the sales team get the shortcuts; workshop/valeting don't.
+  var depts=(ceMyDepts()||[]).join(',').toLowerCase();
+  var show = ceAmFull() || /sales/.test(depts) || /advertis/.test(depts);
+  if(!show){ wrap.style.display='none'; host.innerHTML=''; return; }
+  wrap.style.display='block';
+  host.innerHTML = CE_APP_SHORTCUTS.map(function(s){
+    return '<button class="fn-card" onclick="_ceOpenLink(\''+s.url+'\')">'+
+      '<span class="fn-ic" style="background:'+s.bg+'1a;color:'+s.bg+'"><i class="fas '+s.ic+'"></i></span>'+
+      '<span class="fn-lbl">'+s.label+'</span></button>';
+  }).join('');
+}
+
+// ── MANAGEMENT APPROVAL QUEUE (managers only) ───────────────────────────
+// Workshop jobs a technician has completed land here as a simple list. A
+// manager taps one, reviews what was done, and approves — only then does the
+// vehicle move on. (Nothing auto-advances out of the workshop.)
+function buildApprovalQueue(){
+  var host=document.getElementById('dashApproval'); if(!host) return;
+  if(!ceAmFull() && !ceAmAuthoriser()){ host.style.display='none'; host.innerHTML=''; return; }
+  var jobs=getAllTasks().filter(function(t){ return t.status==='pending' && t.jobType==='review'; })
+    .sort(function(a,b){ return (b.assignedAt||0)-(a.assignedAt||0); });
+  if(!jobs.length){ host.style.display='none'; host.innerHTML=''; return; }
+  host.style.display='block';
+  host.innerHTML='<div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#f59e0b;margin:18px 0 10px"><i class="fas fa-stamp" style="margin-right:6px"></i>Management approval ('+jobs.length+')</div>'+
+    jobs.map(function(t){
+      var v=vehicles.find(function(x){return x.stockNo===t.stockNo;})||{};
+      var reg=v.registration||t.reg||t.stockNo||'';
+      return '<div onclick="openReviewSignoff(\''+t.id+'\',\''+(t.stockNo||'')+'\')" style="background:#fffbeb;border:1px solid #fde68a;border-left:3px solid #f59e0b;border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer">'+
+        '<div style="display:flex;align-items:center;gap:10px">'+
+          '<span style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:3px 9px;border-radius:5px;font-size:14px">'+reg+'</span>'+
+          '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#1e293b">'+((v.make||'')+' '+(v.model||'')).trim()+'</div>'+
+          '<div style="font-size:12px;color:#92400e">'+(t.note||'Workshop complete — awaiting approval').replace(/</g,'&lt;')+'</div></div>'+
+          '<span style="background:#f59e0b;color:#fff;font-weight:800;font-size:12px;padding:7px 12px;border-radius:9px;white-space:nowrap">Approve ›</span>'+
+        '</div></div>';
+    }).join('');
 }
 
 /* ── COMPLETE SALE (digital customer handover, Sales/Mgmt) ── */
@@ -1194,9 +1287,11 @@ function vehicleFinderSearch(q){
     else if (st.pending) saleBtn='<button disabled style="background:#fef3c7;color:#b45309;border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;white-space:nowrap">Sale pending</button>';
     else saleBtn='<button disabled title="Not ready for sale yet" style="background:#e2e8f0;color:#94a3b8;border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;white-space:nowrap">Not ready yet</button>';
     var inspectBtn='<button onclick="event.stopPropagation();appInspectReg(\''+v.registration+'\')" style="background:#2f6cff;color:#fff;border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-clipboard-check"></i> Intake</button>';
-    var qrBtn='<button onclick="event.stopPropagation();ceShowQR(\''+(v.registration||'').replace(/\x27/g,"")+'\',{make:\''+(v.make||'').replace(/\x27/g,"")+'\',model:\''+(v.model||'').replace(/\x27/g,"")+'\'})" title="Vehicle QR code" style="background:#f0fdfa;color:#0d9488;border:1px solid #0d9488;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-qrcode"></i></button>';
+    // Vehicle-info icon — opens the full history + all actions in-app (replaces
+    // the old QR-only button; the QR is still reachable from inside that screen).
+    var infoBtn='<button onclick="event.stopPropagation();openVehicleInfo(\''+(v.registration||'').replace(/\x27/g,"")+'\')" title="Vehicle info &amp; history" style="background:#eef2ff;color:#2f6cff;border:1px solid #2f6cff;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-circle-info"></i></button>';
     // Order buttons by the mode you came in through.
-    var actions = (FINDER_MODE==='sale' ? (saleBtn+inspectBtn) : (inspectBtn+saleBtn)) + qrBtn;
+    var actions = (FINDER_MODE==='sale' ? (saleBtn+inspectBtn) : (inspectBtn+saleBtn)) + infoBtn;
     return '<div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;margin-bottom:10px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)">'+
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+
         '<span style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:6px 12px;border-radius:7px;font-size:16px;letter-spacing:.5px">'+v.registration+'</span>'+
@@ -1215,6 +1310,96 @@ function appInspectReg(reg){
   var v = vehicles.find(function(x){ return (x.registration||'').toUpperCase()===(reg||'').toUpperCase(); });
   if(!v) return;
   openStageComplete('intake_'+v.stockNo, v.stockNo, 'Intake');
+}
+
+// ── VEHICLE INFO & HISTORY (in-app) ─────────────────────────────────────
+// Replaces the QR-only button. Shows the vehicle, its live stage, DVLA details
+// and the full job history — and lets you act: Intake, Add task, Reassign, QR,
+// or open the public history page. Everything in one place so you don't bounce
+// out to the old scan page.
+function openVehicleInfo(reg){
+  reg=(reg||'').toUpperCase().replace(/\s+/g,'');
+  var v = vehicles.find(function(x){ return (x.registration||'').toUpperCase().replace(/\s+/g,'')===reg; }) || {registration:reg};
+  var stage = (typeof _acStageOf==='function') ? _acStageOf(v) : (v.workflowStage||v.status||'');
+  var stLabel = (typeof ceStageLabel==='function') ? ceStageLabel(stage) : stage;
+  // Job history for this vehicle (newest first).
+  var jobs = (typeof CE_JOBS!=='undefined' && CE_JOBS.all) ? (CE_JOBS.all()||[]).filter(function(j){ return String(j.stockNo)===String(v.stockNo) || (j.reg||'').toUpperCase().replace(/\s+/g,'')===reg; }) : [];
+  jobs.sort(function(a,b){ return (b.assignedAt||b.createdAt||0)-(a.assignedAt||a.createdAt||0); });
+  var histRows = jobs.length ? jobs.map(function(j){
+    var when = j.completedAt||j.assignedAt||j.createdAt;
+    var whenTxt = when ? new Date(when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+    var statusTxt = (j.status==='done'||j.status==='Done') ? ('✓ done'+(j.completedBy?(' · '+j.completedBy):'')) : (j.startedAt?'▶️ in progress':'• pending');
+    var who = j.assignedTo||j.assignedToDept||'';
+    return '<div style="display:flex;gap:10px;padding:9px 2px;border-top:1px solid #f1f5f9">'+
+      '<div style="flex:1"><div style="font-size:13px;font-weight:700;color:#1e293b">'+((typeof ceStageLabel==='function')?ceStageLabel(j.stageName||j.title||'Job'):(j.stageName||j.title||'Job'))+'</div>'+
+      '<div style="font-size:11px;color:#94a3b8">'+(who?(who+' · '):'')+statusTxt+'</div></div>'+
+      '<div style="font-size:11px;color:#94a3b8;text-align:right;white-space:nowrap">'+whenTxt+'</div></div>';
+  }).join('') : '<div style="font-size:13px;color:#94a3b8;padding:8px 0">No job history recorded yet.</div>';
+
+  var canFull = ceAmFull();
+  var ov=document.getElementById('appSaleOverlay');
+  ov.innerHTML=
+    '<div style="background:#414042;color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5">'+
+      '<span style="width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:17px"><i class="fas fa-circle-info"></i></span>'+
+      '<div style="flex:1"><div style="font-family:\'Barlow Condensed\',sans-serif;font-size:22px;font-weight:800;line-height:1">Vehicle info</div>'+
+        '<div style="font-size:12px;color:rgba(255,255,255,.65)">Full history &amp; actions</div></div>'+
+      '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;line-height:1">&times;</button>'+
+    '</div>'+
+    '<div style="padding:20px 18px 48px;max-width:640px;margin:0 auto">'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">'+
+        '<span style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:7px 14px;border-radius:7px;font-size:18px">'+(v.registration||reg)+'</span>'+
+        '<div style="flex:1"><div style="font-weight:800;font-size:16px;color:#1e293b">'+((v.make||'')+' '+(v.model||'')).trim()+'</div>'+
+        '<div style="font-size:12px;color:#64748b">'+[v.colour,v.variant,(v.mileage?Number(v.mileage).toLocaleString()+' mi':'')].filter(Boolean).join(' · ')+'</div></div>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'+
+        (stLabel?'<span style="background:#eef2ff;color:#2f6cff;font-weight:700;font-size:12px;padding:5px 11px;border-radius:20px">'+stLabel+'</span>':'')+
+        (v.location?'<span style="background:#f0fdfa;color:#0d9488;font-weight:700;font-size:12px;padding:5px 11px;border-radius:20px"><i class="fas fa-location-dot" style="margin-right:4px"></i>'+v.location+'</span>':'')+
+        (v.price?'<span style="background:#f8fafc;color:#475569;font-weight:700;font-size:12px;padding:5px 11px;border-radius:20px">£'+Number(v.price).toLocaleString()+'</span>':'')+
+      '</div>'+
+      // DVLA details (filled async via the proxy if configured).
+      '<div id="viDvla" style="border:1px solid #e4e7ec;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#64748b">'+
+        '<div style="font-weight:800;color:#475569;margin-bottom:6px"><i class="fas fa-id-card" style="margin-right:6px"></i>DVLA details</div>'+
+        '<div id="viDvlaBody">'+(v.vin?('VIN (recorded): <b>'+v.vin+'</b><br>'):'')+'<span style="color:#94a3b8">Looking up…</span></div>'+
+      '</div>'+
+      // Actions
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">'+
+        '<button onclick="appInspectReg(\''+(v.registration||reg)+'\')" style="flex:1;min-width:120px;background:#2f6cff;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-clipboard-check"></i> Intake</button>'+
+        (canFull?'<button onclick="openNewTaskForReg(\''+(v.registration||reg)+'\')" style="flex:1;min-width:120px;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-plus"></i> Add task</button>':'')+
+        (canFull?'<button onclick="openReassignForReg(\''+(v.registration||reg)+'\')" style="flex:1;min-width:120px;background:#6d3cff;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-people-arrows"></i> Reassign</button>':'')+
+        '<button onclick="ceShowQR(\''+(v.registration||reg)+'\',{make:\''+(v.make||'').replace(/\x27/g,"")+'\',model:\''+(v.model||'').replace(/\x27/g,"")+'\'})" style="flex:1;min-width:110px;background:#f0fdfa;color:#0d9488;border:1px solid #0d9488;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-qrcode"></i> QR</button>'+
+        '<a href="vehicle-history.html?reg='+encodeURIComponent(v.registration||reg)+(v.stockNo?('&stock='+encodeURIComponent(String(v.stockNo))):'')+'" target="_blank" style="flex:1;min-width:120px;text-align:center;background:#f8fafc;color:#475569;border:1px solid #e4e7ec;text-decoration:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700"><i class="fas fa-clock-rotate-left"></i> Full history</a>'+
+      '</div>'+
+      '<div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;margin:4px 0 6px">Job history</div>'+
+      '<div>'+histRows+'</div>'+
+    '</div>';
+  ov.style.display='block';
+  // Fill DVLA details if the lookup is available.
+  try { ceDvlaLookup(v.registration||reg, function(info, err){
+    var body=document.getElementById('viDvlaBody'); if(!body) return;
+    if(info){
+      body.innerHTML = (v.vin?('VIN (recorded): <b>'+v.vin+'</b><br>'):'')+
+        [['Make',info.make],['Colour',info.colour],['Fuel',info.fuelType],['Year',info.yearOfManufacture],
+         ['Engine',info.engineCapacity?(info.engineCapacity+'cc'):''],['Tax',info.taxStatus],
+         ['Tax due',info.taxDueDate],['MOT',info.motStatus],['MOT expiry',info.motExpiryDate]]
+        .filter(function(r){return r[1];}).map(function(r){ return r[0]+': <b>'+String(r[1]).replace(/</g,'&lt;')+'</b>'; }).join('<br>');
+    } else {
+      body.innerHTML = (v.vin?('VIN (recorded): <b>'+v.vin+'</b><br>'):'')+'<span style="color:#94a3b8">'+(err||'DVLA lookup not available on this device.')+'</span>';
+    }
+  }); } catch(e){}
+}
+
+// Open the New Task form pre-filled with a reg.
+function openNewTaskForReg(reg){
+  openNewTask();
+  setTimeout(function(){ var r=document.getElementById('nt_reg'); if(r) r.value=(reg||'').toUpperCase(); }, 60);
+}
+// Reassign = the same New Task form (assign to a different person) pre-filled with the reg.
+function openReassignForReg(reg){
+  openNewTask();
+  setTimeout(function(){
+    var r=document.getElementById('nt_reg'); if(r) r.value=(reg||'').toUpperCase();
+    var t=document.getElementById('nt_title'); if(t && !t.value) t.value='Reassigned job';
+  }, 60);
 }
 
 // Back-compat: the old entry points now open the unified finder.
@@ -1351,11 +1536,38 @@ function submitAppSale(reg){
 
 /* ── TASKS ── */
 function buildTasks() {
-  const myTasks = getMyTasks(currentStaff);
-  const filtered = myTasks.filter(t=>t.status===taskFilter)
-    .sort((a,b)=>(b.assignedAt||0)-(a.assignedAt||0));   // newest first, by date added
-  document.getElementById('taskList').innerHTML = filtered.map(t=>renderTaskCard(t,false)).join('')
-    || `<div class="empty"><i class="fas fa-${taskFilter==='pending'?'tasks':'check-double'}"></i><p>${taskFilter==='pending'?'No pending tasks! 🎉':'No completed tasks yet.'}</p></div>`;
+  // Managers get the scope toggle (My jobs / All jobs); everyone else sees only theirs.
+  var mgr = ceAmFull();
+  var scopeRow=document.getElementById('taskScopeRow'); if(scopeRow) scopeRow.style.display = mgr?'flex':'none';
+  if(!mgr) taskScope='mine';
+  var titleEl=document.getElementById('tasksTitle'); if(titleEl) titleEl.textContent = (taskScope==='all')?'All Jobs':'My Tasks';
+
+  var tasks, personFilter='';
+  if (taskScope==='all'){
+    tasks = getAllTasks();
+    // Populate the person filter (once per build) and apply it.
+    var sel=document.getElementById('taskPersonFilter');
+    if(sel){
+      sel.style.display='inline-block';
+      var cur=sel.value;
+      var people=_ceJobPeople();
+      sel.innerHTML='<option value="">Everyone</option>'+people.map(function(p){ return '<option value="'+p.replace(/"/g,'&quot;')+'"'+(p===cur?' selected':'')+'>'+p+'</option>'; }).join('');
+      personFilter=sel.value||'';
+    }
+  } else {
+    tasks = getMyTasks(currentStaff);
+    var sel2=document.getElementById('taskPersonFilter'); if(sel2) sel2.style.display='none';
+  }
+
+  var filtered = tasks.filter(function(t){ return t.status===taskFilter; });
+  if (taskScope==='all' && personFilter){
+    filtered = filtered.filter(function(t){ return (t.assignedTo||'')===personFilter; });
+  }
+  filtered.sort(function(a,b){ return (b.assignedAt||0)-(a.assignedAt||0); });   // newest first
+
+  var showWho = (taskScope==='all');
+  document.getElementById('taskList').innerHTML = filtered.map(function(t){ return renderTaskCard(t,false,showWho); }).join('')
+    || '<div class="empty"><i class="fas fa-'+(taskFilter==='pending'?'tasks':'check-double')+'"></i><p>'+(taskFilter==='pending'?(taskScope==='all'?'No open jobs anywhere. 🎉':'No pending tasks! 🎉'):'No completed jobs yet.')+'</p></div>';
 }
 
 function setTaskFilter(f) {
@@ -1365,7 +1577,15 @@ function setTaskFilter(f) {
   buildTasks();
 }
 
-function renderTaskCard(task, compact) {
+function setTaskScope(s){
+  taskScope = s;
+  var mine=document.getElementById('tsMine'), all=document.getElementById('tsAll');
+  if(mine) mine.style.background = s==='mine'?'rgba(59,127,245,.2)':'var(--bg3)';
+  if(all)  all.style.background  = s==='all' ?'rgba(59,127,245,.2)':'var(--bg3)';
+  buildTasks();
+}
+
+function renderTaskCard(task, compact, showWho) {
   const v = vehicles.find(x=>x.stockNo===task.stockNo)||{};
   const priClass = task.priority==='critical'?'priority-critical':task.priority==='urgent'?'priority-urgent':'';
   const priBadge = task.priority==='critical'?'pri-critical':task.priority==='urgent'?'pri-urgent':'pri-normal';
@@ -1381,12 +1601,13 @@ function renderTaskCard(task, compact) {
         </div>
         <span class="pri-badge ${priBadge}">${priLabel}</span>
       </div>
-      <div class="task-stage"><i class="fas fa-arrow-right" style="font-size:10px;margin-right:4px;color:var(--blue)"></i>${(task.stageId!=null&&task.stageId!=='')?('Stage '+task.stageId+': '):''}${task.stageName||task.title||'Task'}</div>
+      <div class="task-stage"><i class="fas fa-arrow-right" style="font-size:10px;margin-right:4px;color:var(--blue)"></i>${(task.stageId!=null&&task.stageId!=='')?('Stage '+task.stageId+': '):''}${ceStageLabel(task.stageName||task.title||'Task')}</div>
       ${task.note?`<div class="task-note">"${task.note}"</div>`:''}
       <div class="task-meta">
         <span class="task-time"><i class="fas fa-clock"></i> Assigned ${ago}</span>
         <span class="task-time">${v.location||''}</span>
       </div>
+      ${showWho&&task.assignedTo?`<div style="font-size:12px;color:var(--blue);font-weight:700;margin-top:6px"><i class="fas fa-user" style="margin-right:5px"></i>${task.assignedTo}${task.startedAt?' · ▶️ started':''}</div>`:''}
       ${task.status==='pending'?'<div style="font-size:11px;color:var(--blue);font-weight:700;margin-top:6px"><i class="fas fa-hand-pointer" style="margin-right:4px"></i>Tap to open the card</div>':''}
     </div>
     ${task.status==='pending'?renderTaskActions(task):'<div style="padding:8px 16px;font-size:12px;color:var(--green);font-weight:700">✓ Completed '+timeAgo(new Date(task.completedAt||Date.now()))+'</div>'}
@@ -1439,6 +1660,15 @@ function appOpenTaskCard(taskId){
   if(stage){ openStageComplete(task.id, sn, stage); return; }
   // Generic job: mark-done is the only action, so just start it / show it.
   completeGeneralJob(task.id);
+}
+
+// Start / Pause / Resume button for a task (shared across job types).
+// Not started → Start Job. Started & running → Pause. Paused → Resume.
+function _taskStartPauseBtn(task, flex){
+  var fx = flex?'flex:1;':'';
+  if(!task.startedAt) return '<button class="t-btn t-btn-start" style="'+fx+'" onclick="startJob(\''+task.id+'\')">▶️ Start Job</button>';
+  if(task.paused) return '<button class="t-btn t-btn-start" style="'+fx+'background:#16a34a" onclick="startJob(\''+task.id+'\')">▶️ Resume</button>';
+  return '<button class="t-btn" style="'+fx+'background:#d97706;color:#fff" onclick="pauseJob(\''+task.id+'\')">⏸ Pause</button>';
 }
 
 function renderTaskActions(task){
@@ -1500,23 +1730,20 @@ function renderTaskActions(task){
   }
   var stage = taskStage(task);
   if (stage){
-    // Start Job → records date/time started. Then Complete opens the checklist.
-    var startBtn = task.startedAt
-      ? '<button class="t-btn t-btn-start" style="flex:1;opacity:.6" disabled>▶️ Started '+timeAgo(new Date(task.startedAt))+'</button>'
-      : '<button class="t-btn t-btn-start" style="flex:1" onclick="startJob(\''+task.id+'\')">▶️ Start Job</button>';
+    // Start Job → records time. When running, Pause is offered. Complete opens
+    // the checklist (which has its own confirm on submit).
+    var pausedNote = task.paused ? '<div style="font-size:11px;color:#d97706;font-weight:700;margin:4px 2px 0"><i class="fas fa-circle-pause" style="margin-right:4px"></i>Paused — '+(task.pauseReason||'no reason given').replace(/</g,'&lt;')+'</div>' : '';
     return '<div class="task-actions">'+
-      startBtn+
-      '<button class="t-btn t-btn-done" style="flex:1" onclick="openStageComplete(\''+task.id+'\',\''+(task.stockNo||'')+'\',\''+stage+'\')">✅ Complete '+stage+'</button>'+
-    '</div>';
+      _taskStartPauseBtn(task, true)+
+      '<button class="t-btn t-btn-done" style="flex:1" onclick="openStageComplete(\''+task.id+'\',\''+(task.stockNo||'')+'\',\''+stage+'\')">✅ Complete '+ceStageLabel(stage)+'</button>'+
+    '</div>'+pausedNote;
   }
-  // Any job without a recognised stage: Start + Mark Done only (no generic "Inspect").
-  var sBtn = task.startedAt
-    ? '<button class="t-btn t-btn-start" style="opacity:.6" disabled>▶️ Started '+timeAgo(new Date(task.startedAt))+'</button>'
-    : '<button class="t-btn t-btn-start" onclick="startJob(\''+task.id+'\')">▶️ Start Job</button>';
+  // Any job without a recognised stage: Start/Pause + Mark Done (with confirm).
+  var pausedNote2 = task.paused ? '<div style="font-size:11px;color:#d97706;font-weight:700;margin:4px 2px 0"><i class="fas fa-circle-pause" style="margin-right:4px"></i>Paused — '+(task.pauseReason||'no reason given').replace(/</g,'&lt;')+'</div>' : '';
   return '<div class="task-actions">'+
-    sBtn+
-    '<button class="t-btn t-btn-done" onclick="completeGeneralJob(\''+task.id+'\')">✅ Mark Done</button>'+
-  '</div>';
+    _taskStartPauseBtn(task, false)+
+    '<button class="t-btn t-btn-done" onclick="confirmCompleteJob(\''+task.id+'\')">✅ Mark Done</button>'+
+  '</div>'+pausedNote2;
 }
 
 // ── NEW TASK (full-access users assign a job to any staff member on the go) ──
@@ -1588,8 +1815,44 @@ function submitNewTask(){
 // Start Job — stamp the start time, then refresh so the button flips to "Started".
 function startJob(jobId){
   if (typeof CE_JOBS!=='undefined' && CE_JOBS.start){ try { CE_JOBS.start(jobId, currentStaff); } catch(e){} }
+  // Starting also clears any previous pause.
+  if (typeof CE_JOBS!=='undefined' && CE_JOBS.resume){ try { CE_JOBS.resume(jobId, currentStaff); } catch(e){} }
   showToast('▶️ Job started');
   buildTasks();
+}
+
+// ── PAUSE A JOB (mandatory reason) ──────────────────────────────────────
+// Any task can be paused with a required comment so management can see why a
+// job is stalled (waiting for parts, pulled onto another vehicle, etc.).
+function pauseJob(jobId){
+  var overlay=document.getElementById('appSaleOverlay');
+  overlay.style.display='block';
+  overlay.innerHTML='<div style="padding:28px 22px 40px;max-width:560px;margin:0 auto">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
+      '<div style="font-size:20px;font-weight:800;color:#001a4d">Pause job</div>'+
+      '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:none;border:none;font-size:28px;color:#64748b;line-height:1">&times;</button></div>'+
+    '<div style="font-size:13px;color:#475569;margin-bottom:10px">Tell management why this job is paused — this is required.</div>'+
+    '<textarea id="pauseReason" rows="3" placeholder="e.g. waiting for parts, pulled onto an urgent vehicle…" style="width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;margin-bottom:14px"></textarea>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="flex:1;background:#eef1f5;border:none;border-radius:12px;padding:14px;font-weight:700;cursor:pointer">Cancel</button>'+
+      '<button onclick="_doPauseJob(\''+jobId+'\')" style="flex:2;background:#d97706;color:#fff;border:none;border-radius:12px;padding:14px;font-weight:800;cursor:pointer">⏸ Pause job</button>'+
+    '</div></div>';
+}
+function _doPauseJob(jobId){
+  var r=((document.getElementById('pauseReason')||{}).value||'').trim();
+  if(!r){ showToast('⚠ Add a reason to pause the job'); var el=document.getElementById('pauseReason'); if(el){ el.style.borderColor='#dc2626'; el.focus(); } return; }
+  if (typeof CE_JOBS!=='undefined' && CE_JOBS.pause){ try { CE_JOBS.pause(jobId, r, currentStaff); } catch(e){} }
+  document.getElementById('appSaleOverlay').style.display='none';
+  showToast('⏸ Job paused');
+  buildTasks(); try{ buildDash(); }catch(e){}
+}
+
+// ── CONFIRM BEFORE COMPLETE (prevents accidental taps) ──────────────────
+// Shared disclaimer used by the simple "Mark Done" jobs. Stage-form completes
+// have their own confirm inside submitStageComplete.
+function confirmCompleteJob(jobId){
+  if (!confirm('Are you sure this job is fully complete?\n\nBy confirming you declare the job is done.')) return;
+  completeGeneralJob(jobId);
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -1795,7 +2058,7 @@ function _acVehicleCard(v){
   return '<div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:16px;margin-top:12px">'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+
       '<span style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:3px 10px;border-radius:5px;font-size:15px">'+(v.registration||'')+'</span>'+
-      '<span style="background:'+badge+'22;color:'+badge+';font-weight:800;font-size:12px;padding:4px 11px;border-radius:20px">'+stage+'</span>'+
+      '<span style="background:'+badge+'22;color:'+badge+';font-weight:800;font-size:12px;padding:4px 11px;border-radius:20px">'+ceStageLabel(stage)+'</span>'+
     '</div>'+
     '<div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:10px">'+(v.make||'')+' '+(v.model||'')+'</div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">'+
@@ -2010,6 +2273,32 @@ var ACE_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPm
 // Default Gemini key baked in so AI mode works for all managers with no setup.
 // A key saved in ⚙ settings on a device overrides this (for rotating later).
 var AC_DEFAULT_AI_KEY = 'AQ.Ab8RN6JKxj4jqDCD0sOgs4k52y5Mez4sobLyGNChZognlDqHyQ';
+
+// ── DVLA VEHICLE ENQUIRY (via proxy) ────────────────────────────────────
+// DVLA's free API can't be called straight from the browser (no CORS, key must
+// stay server-side), so the app calls a tiny proxy that holds the key and talks
+// to DVLA. Deploy the included Cloudflare Worker and paste its URL here.
+// Until then, lookups return null and the app simply falls back to manual entry.
+var CE_DVLA_PROXY = 'https://capeye-dvla.YOUR-SUBDOMAIN.workers.dev';   // ← set after deploying the worker
+function _ceDvlaReady(){ return /^https?:\/\//.test(CE_DVLA_PROXY) && !/YOUR-SUBDOMAIN/.test(CE_DVLA_PROXY); }
+// Look up a registration. cb(info, errMsg) — info is the DVLA record or null.
+var _ceDvlaCache = {};
+function ceDvlaLookup(reg, cb){
+  reg=(reg||'').toUpperCase().replace(/\s+/g,'');
+  if(!reg){ cb&&cb(null,'No registration'); return; }
+  if(_ceDvlaCache[reg]){ cb&&cb(_ceDvlaCache[reg]); return; }
+  if(!_ceDvlaReady()){ cb&&cb(null,'DVLA lookup not set up yet'); return; }
+  try {
+    fetch(CE_DVLA_PROXY, { method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({registrationNumber:reg}) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j && (j.make || j.registrationNumber)){ _ceDvlaCache[reg]=j; cb&&cb(j); }
+        else cb&&cb(null, (j&&j.message)||'Vehicle not found at DVLA');
+      })
+      .catch(function(){ cb&&cb(null,'Couldn’t reach DVLA lookup'); });
+  } catch(e){ cb&&cb(null,'Lookup failed'); }
+}
 function _acGetKey(){ try { return localStorage.getItem('ce_ai_key') || AC_DEFAULT_AI_KEY || ''; } catch(e){ return AC_DEFAULT_AI_KEY || ''; } }
 // Default ElevenLabs voice baked in (UK male) so ACE speaks with no setup.
 // A key/voice saved in ⚙ settings on a device overrides these (for rotating).
@@ -2712,9 +3001,14 @@ function appIntakeFormHTML(wf){
     '<input type="text" id="f_arrivedFrom" value="'+(ex.f_arrivedFrom||'').replace(/"/g,'&quot;')+'" placeholder="Auction, Private, Part Exchange…" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;margin-bottom:8px">'+
     '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:2px 0 3px">Mileage</label>'+
     '<input type="number" id="f_mileage" value="'+(ex.f_mileage||'')+'" placeholder="Mileage on arrival" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;margin-bottom:8px">'+
-    '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:2px 0 3px">VIN / chassis number <span style="color:#dc2626">*</span></label>'+
-    '<input type="text" id="f_vin" value="'+((ex.f_vin||(_stageCtx&&_stageCtx.veh&&_stageCtx.veh.vin)||'')+'').replace(/"/g,'&quot;').toUpperCase()+'" placeholder="17-character VIN (required)" maxlength="17" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,\'\')" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;font-family:monospace">'+
-    '<div style="font-size:11px;color:#94a3b8;margin-bottom:8px">Required — the van can’t be booked in without it.</div>'+
+    '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:2px 0 3px">VIN / chassis number</label>'+
+    '<input type="text" id="f_vin" value="'+((ex.f_vin||(_stageCtx&&_stageCtx.veh&&_stageCtx.veh.vin)||'')+'').replace(/"/g,'&quot;').toUpperCase()+'" placeholder="17-character VIN (optional if photographed)" maxlength="17" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,\'\')" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;font-family:monospace">'+
+    // VIN PHOTO — compulsory. A clear photo of the VIN/chassis plate must be taken.
+    '<div style="border:1.5px solid #fecaca;background:#fff5f5;border-radius:12px;padding:12px 14px;margin-bottom:12px">'+
+      '<div style="font-size:12px;font-weight:800;color:#991b1b;margin-bottom:6px">📷 VIN / chassis photo <span style="color:#dc2626">* required</span></div>'+
+      '<div style="font-size:11px;color:#7f1d1d;margin-bottom:8px">Take a clear photo of the VIN plate — the van can’t be booked in without it.</div>'+
+      scGridHTML('vin','')+
+    '</div>'+
     '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:2px 0 3px">Keys received</label>'+
     sel('f_keysReceived',['2|2 Keys','1|1 Key','0|No Keys'], ex.f_keysReceived||'2')+
     '<div style="height:8px"></div>'+
@@ -2770,10 +3064,20 @@ function scResizeImage(file, maxDim){
 // time you add pictures they are ADDED rather than replacing the last. You can
 // pick several at once. Intake allows many (vehicles can need lots); other
 // slots cap at 6. Tap a filled square's × to remove it.
-var _scPhotos = { before:[], after:[], work:[] };
-var _scMax = { before:6, after:6, work:6 };   // per-slot cap (work bumped to 30 for intake)
-function scResetPhotos(){ _scPhotos = { before:[], after:[], work:[] }; _scMax = { before:6, after:6, work:6 }; }
+var _scPhotos = { before:[], after:[], work:[], vin:[] };
+var _scMax = { before:6, after:6, work:6, vin:3 };   // per-slot cap (work bumped to 30 for intake; vin = VIN plate shots)
+function scResetPhotos(){ _scPhotos = { before:[], after:[], work:[], vin:[] }; _scMax = { before:6, after:6, work:6, vin:3 }; }
 function scSetMax(slot, n){ _scMax[slot] = n; }
+
+// ── PHOTO DRAFT PERSISTENCE ─────────────────────────────────────────────
+// Photos are saved to a per-job/stage draft the moment they're taken, so if a
+// valeter takes their "before" shots, pockets the phone and comes back later
+// (or jumps to another vehicle), the pictures are still there — they no longer
+// get wiped. The draft is cleared when the stage is completed.
+var _scDraftKey = null;   // set by openStageComplete
+function _scDraftLoad(){ try { return JSON.parse(localStorage.getItem(_scDraftKey)||'null'); } catch(e){ return null; } }
+function _scDraftSave(){ if(!_scDraftKey) return; try { localStorage.setItem(_scDraftKey, JSON.stringify(_scPhotos)); } catch(e){} }
+function _scDraftClear(){ if(!_scDraftKey) return; try { localStorage.removeItem(_scDraftKey); } catch(e){} }
 
 // Render the grid for a slot: one square per photo plus a trailing "+" to add
 // more, up to the slot's cap.
@@ -2809,10 +3113,11 @@ function scAddPhotos(slot, input){
   Promise.all(files.map(function(f){ return scResizeImage(f,900); })).then(function(urls){
     urls.filter(Boolean).forEach(function(u){ if((_scPhotos[slot]||[]).length<cap) _scPhotos[slot].push(u); });
     scRenderGrid(slot);
+    _scDraftSave();   // persist immediately so photos survive navigation
   });
   try { input.value=''; } catch(e){}
 }
-function scRemovePhoto(slot, i){ (_scPhotos[slot]||[]).splice(i,1); scRenderGrid(slot); }
+function scRemovePhoto(slot, i){ (_scPhotos[slot]||[]).splice(i,1); scRenderGrid(slot); _scDraftSave(); }
 // HTML for a photo-grid block for a given slot.
 function scGridHTML(slot, label){
   return '<div style="font-size:12px;font-weight:600;color:#64748b;margin:6px 0 4px">'+label+'</div>'+
@@ -2878,7 +3183,7 @@ function openStageComplete(jobId, stockNo, stageName){
     '<textarea id="sc_notes" rows="2" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px"></textarea>'+
     '<div style="display:flex;gap:10px;margin-top:16px">'+
       '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="flex:1;background:#eef1f5;border:none;border-radius:12px;padding:15px;font-weight:700;cursor:pointer">Cancel</button>'+
-      '<button onclick="submitStageComplete()" style="flex:2;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;cursor:pointer">✅ Complete '+stageName+'</button>'+
+      '<button onclick="submitStageComplete()" style="flex:2;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;cursor:pointer">✅ Complete '+ceStageLabel(stageName)+'</button>'+
     '</div>'+
   '</div>';
   ov.style.display='block';
@@ -2886,8 +3191,29 @@ function openStageComplete(jobId, stockNo, stageName){
   scResetPhotos();
   // Intake can need lots of photos — allow up to 30; valeting gets 6 each side.
   if (stageName==='Intake') scSetMax('work', 30);
+  // Re-hydrate any photos already taken for this job+stage (draft persistence),
+  // so pictures taken earlier are still here when the card is reopened.
+  _scDraftKey = 'ce_scdraft_'+jobId+'_'+stageName;
+  var draft=_scDraftLoad();
+  if(draft){ ['before','after','work','vin'].forEach(function(s){ if(Array.isArray(draft[s])) _scPhotos[s]=draft[s].slice(0,_scMax[s]||6); }); }
   if (isValet){ scRenderGrid('before'); scRenderGrid('after'); }
   else if (needsPhotos || stageName==='Intake'){ scRenderGrid('work'); }
+  if (stageName==='Intake'){
+    scRenderGrid('vin');
+    // DVLA auto-fill: pull make/colour/fuel from the reg to save typing (VIN is
+    // never returned by DVLA, so that stays manual / photographed).
+    try {
+      var regForDvla=(veh&&veh.registration)||stockNo;
+      if(regForDvla && _ceDvlaReady()){
+        ceDvlaLookup(regForDvla, function(info){
+          if(!info) return;
+          var note=document.getElementById('f_notes');
+          // Only prefill the condition note header if empty; don't overwrite typed data.
+          if(note && !note.value){ note.value='DVLA: '+[info.make,info.colour,info.fuelType,info.yearOfManufacture].filter(Boolean).join(' · ')+(info.motExpiryDate?(' · MOT to '+info.motExpiryDate):'')+'\n'; }
+        });
+      }
+    } catch(e){}
+  }
 }
 
 // Who can authorise a mechanic's completed repairs (double-check & sign off).
@@ -2973,15 +3299,19 @@ function appAdvanceToNext(ctx, fromStageName){
 
 function submitStageComplete(ev){
   if (!_stageCtx) return;
+  // Mandatory confirm so the stage can't be completed by an accidental tap.
+  var _lbl=(typeof ceStageLabel==='function')?ceStageLabel(_stageCtx.stageName):_stageCtx.stageName;
+  if (!confirm('Confirm this '+_lbl+' job is complete?\n\nThis will move the vehicle on. Make sure your photos and checks are done.')) return;
   // Gather any photos first (they resize asynchronously), then do the write.
   var e0 = ev || (typeof event!=='undefined' ? event : null);
   var photoBtn = e0 && e0.target; if(photoBtn){ photoBtn.disabled=true; photoBtn.textContent='Saving…'; }
   Promise.all([
     scCollectPhotos('before'),
     scCollectPhotos('after'),
-    scCollectPhotos('work')
+    scCollectPhotos('work'),
+    scCollectPhotos('vin')
   ]).then(function(res){
-    _doStageComplete({ before:res[0]||[], after:res[1]||[], work:res[2]||[] });
+    _doStageComplete({ before:res[0]||[], after:res[1]||[], work:res[2]||[], vin:res[3]||[] });
   });
 }
 function _doStageComplete(photos){
@@ -2989,16 +3319,18 @@ function _doStageComplete(photos){
   if (!_stageCtx) return;
   var c=_stageCtx, stageName=c.stageName, stockNo=c.stockNo, task=c.task||{};
   var sid = appStageIdByName(stageName);
-  // VIN is compulsory at Intake — block completion (and re-enable the button)
-  // if it's missing, and highlight the field so it's obvious why.
+  // VIN is compulsory at Intake: a PHOTO of the VIN plate is required (typing
+  // the number is optional). Block completion and re-enable the button if the
+  // VIN photo is missing.
+  function _reenableCompleteBtn(){
+    var btns=document.querySelectorAll('#appSaleOverlay button'); for(var bi=0;bi<btns.length;bi++){ if(/Saving…/.test(btns[bi].textContent||'')){ btns[bi].disabled=false; btns[bi].textContent='✅ Complete '+((typeof ceStageLabel==='function')?ceStageLabel(stageName):stageName); } }
+  }
   if (stageName==='Intake'){
-    var vinEl=document.getElementById('f_vin');
-    var vinVal=((vinEl&&vinEl.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-    if(!vinVal){
-      if(vinEl){ vinEl.style.borderColor='#dc2626'; try{ vinEl.scrollIntoView({behavior:'smooth',block:'center'}); vinEl.focus(); }catch(e){} }
-      showToast('⚠ Enter the VIN / chassis number to book this vehicle in');
-      // Re-enable the Complete button that submitStageComplete disabled.
-      var btns=document.querySelectorAll('#appSaleOverlay button'); for(var bi=0;bi<btns.length;bi++){ if(/Saving…/.test(btns[bi].textContent||'')){ btns[bi].disabled=false; btns[bi].textContent='✅ Complete '+stageName; } }
+    var vinPhotos=(photos&&photos.vin)||[];
+    if(!vinPhotos.length){
+      var g=document.getElementById('scGrid_vin'); if(g){ try{ g.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} g.style.outline='2px solid #dc2626'; g.style.borderRadius='8px'; }
+      showToast('⚠ Take a photo of the VIN / chassis plate to book this vehicle in');
+      _reenableCompleteBtn();
       return;
     }
   }
@@ -3061,7 +3393,10 @@ function _doStageComplete(photos){
   if ((photos.before||[]).length) photoData.photosBefore = photos.before;
   if ((photos.after||[]).length)  photoData.photosAfter  = photos.after;
   if ((photos.work||[]).length)   photoData.photosWork   = photos.work;
-  var photoCount = (photos.before||[]).length+(photos.after||[]).length+(photos.work||[]).length;
+  if ((photos.vin||[]).length)    photoData.photosVIN    = photos.vin;
+  var photoCount = (photos.before||[]).length+(photos.after||[]).length+(photos.work||[]).length+(photos.vin||[]).length;
+  // The stage is committing now — clear the saved photo draft for this job+stage.
+  try { _scDraftClear(); } catch(e){}
 
   // ── MECHANIC SIGN-OFF LOOP ──
   // When a mechanic (not an authoriser) finishes Mechanical repairs, the vehicle
@@ -3464,6 +3799,8 @@ function _doRepairSignoff(workPhotos){
 
 // ── DAVID / IBRAHIM / KEITH: review the mechanic's ticks → sign off → Valeting, or send for External Work ──
 function openReviewSignoff(jobId, stockNo){
+  // Review & sign-off is management-only. A technician can't approve their own work.
+  if (!ceAmAuthoriser()){ showToast('Only management can review & sign off this job'); return; }
   var veh = vehicles.find(function(v){ return v.stockNo===stockNo || (v.registration||'').toUpperCase()===(stockNo||'').toUpperCase(); });
   var task = getMyTasks(currentStaff).find(function(t){ return t.id===jobId; }) || {};
   var items = _loadJobCard(stockNo).filter(function(it){ return it.inBudget!==false; });
@@ -3496,8 +3833,14 @@ function openReviewSignoff(jobId, stockNo){
       '<select id="rv_driver" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:9px;font-size:14px">'+
         '<option value="">Choose…</option>'+_externalDrivers().map(function(s){return '<option value="'+s+'">'+s+'</option>';}).join('')+
       '</select>'+
-      '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:10px 0 4px">Where / what for (optional)</label>'+
-      '<input id="rv_extwhere" placeholder="e.g. ABC Bodyshop — alloy refurb" style="width:100%;padding:9px 10px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px">'+
+      '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:10px 0 4px">Where it’s going</label>'+
+      '<input id="rv_extwhere" placeholder="e.g. SMC, MOT centre, ABC Bodyshop — alloy refurb" style="width:100%;padding:9px 10px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px">'+
+      '<div style="display:flex;gap:10px;margin-top:10px">'+
+        '<div style="flex:1"><label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px">Date leaving</label>'+
+          '<input type="date" id="rv_outdate" style="width:100%;padding:9px 10px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px"></div>'+
+        '<div style="flex:1"><label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px">Time leaving</label>'+
+          '<input type="time" id="rv_outtime" style="width:100%;padding:9px 10px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px"></div>'+
+      '</div>'+
     '</div>'+
     '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:4px 0 4px">Sign-off note (optional)</label>'+
     '<textarea id="rv_notes" rows="2" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px"></textarea>'+
@@ -3507,7 +3850,17 @@ function openReviewSignoff(jobId, stockNo){
     '</div></div>';
   ov.style.display='block';
 }
-function _rvExtToggle(){ var cb=document.getElementById('rv_external'), box=document.getElementById('rv_extbox'); if(box) box.style.display = (cb&&cb.checked)?'block':'none'; }
+function _rvExtToggle(){
+  var cb=document.getElementById('rv_external'), box=document.getElementById('rv_extbox');
+  if(box) box.style.display = (cb&&cb.checked)?'block':'none';
+  // Default the "leaving" date/time to now when the box is first opened.
+  if(cb&&cb.checked){
+    var d=new Date(), pad=function(n){return (n<10?'0':'')+n;};
+    var de=document.getElementById('rv_outdate'), te=document.getElementById('rv_outtime');
+    if(de&&!de.value) de.value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    if(te&&!te.value) te.value=pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+}
 function submitReviewSignoff(){
   if (!_stageCtx) return;
   var c=_stageCtx, stockNo=c.stockNo, now=new Date().toISOString();
@@ -3517,8 +3870,11 @@ function submitReviewSignoff(){
   if (external){
     var driver=(document.getElementById('rv_driver')||{}).value||'';
     var where=(document.getElementById('rv_extwhere')||{}).value||'';
+    var outDate=(document.getElementById('rv_outdate')||{}).value||'';
+    var outTime=(document.getElementById('rv_outtime')||{}).value||'';
     if (!driver){ showToast('Pick a driver to deliver/collect'); return; }
-    _sendExternal(c, driver, where, 'Mechanical', now, notes);
+    if (!where.trim()){ showToast('Say where the vehicle is going'); return; }
+    _sendExternal(c, driver, where, 'Mechanical', now, notes, outDate, outTime);
     return;
   }
   // Mark Mechanical complete + advance. External Work is now David's explicit
@@ -3555,37 +3911,48 @@ function _externalDrivers(){
 }
 // Send the vehicle out: record it on the workflow (stage 5), create a delivery job for
 // the driver, and hold the vehicle "out for external work" until it's confirmed back.
-function _sendExternal(c, driver, where, fromStage, now, notes){
+function _sendExternal(c, driver, where, fromStage, now, notes, outDate, outTime){
   var stockNo=c.stockNo, vlabel=c.veh?(c.veh.registration+' '+c.veh.make+' '+c.veh.model):stockNo;
+  // Build the planned departure timestamp (defaults to now if not given).
+  var outAt = now, outLabel='';
+  if (outDate){
+    var iso = outDate + 'T' + (outTime||'09:00') + ':00';
+    var dt = new Date(iso);
+    if (!isNaN(dt.getTime())){ outAt = dt.toISOString(); outLabel = dt.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+  }
+  var future = (new Date(outAt).getTime() > Date.now()+60000);
   if (typeof FS!=='undefined' && FS){
     var patch={};
     // Close out Mechanical if we came from there.
     if (fromStage==='Mechanical'){ patch[4]={ completed:true, completedAt:now, awaitingReview:false, reviewedBy:currentStaff, reviewedAt:now, authorisedBy:currentStaff, authorisedAt:now, reviewNotes:(notes||'') }; }
-    patch[5]={ externalOut:true, externalOutAt:now, externalDriver:driver, externalWhere:(where||''), externalBy:currentStaff, externalBack:false, completed:false };
+    patch[5]={ externalOut:true, externalOutAt:outAt, externalOutPlanned:outAt, externalDriver:driver, externalWhere:(where||''), externalBy:currentStaff, externalBack:false, completed:false };
     patch.currentStage='External Work'; patch.currentStageAt=now;
     try { FS.collection('workflows').doc(String(stockNo)).set(patch, {merge:true}); } catch(e){}
     try { localStorage.setItem('ac_wf_'+stockNo, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('ac_wf_'+stockNo)||'{}'), patch))); } catch(e){}
     try { if (c.veh) FS.collection('vehicles').doc(String(c.veh.registration)).set({registration:c.veh.registration, workflowStage:'External Work'},{merge:true}); } catch(e){}
   }
-  // Driver's delivery job.
+  // Driver's delivery job — a dated "take vehicle to X" task that STAYS on their
+  // list until they confirm it's back. A future date reads as a reminder for that day.
+  var takeNote = 'Take vehicle to '+(where||'external work')+(outLabel?(' — leaving '+outLabel):'')+'. Set off, then confirm when the vehicle is back.';
   if (typeof CE_JOBS!=='undefined'){
     try { CE_JOBS.assignFromHandover({
       stockNo:stockNo, reg:(c.veh&&c.veh.registration)||'',
       stageId:5, stageName:'External Work',
       assignedTo:driver, assignedToDept:'',
       assignedBy:currentStaff, jobType:'external',
-      note:'Deliver/collect for external work'+(where?(' — '+where):'')+'. Confirm when the vehicle is back.',
-      workRequired:(where||''), priority:'Normal', vehicle:vlabel
+      note:takeNote,
+      workRequired:(where||''), priority:'Normal', vehicle:vlabel,
+      dueAt: outAt
     }); } catch(e){}
   }
   if (typeof CE_NOTIFY!=='undefined'){
     try { CE_NOTIFY.push({ toName:driver, type:'info', reg:(c.veh&&c.veh.registration)||'',
       vehicle:(c.veh?(c.veh.make+' '+c.veh.model):''), stage:'External Work — deliver/collect',
-      fromName:currentStaff, note:'Take this vehicle for external work'+(where?(' ('+where+')'):'')+' and confirm when back.',
+      fromName:currentStaff, note:takeNote,
       priority:'Normal', link:'https://www.capeye.co.uk/staff-app.html' }); } catch(e){}
   }
   document.getElementById('appSaleOverlay').style.display='none'; _stageCtx=null;
-  showToast('🚚 Sent for external work — assigned to '+driver);
+  showToast(future?('🚚 '+driver+' — scheduled to take '+(c.veh&&c.veh.registration||'vehicle')+' out '+outLabel):('🚚 Sent for external work — assigned to '+driver));
   buildTasks(); buildDash();
 }
 // ── DRIVER (or manager) confirms the vehicle is back → moves on to Valeting ──
@@ -3946,13 +4313,13 @@ function openSignoff(taskId, stockNo) {
   const tasks = getMyTasks(currentStaff);
   const task = tasks.find(t=>t.id==taskId)||{};
   document.getElementById('signoffTitle').textContent = 'Sign Off';
-  document.getElementById('signoffSub').textContent = `Stage ${task.stageId}: ${task.stageName}`;
+  document.getElementById('signoffSub').textContent = `Stage ${task.stageId}: ${ceStageLabel(task.stageName)}`;
   document.getElementById('signoffVehicleInfo').innerHTML = `
     <div style="display:flex;align-items:center;gap:12px">
       <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;letter-spacing:1px;background:#f5c518;color:#000;padding:4px 12px;border-radius:6px">${v.registration||stockNo}</span>
       <div>
         <div style="font-weight:700">${v.make||''} ${v.model||''}</div>
-        <div style="font-size:12px;color:var(--muted)">${v.stockNo||''} · ${task.stageName||''}</div>
+        <div style="font-size:12px;color:var(--muted)">${v.stockNo||''} · ${ceStageLabel(task.stageName||'')}</div>
       </div>
     </div>
     ${task.note?`<div style="margin-top:10px;font-size:13px;color:var(--gold);padding:8px 12px;background:rgba(232,184,75,.08);border-radius:8px;border-left:3px solid var(--gold)">"${task.note}"</div>`:''}`;
@@ -4047,9 +4414,22 @@ function _setShift(o){ try { if(o) localStorage.setItem(_shiftKey(), JSON.string
 function _signedOnToday(){ var s=_getShift(); if(!s||!s.onAt) return false; var d=new Date(s.onAt); var t=new Date(); return d.toDateString()===t.toDateString() && !s.offAt; }
 
 // ---- Standard working hours + late-arrival alerting -------------------------
-// Everyone defaults to 09:00–18:00; must clock on by 09:15 or management is
-// alerted. Change here to adjust the whole team's standard day.
+// Default day is 09:00–18:00; some departments differ (Workshop 09:00–17:00).
+// Everyone must clock on by 09:15 (start + grace) or management is alerted.
+// Change the per-department end times here.
 var CE_STD_HOURS = { start:'09:00', end:'18:00', graceMin:15 };
+// Per-department overrides — only the end time differs today.
+var CE_DEPT_HOURS = {
+  'Sales':      { start:'09:00', end:'18:00' },
+  'Advertising':{ start:'09:00', end:'18:00' },
+  'Management': { start:'09:00', end:'18:00' },
+  'Accounts':   { start:'09:00', end:'18:00' },
+  'Workshop':   { start:'09:00', end:'17:00' },
+  'Bodyshop':   { start:'09:00', end:'17:00' },
+  'Valeting':   { start:'09:00', end:'17:00' },
+  'Intake':     { start:'09:00', end:'17:00' }
+};
+function ceHoursFor(dept){ var h=CE_DEPT_HOURS[dept]; return { start:(h&&h.start)||CE_STD_HOURS.start, end:(h&&h.end)||CE_STD_HOURS.end, graceMin:CE_STD_HOURS.graceMin }; }
 function _ceMinsFromHHMM(s){ var p=String(s||'0:0').split(':'); return (+p[0]||0)*60+(+p[1]||0); }
 function _ceMinsToHHMM(m){ var h=Math.floor(m/60), mm=m%60; return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm; }
 // Notify Management once per late/absent person per day. De-duped via localStorage.
@@ -4065,7 +4445,7 @@ function _ceLateSweepNotify(lateList, dayStr){
     try {
       if(typeof CE_NOTIFY!=='undefined'){
         CE_NOTIFY.push({ toName:'Management Team', type:'urgent',
-          note:x.name+' has not clocked on by '+_ceMinsToHHMM(_ceMinsFromHHMM(CE_STD_HOURS.start)+CE_STD_HOURS.graceMin)+' (standard start '+CE_STD_HOURS.start+').',
+          note:x.name+' has not clocked on within 15 minutes of their shift start.',
           fromName:'CapEYE Attendance', priority:'High',
           link:'https://www.capeye.co.uk/staff-app.html' });
       }
@@ -4097,13 +4477,10 @@ function buildTeamBoard(){
       if(r.type==='on'){ if(!state[id].onAt || r.at<state[id].onAt) state[id].onAt=r.at; }
       else if(r.type==='off'){ if(!state[id].offAt || r.at>state[id].offAt) state[id].offAt=r.at; if(r.shiftStart && !state[id].onAt) state[id].onAt=r.shiftStart; }
     });
-    // Standard working day — every staff member defaults to these hours.
-    var START=CE_STD_HOURS.start, END=CE_STD_HOURS.end;
-    var graceMins=_ceMinsFromHHMM(START)+CE_STD_HOURS.graceMin; // 09:15 by default
+    // Working day is per-department (Sales 9–6, Workshop 9–5, …). The clock-on
+    // grace (must be on by start + 15 min) is common.
     var nowMins=today.getHours()*60+today.getMinutes();
-    var pastGrace=nowMins>graceMins;
     function fmt(ts){ return ts?new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''; }
-    function lateBy(onAt){ if(!onAt) return 0; var o=new Date(onAt); var m=o.getHours()*60+o.getMinutes(); return Math.max(0, m-graceMins); }
     // Build department groups from AC_STAFF
     var DEPT_ORDER=['Management','Sales','Advertising','Workshop','Valeting','Accounts'];
     var DEPT_META={Management:{i:'fa-user-tie',c:'#2f6cff'},Sales:{i:'fa-tags',c:'#e2231a'},Advertising:{i:'fa-bullhorn',c:'#ff6a2b'},Workshop:{i:'fa-wrench',c:'#6d3cff'},Valeting:{i:'fa-spray-can-sparkles',c:'#0d9488'},Accounts:{i:'fa-calculator',c:'#d9a200'}};
@@ -4111,11 +4488,14 @@ function buildTeamBoard(){
     (AC_STAFF||[]).forEach(function(s){
       if(s.role==='Test User'||s.id==='master'||s.archived) return;
       var dept=s.dept||'Other'; if(!groups[dept]) groups[dept]=[];
+      var hrs=ceHoursFor(dept);
+      var graceMins=_ceMinsFromHHMM(hrs.start)+hrs.graceMin;   // e.g. 09:15
+      var pastGrace=nowMins>graceMins;
       var st=state[s.id]||{}; var on=!!(st.onAt && !st.offAt); var off=!!(st.offAt);
-      var late=lateBy(st.onAt); // minutes late (0 = on time)
-      // "Not in" after the 9:15 grace with no clock-on = flag to management.
+      var late=(function(onAt){ if(!onAt) return 0; var o=new Date(onAt); var m=o.getHours()*60+o.getMinutes(); return Math.max(0, m-graceMins); })(st.onAt);
+      // "Not in" after this department's grace with no clock-on = flag to management.
       var notInLate = (!st.onAt && pastGrace);
-      groups[dept].push({name:s.name, role:s.role, dept:dept, on:on, off:off, onAt:st.onAt||null, offAt:st.offAt||null, late:late, notInLate:notInLate});
+      groups[dept].push({name:s.name, role:s.role, dept:dept, on:on, off:off, onAt:st.onAt||null, offAt:st.offAt||null, late:late, notInLate:notInLate, start:hrs.start, end:hrs.end});
       totalCount++; if(on) inCount++;
       if(dept!=='Management' && (notInLate || (late>0 && st.onAt))) lateOrAbsent.push({name:s.name, notIn:notInLate, lateMin:late});
     });
@@ -4124,9 +4504,9 @@ function buildTeamBoard(){
     if(sum) sum.innerHTML=
       '<div style="flex:1;background:#fff;border:1px solid var(--border);border-top:3px solid #16a34a;border-radius:14px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#16a34a;line-height:1">'+inCount+'</div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">On site</div></div>'+
       '<div style="flex:1;background:#fff;border:1px solid var(--border);border-top:3px solid #94a3b8;border-radius:14px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#64748b;line-height:1">'+(totalCount-inCount)+'</div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Not in</div></div>';
-    // Standard-hours strip
+    // Standard-hours strip (per-department)
     var hoursStrip=document.getElementById('teamHours');
-    if(hoursStrip) hoursStrip.innerHTML='<i class="fas fa-clock" style="margin-right:6px"></i>Standard hours <b>'+START+'–'+END+'</b> · must clock on by <b>'+_ceMinsToHHMM(graceMins)+'</b>';
+    if(hoursStrip) hoursStrip.innerHTML='<i class="fas fa-clock" style="margin-right:6px"></i>Hours — Sales <b>'+ceHoursFor('Sales').start+'–'+ceHoursFor('Sales').end+'</b>, Workshop <b>'+ceHoursFor('Workshop').start+'–'+ceHoursFor('Workshop').end+'</b> · must clock on within 15 min of start';
     // Manager alert banner for anyone late / not in (shown to full-access users).
     var alertHost=document.getElementById('teamLateAlert');
     if(alertHost){
@@ -4138,8 +4518,8 @@ function buildTeamBoard(){
           '<ul style="margin:0;padding-left:20px;font-size:13px;color:#7f1d1d">'+lines+'</ul></div>';
       } else { alertHost.style.display='none'; alertHost.innerHTML=''; }
     }
-    // Fire the manager notification (once per staff per day), only after 9:15.
-    if(pastGrace) _ceLateSweepNotify(lateOrAbsent, todayStr);
+    // Fire the manager notification (once per staff per day) for anyone flagged.
+    if(lateOrAbsent.length) _ceLateSweepNotify(lateOrAbsent, todayStr);
     // Render groups (depts with someone in first, in preferred order)
     var html='';
     var order=DEPT_ORDER.filter(function(d){return groups[d];}).concat(Object.keys(groups).filter(function(d){return DEPT_ORDER.indexOf(d)<0;}));
@@ -4166,9 +4546,9 @@ function buildTeamBoard(){
           dot='#94a3b8'; statusColor='#64748b'; statusTxt='Clocked off';
           timesTxt='On '+fmt(p.onAt)+' · Off '+fmt(p.offAt);
         } else if(p.notInLate){
-          dot='#dc2626'; statusColor='#dc2626'; statusTxt='Not in (late)'; timesTxt='Due '+START;
+          dot='#dc2626'; statusColor='#dc2626'; statusTxt='Not in (late)'; timesTxt='Due '+p.start;
         } else {
-          dot='#cbd5e1'; statusColor='#94a3b8'; statusTxt='Not in yet'; timesTxt='Due '+START;
+          dot='#cbd5e1'; statusColor='#94a3b8'; statusTxt='Not in yet'; timesTxt='Due '+p.start;
         }
         html+='<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid #f1f5f9">'+
           '<span style="width:9px;height:9px;border-radius:50%;background:'+dot+';flex:none'+(p.on?';box-shadow:0 0 0 3px #bbf7d060':'')+'"></span>'+
@@ -4325,7 +4705,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=Dec04h" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=Dec04i" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -4391,7 +4771,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04h';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04i';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4425,7 +4805,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04h';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04i';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4516,7 +4896,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Dec04h';   // bump each release
+var CE_APP_VERSION = 'Dec04i';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -4586,6 +4966,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Dec04h"></script>
+  <script src="ace-qr.js?v=Dec04i"></script>
 </body>
 </html>

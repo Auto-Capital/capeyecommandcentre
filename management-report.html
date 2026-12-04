@@ -2,7 +2,7 @@
 <!-- CapEYE Auto Capital — Daily MANAGEMENT REPORT.
      Branded, printable management summary with a password gate (managers only):
      financial position, stock & pipeline, staff attendance & productivity, a
-     written business overview, and vehicles stuck 48h+. Dec04h. -->
+     written business overview, and vehicles stuck 48h+. Dec04i. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -108,7 +108,7 @@
 
   <!-- ── PASSWORD GATE (managers only, 2323) ── -->
   <div id="gate">
-    <img src="capeye-eye.png?v=Dec04h" alt="CapEYE">
+    <img src="capeye-eye.png?v=Dec04i" alt="CapEYE">
     <div class="g-title">Management Report</div>
     <div class="g-sub">Enter the manager passcode to view</div>
     <input id="gatePin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off"
@@ -118,7 +118,7 @@
   </div>
 
   <div class="top"><div class="top-in">
-    <div class="mark"><img src="capeye-eye.png?v=Dec04h" alt="CapEYE"></div>
+    <div class="mark"><img src="capeye-eye.png?v=Dec04i" alt="CapEYE"></div>
     <div>
       <div class="t-title"><span class="cap">Cap</span><span class="eye">EYE</span> Management Report</div>
       <div class="t-sub">Auto Capital · The Van Centre</div>
@@ -133,7 +133,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="ac-data.js?v=Dec04h"></script>
+<script src="ac-data.js?v=Dec04i"></script>
 <script>
 /* ── PASSWORD GATE ── */
 var GATE_PIN='2323';
@@ -398,7 +398,7 @@ function build(){
     '</div>';
 
   /* ── CHARTS: stage + age ── */
-  var stageSegs=STAGES.filter(function(s){return s.name!=='Sold';}).map(function(s){ return {label:s.name,value:byStage[s.name]||0,color:s.color}; });
+  var stageSegs=STAGES.filter(function(s){return s.name!=='Sold';}).map(function(s){ return {label:((typeof ceStageLabel==='function')?ceStageLabel(s.name):s.name),value:byStage[s.name]||0,color:s.color}; });
   html+='<div class="band">Stock Analysis</div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="chart-grid">'+
       '<div class="sec"><div class="sec-h"><i class="fas fa-layer-group"></i> By preparation stage</div>'+

@@ -5889,6 +5889,15 @@ const AC_WORKFLOW_STAGES = [
 //  - "Sold" is the final tick-only stage (no handover); then the vehicle is
 //    in inventory filterable by status = Sold.
 
+// ── STAGE DISPLAY LABELS ───────────────────────────────────────────────
+// The INTERNAL stage key stays "Prep for Sale" (used in data, Firestore
+// workflowStage, handover maps and existing vehicle records) so nothing
+// in-flight breaks. ceStageLabel() is what the user SEES — "Prep for Sale"
+// is shown everywhere as "Advertising". Add more remaps here if ever needed.
+var CE_STAGE_LABELS = { 'Prep for Sale':'Advertising' };
+function ceStageLabel(name){ return (name && CE_STAGE_LABELS[name]) ? CE_STAGE_LABELS[name] : (name||''); }
+try { if (typeof window!=='undefined'){ window.CE_STAGE_LABELS=CE_STAGE_LABELS; window.ceStageLabel=ceStageLabel; } } catch(e){}
+
 const AA_INSPECTION_CHECKLIST = {
   "Exterior Condition": ["Bonnet","Front Bumper Grille","Front Panel","Nearside Front Wing","Nearside Front Door","Nearside Rear Wing","Offside Front Wing","Offside Front Door","Offside Rear Wing","Rear Bumper","Rear Panel","Tailgate/Boot","Roof","Glass","Body Damage","Body Panels","Bonnet Catch","Bonnet Hinges","Exterior Trim/Grille","Fuel Filler/Cover/Cap","Bumpers/Number Plates"],
   "Engine": ["Coolant Level/Condition","Coolant Leaks","Turbo/Supercharger","Clutch Fluid","Fuel Pump/Pipes","Antifreeze","Brake Fluid","Engine Oil Level","Cold Starting","Hoses/Pipes","External Leak (Upper Engine)","Auxiliary Belt","Engine Mountings","Noise Level (Cold)","Fuel Injection","Excess Fumes/Smoke"],

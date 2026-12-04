@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Dec04h — Keys</title>
+<title>CapEye Dec04i — Keys</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -372,7 +372,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04h">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04i">
 </head>
 <body>
 <nav class="nav">
@@ -534,7 +534,7 @@ function fmtDur(h){if(h<1)return'Just now';if(h<24)return h+'h';const d=Math.flo
 
 // ── INIT ─────────────────────────────────────────────────────────
 document.getElementById('lastUpdate').textContent = 'Data from '+DATA_DATE;
-document.addEventListener("DOMContentLoaded", function(){ buildKPIs(); buildTabs(); buildAlertBanner(); render(); });
+document.addEventListener("DOMContentLoaded", function(){ try{ _loadKeysData(); }catch(e){} buildKPIs(); buildTabs(); buildAlertBanner(); render(); });
 
 function buildKPIs(){
   const out=keys.filter(k=>k.status==='Out');
@@ -752,9 +752,28 @@ function processFiles(files){
     reader.onload=e=>{
       importCSV(e.target.result,file.name);
       done++;
-      if(done===files.length){buildKPIs();buildTabs();buildAlertBanner();render();showToast('✓ Data updated from '+done+' file'+(done>1?'s':''));}
+      if(done===files.length){ _saveKeysData(); buildKPIs();buildTabs();buildAlertBanner();render();showToast('✓ Data updated from '+done+' file'+(done>1?'s':''));}
     };reader.readAsText(file);
   });
+}
+// Persist the imported eTrack data so it survives a reload (and record the
+// import time for the "last import" badge).
+function _saveKeysData(){
+  try {
+    localStorage.setItem('ce_keys_data', JSON.stringify({keys:keys, staff:staff, audit:audit}));
+    localStorage.setItem('ac_import_etrack_ts', String(Date.now()));
+    localStorage.setItem('ce_last_import_etrack', String(Date.now()));
+  } catch(e){}
+}
+function _loadKeysData(){
+  try {
+    var saved=JSON.parse(localStorage.getItem('ce_keys_data')||'null');
+    if(saved && Array.isArray(saved.keys) && saved.keys.length){
+      keys = saved.keys;
+      if(Array.isArray(saved.staff)) staff = saved.staff;
+      if(Array.isArray(saved.audit)) audit = saved.audit;
+    }
+  } catch(e){}
 }
 
 function parseCSV(text){
@@ -813,10 +832,10 @@ function doLogout(){window.location.href='./login.html';}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04h"></script>
-<script src="ac-data.js?v=Dec04h"></script>
-<script src="firebase-init.js?v=Dec04h"></script>
-<script src="jobs-sync.js?v=Dec04h"></script>
+<script src="firebase-config.js?v=Dec04i"></script>
+<script src="ac-data.js?v=Dec04i"></script>
+<script src="firebase-init.js?v=Dec04i"></script>
+<script src="jobs-sync.js?v=Dec04i"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -833,8 +852,8 @@ function doLogout(){window.location.href='./login.html';}
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04h"></script>
-<script src="notifications-sync.js?v=Dec04h"></script>
+<script src="notifications.js?v=Dec04i"></script>
+<script src="notifications-sync.js?v=Dec04i"></script>
 <script>
 // Last import badge
 (function(){
@@ -926,6 +945,6 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04h"></script>
+<script src="mobile-menu.js?v=Dec04i"></script>
 </body>
 </html>

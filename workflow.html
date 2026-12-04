@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Dec04h — Workflow</title>
+<title>CapEye Dec04i — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04h"></script>
-<script src="ac-data.js?v=Dec04h"></script>
-<script src="firebase-init.js?v=Dec04h"></script>
-<script src="jobs-sync.js?v=Dec04h"></script>
-<script src="live-sync.js?v=Dec04h"></script>
+<script src="firebase-config.js?v=Dec04i"></script>
+<script src="ac-data.js?v=Dec04i"></script>
+<script src="firebase-init.js?v=Dec04i"></script>
+<script src="jobs-sync.js?v=Dec04i"></script>
+<script src="live-sync.js?v=Dec04i"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04h"></script>
-<script src="notifications-sync.js?v=Dec04h"></script>
+<script src="notifications.js?v=Dec04i"></script>
+<script src="notifications-sync.js?v=Dec04i"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -370,7 +370,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04h">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04i">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -571,7 +571,7 @@ input, select, textarea {
       </div>
       <div style="font-size:20px;font-weight:800;color:var(--navy);margin-bottom:6px">Ready for Sale</div>
       <div id="readyModalReg" style="font-family:'IBM Plex Mono',monospace;font-weight:700;background:#f5c518;color:#000;display:inline-block;padding:3px 10px;border-radius:5px;margin-bottom:12px"></div>
-      <div style="font-size:14px;color:var(--ink3);line-height:1.5;margin-bottom:22px">Prep for Sale is complete. This vehicle now shows in <b>Inventory</b> and on the <b>Dashboard</b>, and can be sold from the Sales app.</div>
+      <div style="font-size:14px;color:var(--ink3);line-height:1.5;margin-bottom:22px">Advertising is complete. This vehicle now shows in <b>Inventory</b> and on the <b>Dashboard</b>, and can be sold from the Sales app.</div>
       <div style="display:flex;gap:10px;justify-content:center">
         <button class="btn btn-ghost" onclick="closeModal('readyModal')">Stay here</button>
         <button class="btn btn-navy" onclick="location.href='inventory.html?status=Ready%20for%20Sale'"><i class="fas fa-car"></i> See in Inventory</button>
@@ -703,7 +703,7 @@ function init() {
   const sf = document.getElementById('pipeStageFilter');
   AC_WORKFLOW_STAGES.forEach(s => {
     const o = document.createElement('option');
-    o.value = s.name; o.textContent = s.name; sf.appendChild(o);
+    o.value = s.name; o.textContent = (typeof ceStageLabel==='function')?ceStageLabel(s.name):s.name; sf.appendChild(o);
   });
   // Check URL param
   const params = new URLSearchParams(window.location.search);
@@ -723,7 +723,7 @@ function buildKPIs() {
   const kpis = [
     {v:v.filter(x=>x.status==='In Stock').length, l:'In Stock', c:'#3b82f6', link:'inventory.html?filter=instock'},
     {v:v.filter(x=>isReadyForSaleWF(x.stockNo)).length, l:'Ready for Sale', c:'#0891b2', link:'inventory.html?filter=ready'},
-    {v:v.filter(x=>x.workflowStage==='Prep for Sale').length, l:'Prep for Sale', c:'#8b5cf6', link:'inventory.html?filter=prep'},
+    {v:v.filter(x=>x.workflowStage==='Prep for Sale').length, l:'Advertising', c:'#8b5cf6', link:'inventory.html?filter=prep'},
     {v:v.filter(x=>x.status==='Sold').length, l:'Sold', c:'#64748b', link:'inventory.html?filter=sold'},
     {v:v.filter(x=>isOverdue(x)).length, l:'Overdue', c:'#ef4444', link:'inventory.html?filter=overdue'},
     {v:v.filter(x=>x.urgent).length, l:'Urgent', c:'#C8102E', link:'inventory.html?filter=urgent'},
@@ -805,7 +805,7 @@ function buildMyQueue() {
     `<div onclick="loadVehicle('${v.stockNo}')" style="background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;min-width:160px;transition:border-color .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'">
       <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px;display:inline-block;margin-bottom:4px">${v.registration}</div>
       <div style="font-size:12px;font-weight:600;color:var(--ink)">${v.make} ${v.model}</div>
-      <div style="font-size:11px;color:var(--ink3)">${v.workflowStage}</div>
+      <div style="font-size:11px;color:var(--ink3)">${(typeof ceStageLabel==='function')?ceStageLabel(v.workflowStage):v.workflowStage}</div>
       ${v.urgent?'<div style="font-size:10px;font-weight:700;color:var(--red);margin-top:2px">🔥 URGENT</div>':''}
     </div>`
   ).join('');
@@ -1086,7 +1086,7 @@ function showStageForm(idx) {
   const stage = AC_WORKFLOW_STAGES[idx];
   document.getElementById('stageForm').style.display = 'block';
   document.getElementById('formStageNum').textContent = 'STAGE '+(idx+1)+' OF '+AC_WORKFLOW_STAGES.length+' — '+stage.dept.toUpperCase();
-  document.getElementById('formStageName').textContent = stage.name+(stage.optional?' (Optional)':'');
+  document.getElementById('formStageName').textContent = ((typeof ceStageLabel==='function')?ceStageLabel(stage.name):stage.name)+(stage.optional?' (Optional)':'');
   const wf   = getWorkflow(currentVehicle.stockNo);
   const data = wf[stage.id]||{};
   document.getElementById('stageFormBody').innerHTML = buildForm(stage, data);
@@ -2074,7 +2074,7 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04h"></script>
-  <script src="ace-widget.js?v=Dec04h"></script>
+<script src="mobile-menu.js?v=Dec04i"></script>
+  <script src="ace-widget.js?v=Dec04i"></script>
 </body>
 </html>

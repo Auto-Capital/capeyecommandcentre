@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- CapEYE Price Check — enter a registration (auto-fills from stock where known),
      then open pre-filled searches on the main UK marketplaces for similar vehicles
-     and compare your price against what's advertised. Free, no paid API. Dec04h. -->
+     and compare your price against what's advertised. Free, no paid API. Dec04i. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -56,7 +56,7 @@
 </head>
 <body>
   <div class="top"><div class="top-in">
-    <div class="mark"><img src="capeye-eye.png?v=Dec04h" alt="CapEYE"></div>
+    <div class="mark"><img src="capeye-eye.png?v=Dec04i" alt="CapEYE"></div>
     <div>
       <div class="t-title"><span>Cap</span><span class="eye">EYE</span> Price Check</div>
       <div class="t-sub">Auto Capital · Compare your price against the market</div>
@@ -112,14 +112,30 @@
     </div>
   </div>
 
-<script src="ac-data.js?v=Dec04h"></script>
+<script src="ac-data.js?v=Dec04i"></script>
 <script>
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
 function titleCase(s){ return String(s||'').toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase();}); }
 function yearFromRegDate(rd){ var m=String(rd||'').match(/(\d{4})/); return m?m[1]:''; }
 
-// ── Look up a reg in the stock data ──
+// ── DVLA lookup (via proxy) ──
+// DVLA's free API needs a server-side key, so we call a small proxy (the same
+// Cloudflare Worker the app uses). Paste its URL here after deploying.
+var CE_DVLA_PROXY = 'https://capeye-dvla.YOUR-SUBDOMAIN.workers.dev';   // ← set after deploying the worker
+function _dvlaReady(){ return /^https?:\/\//.test(CE_DVLA_PROXY) && !/YOUR-SUBDOMAIN/.test(CE_DVLA_PROXY); }
+function dvlaLookup(reg, cb){
+  reg=(reg||'').toUpperCase().replace(/\s+/g,'');
+  if(!reg || !_dvlaReady()){ cb&&cb(null); return; }
+  try {
+    fetch(CE_DVLA_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({registrationNumber:reg})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ cb&&cb((j&&(j.make||j.registrationNumber))?j:null); })
+      .catch(function(){ cb&&cb(null); });
+  } catch(e){ cb&&cb(null); }
+}
+
+// ── Look up a reg in the stock data (+ DVLA) ──
 function _vehicles(){ try{ return (typeof getVehicles==='function')?getVehicles():(typeof AC_VEHICLES!=='undefined'?AC_VEHICLES:[]); }catch(e){ return (typeof AC_VEHICLES!=='undefined'?AC_VEHICLES:[]); } }
 function lookupReg(){
   var reg=($('reg').value||'').toUpperCase().replace(/\s/g,'');
@@ -136,6 +152,25 @@ function lookupReg(){
     var fm=$('foundMsg'); fm.innerHTML='<i class="fas fa-circle-check"></i> Found in stock: <b>'+esc(titleCase(v.make||'')+' '+titleCase(v.model||''))+'</b>'+(v.price?(' · our price <b>£'+Math.round(v.price).toLocaleString()+'</b>'):''); fm.style.display='block';
   } else {
     $('notFoundMsg').style.display='block';
+  }
+  // Enrich from DVLA (fills blanks it knows: make, year, fuel, colour; shows tax/MOT).
+  if(_dvlaReady()){
+    var fm2=$('foundMsg');
+    dvlaLookup(reg, function(info){
+      if(!info) return;
+      if(!$('make').value && info.make) $('make').value=titleCase(info.make);
+      if(!$('year').value && info.yearOfManufacture) $('year').value=info.yearOfManufacture;
+      if(info.fuelType){ var o=Array.from($('fuel').options).find(function(x){return x.value.toLowerCase()===String(info.fuelType).toLowerCase();}); if(o && !$('fuel').value) $('fuel').value=o.value; }
+      // Show a DVLA line with tax + MOT so the checker has the key facts.
+      var dv='<div style="margin-top:8px;font-size:12.5px;color:#334155"><b>DVLA:</b> '+
+        [info.make,info.colour,info.fuelType,info.yearOfManufacture].filter(Boolean).join(' · ')+
+        (info.taxStatus?(' · Tax: '+info.taxStatus):'')+(info.motStatus?(' · MOT: '+info.motStatus):'')+
+        (info.motExpiryDate?(' (to '+info.motExpiryDate+')'):'')+
+        '<br><span style="color:#64748b">DVLA doesn’t provide model or mileage — add those to sharpen the search.</span></div>';
+      if(fm2){ fm2.style.display='block'; if(!/DVLA:/.test(fm2.innerHTML)) fm2.innerHTML += dv; }
+      $('notFoundMsg').style.display='none';
+      buildMarkets();
+    });
   }
   buildMarkets(); recalc();
 }

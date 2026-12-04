@@ -129,6 +129,24 @@ var CE_JOBS = (function () {
     upsert(job);
   }
 
+  // Merge a patch into a job and sync it (used for pause/resume, photos, etc.).
+  function update(jobId, patch) {
+    var arr = _lsLoad();
+    var job = arr.find(function (j) { return j.id === jobId; });
+    if (!job) return null;
+    Object.keys(patch || {}).forEach(function (k) { job[k] = patch[k]; });
+    upsert(job);
+    return job;
+  }
+
+  // Pause a job with a mandatory reason; resume clears the pause.
+  function pause(jobId, reason, byName) {
+    return update(jobId, { paused: true, pausedAt: Date.now(), pausedBy: byName || '', pauseReason: reason || '' });
+  }
+  function resume(jobId, byName) {
+    return update(jobId, { paused: false, resumedAt: Date.now(), resumedBy: byName || '' });
+  }
+
   // All jobs (local cache). Use subscribe() for live.
   function all() { return _lsLoad(); }
 
@@ -205,6 +223,7 @@ var CE_JOBS = (function () {
   }
 
   return { upsert: upsert, assignFromHandover: assignFromHandover, complete: complete,
-           start: start, all: all, forStaff: forStaff, subscribe: subscribe,
+           start: start, update: update, pause: pause, resume: resume,
+           all: all, forStaff: forStaff, subscribe: subscribe,
            lastWriteStatus: lastWriteStatus, onWrite: onWrite };
 })();

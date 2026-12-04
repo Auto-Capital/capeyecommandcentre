@@ -87,6 +87,26 @@ var CE_NOTIFY = (function () {
     return recips.length;
   }
 
+  // Fire a device notification for a new item — works while the app is in the
+  // background or the phone is locked (so staff don't have to have it open).
+  // Full-closed push still needs FCM (see sw.js push handler + a sender).
+  var _seen = null;   // ids we've already alerted on (null = first load, don't alert)
+  function _deviceNotify(n){
+    try {
+      if (!('Notification' in self) && !(typeof Notification!=='undefined')) return;
+      if (typeof Notification==='undefined' || Notification.permission!=='granted') return;
+      var title = n.title || ('CapEYE — '+(n.stage||n.type||'Update'));
+      var body  = (n.reg?(n.reg+' · '):'') + (n.note || n.vehicle || '');
+      var url   = n.link || 'https://www.capeye.co.uk/staff-app.html';
+      if (navigator.serviceWorker && navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(reg){
+          reg.showNotification(title, { body:body, icon:'favicon.png', badge:'favicon.png',
+            data:url, vibrate:[200,100,200], tag:'capeye-'+(n.id||Date.now()), renotify:true });
+        }).catch(function(){ try { new Notification(title,{body:body}); } catch(e){} });
+      } else { try { new Notification(title,{body:body}); } catch(e){} }
+    } catch(e){}
+  }
+
   // Live subscription for ONE recipient id — keeps that person's bell current
   // across devices. Merges Firestore + any local-only items.
   function subscribe(uid, cb){
@@ -100,6 +120,17 @@ var CE_NOTIFY = (function () {
         // keep local-only (not yet synced) items
         _lsLoad(uid).forEach(function(n){ if(!ids[n.id]) server.push(n); });
         server.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+        // Alert on genuinely NEW, unread items — but not on the first load, and
+        // only when the app isn't in the foreground (so it reaches a locked phone).
+        try {
+          if (_seen===null){ _seen={}; server.forEach(function(n){ _seen[n.id]=1; }); }
+          else {
+            var foreground = (typeof document!=='undefined' && document.visibilityState==='visible');
+            server.forEach(function(n){
+              if (!_seen[n.id]){ _seen[n.id]=1; if (!n.read && !foreground) _deviceNotify(n); }
+            });
+          }
+        } catch(e){}
         _lsSave(uid, server);
         if (cb) cb(server);
       }, function(){ if (cb) cb(_lsLoad(uid)); });

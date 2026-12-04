@@ -8,30 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- ── MAINTENANCE SWITCH ───────────────────────────────────────────────
-     To put the WHOLE site into maintenance: upload a file named
-     "maintenance.flag" to the site root (any content).  Remove it to go live.
-     BYPASS (for testing while maintenance is on): open any page with ?keith in
-     the URL once (e.g. capeye.co.uk/staff-app.html?keith) — that device is then
-     let through for the rest of the session. Anyone already signed in as Keith
-     is also let through automatically. Everyone else sees the maintenance page. -->
-<script>
-(function(){
-  try {
-    if (location.pathname.indexOf('capeye-maintenance')>-1) return; // don't loop on the maint page
-    // Bypass: ?keith in the URL sets a session pass.
-    if (/[?&]keith\b/i.test(location.search)){ try{ sessionStorage.setItem('ce_maint_bypass','1'); }catch(e){} }
-    var bypass = false;
-    try { bypass = sessionStorage.getItem('ce_maint_bypass')==='1' || localStorage.getItem('ac_staff_id')==='keith'; } catch(e){}
-    if (bypass) return;
-    var xhr=new XMLHttpRequest();
-    xhr.open('HEAD','maintenance.flag?t='+Date.now(),false); // sync, runs before the page paints
-    xhr.send(null);
-    if (xhr.status>=200 && xhr.status<300){ location.replace('capeye-maintenance.html'); }
-  } catch(e){}
-})();
-</script>
-<title>CapEYE Dec04h — Dashboard</title>
+<title>CapEYE Dec04i — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -53,11 +30,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04h"></script>
-<script src="ac-data.js?v=Dec04h"></script>
-<script src="firebase-init.js?v=Dec04h"></script>
-<script src="jobs-sync.js?v=Dec04h"></script>
-<script src="live-sync.js?v=Dec04h"></script>
+<script src="firebase-config.js?v=Dec04i"></script>
+<script src="ac-data.js?v=Dec04i"></script>
+<script src="firebase-init.js?v=Dec04i"></script>
+<script src="jobs-sync.js?v=Dec04i"></script>
+<script src="live-sync.js?v=Dec04i"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -70,8 +47,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04h"></script>
-<script src="notifications-sync.js?v=Dec04h"></script>
+<script src="notifications.js?v=Dec04i"></script>
+<script src="notifications-sync.js?v=Dec04i"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -136,7 +113,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   /* Van photo behind the text, with a dark scrim on top so text stays legible */
   background:
     linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
-    url('banner-vans.png?v=Dec04h');
+    url('banner-vans.png?v=Dec04i');
   background-size:cover;
   background-position:center 35%;
   background-repeat:no-repeat;
@@ -285,7 +262,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04h">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04i">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -685,7 +662,7 @@ function buildDailyOverview(){
         return '<a href="vehicle-overview.html?reg='+encodeURIComponent((v.registration||'').trim())+'" style="display:flex;align-items:center;gap:10px;text-decoration:none">'+
           '<span style="font-family:\'IBM Plex Mono\',monospace;font-weight:700;background:#f5c518;color:#000;padding:2px 7px;border-radius:4px;font-size:12px">'+(v.registration||'')+'</span>'+
           '<span style="flex:1;font-size:12px;color:#1e293b">'+(v.make||'')+' '+(v.model||'')+'</span>'+
-          '<span style="font-size:11px;color:#9a3412;font-weight:700">'+v.workflowStage+' · '+d+'d</span></a>'; }).join('')+
+          '<span style="font-size:11px;color:#9a3412;font-weight:700">'+ceStageLabel(v.workflowStage)+' · '+d+'d</span></a>'; }).join('')+
       (stuck.length>8?'<div style="font-size:11px;color:#9a3412;margin-top:4px">…and '+(stuck.length-8)+' more</div>':'')+
       '</div></div>';
   } else {
@@ -1013,7 +990,7 @@ function buildToday() {
     return '<div class="today-item" onclick="location.href=\'workflow.html\'">' +
       (v.urgent?'<span class="urgent-badge">!</span>':'') +
       '<span class="today-reg">'+v.registration+'</span>' +
-      '<span class="today-stage" style="background:'+color+'">'+v.workflowStage+'</span>' +
+      '<span class="today-stage" style="background:'+color+'">'+ceStageLabel(v.workflowStage)+'</span>' +
       '<span class="today-who">'+(stage?stage.dept||stage.assignedTo:'—')+'</span>' +
       '<span class="today-days '+cls+'">'+days+'d</span></div>';
   }).join('') || '<div style="color:var(--ink3);font-size:12px;padding:16px 0">All vehicles up to date</div>';
@@ -1060,7 +1037,7 @@ function buildPipeline() {
   getLiveVehicles().forEach(function(v){ counts[v.workflowStage]=(counts[v.workflowStage]||0)+1; });
   var el = document.getElementById('pipeline');
   var segs = AC_WORKFLOW_STAGES.map(function(s){
-    return { label:s.name, value:counts[s.name]||0, color:s.color, link:'inventory.html?stage='+encodeURIComponent(s.name) };
+    return { label:ceStageLabel(s.name), value:counts[s.name]||0, color:s.color, link:'inventory.html?stage='+encodeURIComponent(s.name) };
   });
   var totalActive = segs.filter(function(s){return s.label!=='Sold';}).reduce(function(a,s){return a+s.value;},0);
   el.innerHTML = '<div style="display:flex;align-items:center;gap:16px;margin-top:6px">'+
@@ -1238,7 +1215,7 @@ function buildAlerts() {
   var alerts = [];
   _acBaseVehicles().forEach(function(v) {
     var days = getDaysInStage(v.stageStarted);
-    if (isOverdue(v)) alerts.push({color:'#ef4444',text:v.registration+' — '+v.workflowStage+' for '+days+' days',tag:'Overdue'});
+    if (isOverdue(v)) alerts.push({color:'#ef4444',text:v.registration+' — '+ceStageLabel(v.workflowStage)+' for '+days+' days',tag:'Overdue'});
     if (v.urgent) alerts.push({color:'#C8102E',text:v.registration+' — Marked URGENT',tag:'Urgent'});
     var mot = getMOTDaysLeft(v.mot);
     if (mot<=180&&mot>0) alerts.push({color:'#f59e0b',text:v.registration+' — MOT expires in '+mot+' days',tag:'MOT'});
@@ -1272,7 +1249,7 @@ function buildOverdue() {
     var days = getDaysInStage(v.stageStarted);
     return '<div onclick="location.href=\'workflow.html\'" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer">' +
       '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px">'+v.registration+'</span>' +
-      '<span style="font-size:11px;color:var(--ink2);flex:1">'+v.workflowStage+'</span>' +
+      '<span style="font-size:11px;color:var(--ink2);flex:1">'+ceStageLabel(v.workflowStage)+'</span>' +
       '<span style="font-size:10px;font-weight:700;color:#ef4444;background:#fff5f5;padding:2px 6px;border-radius:4px">'+days+'d</span></div>';
   }).join('');
 }
@@ -1395,7 +1372,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04h"></script>
+<script src="mobile-menu.js?v=Dec04i"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1452,6 +1429,6 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=Dec04h"></script>
+  <script src="ace-widget.js?v=Dec04i"></script>
 </body>
 </html>
