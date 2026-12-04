@@ -30,9 +30,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=Dec04c">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04c">
-<link rel="icon" type="image/png" href="favicon.png?v=Dec04c">
+<link rel="manifest" href="staff-manifest.json?v=Dec04e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04e">
+<link rel="icon" type="image/png" href="favicon.png?v=Dec04e">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -45,19 +45,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE Dec04c — Staff App</title>
+<title>CapEYE Dec04e — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04c"></script>
-<script src="./ac-data.js?v=Dec04c"></script>
-<script src="firebase-init.js?v=Dec04c"></script>
-<script src="jobs-sync.js?v=Dec04c"></script>
+<script src="firebase-config.js?v=Dec04e"></script>
+<script src="./ac-data.js?v=Dec04e"></script>
+<script src="firebase-init.js?v=Dec04e"></script>
+<script src="jobs-sync.js?v=Dec04e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04c"></script>
-<script src="notifications-sync.js?v=Dec04c"></script>
+<script src="notifications.js?v=Dec04e"></script>
+<script src="notifications-sync.js?v=Dec04e"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -237,7 +237,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=Dec04c" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=Dec04e" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -250,7 +250,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=Dec04c" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=Dec04e" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -283,7 +283,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04c" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=Dec04e" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -308,7 +308,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04c" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=Dec04e" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -347,7 +347,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=Dec04c" alt="CapEYE">
+      <img src="capeye-eye.png?v=Dec04e" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -1870,8 +1870,16 @@ var AC_DEFAULT_AI_KEY = 'AQ.Ab8RN6JKxj4jqDCD0sOgs4k52y5Mez4sobLyGNChZognlDqHyQ';
 function _acGetKey(){ try { return localStorage.getItem('ce_ai_key') || AC_DEFAULT_AI_KEY || ''; } catch(e){ return AC_DEFAULT_AI_KEY || ''; } }
 // Default ElevenLabs voice baked in (UK male) so ACE speaks with no setup.
 // A key/voice saved in ⚙ settings on a device overrides these (for rotating).
-var ACE_DEFAULT_TTS_KEY   = 'b78a86f5e122f320a5fca22cb45b93e5a0a47f1f2adb7a9d742ac2059398f77e';
+var ACE_DEFAULT_TTS_KEY   = 'sk_e7bd9da3b673cb34cc022ed1ab6b3cc20fa508653a669aca';
 var ACE_DEFAULT_TTS_VOICE = 'mlvXFS1MP5qndOFkWz1M';
+// One-time cleanup: clear any OLD cached ElevenLabs key/voice from a device that
+// tested an earlier build, so everyone picks up the current baked-in defaults.
+(function(){ try {
+  var ck=localStorage.getItem('ce_tts_key');
+  if(ck && ck.indexOf('sk_')!==0){ localStorage.removeItem('ce_tts_key'); }   // old non-sk_ key
+  var cv=localStorage.getItem('ce_tts_voice');
+  if(cv && cv!==ACE_DEFAULT_TTS_VOICE){ /* keep a deliberately-set voice */ }
+} catch(e){} })();
 function _acGetTTS(){ try { return { key:(localStorage.getItem('ce_tts_key')||ACE_DEFAULT_TTS_KEY), voice:(localStorage.getItem('ce_tts_voice')||ACE_DEFAULT_TTS_VOICE) }; } catch(e){ return {key:ACE_DEFAULT_TTS_KEY,voice:ACE_DEFAULT_TTS_VOICE}; } }
 
 // Turn a free-form question into a structured filter via Gemini. Returns a
@@ -1964,7 +1972,9 @@ function _acVoiceStatus(msg, kind){
 }
 // Default to the phone's built-in voice — it always works (no key, no credits,
 // no network). ElevenLabs is opt-in via Settings (ce_use_elevenlabs='1').
-function _acUseElevenLabs(){ try { return localStorage.getItem('ce_use_elevenlabs')==='1'; } catch(e){ return false; } }
+// ElevenLabs is now ON by default (plays even on silent switch). Staff can still
+// turn it off in Settings; only an explicit '0' disables it.
+function _acUseElevenLabs(){ try { var v=localStorage.getItem('ce_use_elevenlabs'); return v!=='0'; } catch(e){ return true; } }
 function _acSpeak(text, diag){
   if(!text) return;
   try { if('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e){}
@@ -2036,40 +2046,58 @@ function _acTestCamera(){
   navigator.mediaDevices.getUserMedia({video:true}).then(function(s){ try{ s.getTracks().forEach(function(t){t.stop();}); }catch(e){} _acSetTest('tCam',true,'Camera OK'); })
     .catch(function(err){ _acSetTest('tCam',false,'Camera blocked ('+(err&&err.name?err.name:'denied')+') — allow it in settings'); });
 }
+function _acIsIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }
+function _acIsStandalone(){ try{ return window.navigator.standalone===true || (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } }
 function _acTestNotif(){
-  if(!('Notification' in window)){ _acSetTest('tNotif',false,'Notifications not supported'); return; }
+  if(!('Notification' in window)){
+    // On iPhone/iPad, web notifications only work once the app is ADDED TO THE
+    // HOME SCREEN — they're never available in the browser tab. Explain that
+    // rather than showing a scary "not supported".
+    if(_acIsIOS() && !_acIsStandalone()){ _acSetTest('tNotif',true,'Add to Home Screen to enable (normal in Safari)'); }
+    else { _acSetTest('tNotif',false,'Notifications not supported on this device'); }
+    return;
+  }
   if(Notification.permission==='granted'){ _acSetTest('tNotif',true,'Notifications enabled'); return; }
-  if(Notification.permission==='denied'){ _acSetTest('tNotif',false,'Blocked — enable in settings'); return; }
-  Notification.requestPermission().then(function(p){ _acSetTest('tNotif', p==='granted', p==='granted'?'Notifications enabled':'Not enabled ('+p+')'); })
+  if(Notification.permission==='denied'){ _acSetTest('tNotif',false,'Blocked — enable in phone settings'); return; }
+  Notification.requestPermission().then(function(p){ _acSetTest('tNotif', p==='granted', p==='granted'?'Notifications enabled':(_acIsIOS()?'Add to Home Screen to enable':'Not enabled ('+p+')')); })
     .catch(function(){ _acSetTest('tNotif',false,'Could not request'); });
 }
 function _acTestVoiceCheck(){
   _acUnlockAudio(); _acVoiceOut=true;
   var tog=document.getElementById('acVoiceToggle'); if(tog){ tog.style.background='rgba(245,197,24,.9)'; tog.style.color='#001a4d'; tog.innerHTML='<i class="fas fa-volume-high"></i>'; }
   var spoke=false;
-  try {
-    if('speechSynthesis' in window){ var u=new SpeechSynthesisUtterance('Hello, this is ACE. Camera, notifications and voice test.'); u.lang='en-GB'; u.onstart=function(){ spoke=true; _acSetTest('tVoice',true,'Voice playing'); }; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }
-  } catch(e){}
-  // also fire the real ACE speak (ElevenLabs if enabled, else phone)
-  _acSpeak('Hello, this is ACE, your Auto Capital Expert. Camera, notifications and voice test complete.', true);
-  setTimeout(function(){ if(!spoke) _acSetTest('tVoice', true, 'Voice sent (check volume / silent switch)'); }, 1400);
+  var msg='Hello, this is ACE, your Auto Capital Expert. If you can hear me, your voice is working.';
+  // Speak via the browser voice directly, with an onStart that confirms audio.
+  var started=_acBrowserSpeak(msg, function(){ spoke=true; _acSetTest('tVoice',true,'Voice is working — you should hear ACE'); });
+  if(!started){ _acSetTest('tVoice',false,'Voice not available on this device'); return; }
+  // If ElevenLabs is enabled, that path runs too (phone voice is the fallback).
+  if(_acUseElevenLabs()){ try{ _acSpeak(msg, true); }catch(e){} }
+  // After a moment, if we never heard onStart, it's almost always the silent switch.
+  setTimeout(function(){ if(!spoke){ _acSetTest('tVoice', false, 'No sound — turn OFF the silent switch & turn volume up, then test again'); } }, 2200);
 }
 function _acCloseTest(){ var ov=document.getElementById('acTestOverlay'); if(ov) ov.style.display='none'; try{ if('speechSynthesis'in window) window.speechSynthesis.cancel(); }catch(e){} }
-function _acBrowserSpeak(text){
+function _acBrowserSpeak(text, onStart){
   try {
-    if(!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    if(!('speechSynthesis' in window)) { return false; }
+    var ss=window.speechSynthesis;
+    try{ ss.cancel(); }catch(e){}
+    try{ ss.resume(); }catch(e){}   // iOS can leave it paused
     function go(){
-      var u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=1.02;
-      var vs=window.speechSynthesis.getVoices()||[];
+      var u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=1.02; u.volume=1; u.pitch=1;
+      var vs=ss.getVoices()||[];
       var gb=vs.find(function(v){return /en-GB/i.test(v.lang);})||vs.find(function(v){return /^en/i.test(v.lang);});
       if(gb)u.voice=gb;
-      window.speechSynthesis.speak(u);
+      if(onStart) u.onstart=onStart;
+      try{ ss.resume(); }catch(e){}
+      ss.speak(u);
+      // iOS Safari sometimes needs a nudge to actually start
+      setTimeout(function(){ try{ ss.resume(); }catch(e){} }, 120);
     }
     // iOS/Safari loads voices async — if none yet, wait once for them.
-    if((window.speechSynthesis.getVoices()||[]).length){ go(); }
-    else { window.speechSynthesis.onvoiceschanged=function(){ window.speechSynthesis.onvoiceschanged=null; go(); }; setTimeout(go,250); }
-  } catch(e){}
+    if((ss.getVoices()||[]).length){ go(); }
+    else { ss.onvoiceschanged=function(){ ss.onvoiceschanged=null; go(); }; setTimeout(go,250); }
+    return true;
+  } catch(e){ return false; }
 }
 
 // Toggle ACE reading answers aloud on/off.
@@ -2402,7 +2430,7 @@ function acOpenSettings(){
     '<input id="acSetVoice" value="'+(t.voice||'')+'" placeholder="paste Voice ID" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;font-size:13px;margin-bottom:12px">'+
     '<label style="display:flex;align-items:center;gap:9px;background:#f8fafc;border:1px solid #e4e7ec;border-radius:10px;padding:11px 12px;margin-bottom:12px;cursor:pointer">'+
       '<input type="checkbox" id="acSetUseEL" '+(_acUseElevenLabs()?'checked':'')+' style="width:18px;height:18px;flex:none">'+
-      '<span style="font-size:12.5px;color:#334155;font-weight:600">Use ElevenLabs voice<br><span style="font-weight:400;color:#94a3b8;font-size:11px">Off = your phone\'s built-in voice (always works). On = nicer voice, needs a valid key + credits.</span></span>'+
+      '<span style="font-size:12.5px;color:#334155;font-weight:600">Use ElevenLabs voice<br><span style="font-weight:400;color:#94a3b8;font-size:11px">Off = your phone\'s built-in voice (free, but silenced by the iPhone mute switch). On = nicer voice that plays even on silent — needs a valid key + credits.</span></span>'+
     '</label>'+
     '<button onclick="acSaveSettings()" style="width:100%;background:#0d9488;color:#fff;border:none;border-radius:10px;padding:12px;font-weight:800;cursor:pointer">Save settings</button>'+
     '<div style="font-size:11px;color:#94a3b8;margin-top:8px">Stored only on this device. ACE speaks with the phone voice by default; tick the box above only once the ElevenLabs key is confirmed working (use the Test button).</div>';
@@ -4030,7 +4058,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=Dec04c" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=Dec04e" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -4096,7 +4124,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04c';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04e';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4130,7 +4158,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04c';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04e';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4221,7 +4249,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Dec04c';   // bump each release
+var CE_APP_VERSION = 'Dec04e';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -4291,6 +4319,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Dec04c"></script>
+  <script src="ace-qr.js?v=Dec04e"></script>
 </body>
 </html>
