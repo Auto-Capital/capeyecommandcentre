@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- CapEYE Price Check — enter a registration (auto-fills from stock where known),
      then open pre-filled searches on the main UK marketplaces for similar vehicles
-     and compare your price against what's advertised. Free, no paid API. Dec04l. -->
+     and compare your price against what's advertised. Free, no paid API. Dec04n. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -56,7 +56,7 @@
 </head>
 <body>
   <div class="top"><div class="top-in">
-    <div class="mark"><img src="capeye-eye.png?v=Dec04l" alt="CapEYE"></div>
+    <div class="mark"><img src="capeye-eye.png?v=Dec04n" alt="CapEYE"></div>
     <div>
       <div class="t-title"><span>Cap</span><span class="eye">EYE</span> Price Check</div>
       <div class="t-sub">Auto Capital · Compare your price against the market</div>
@@ -93,10 +93,21 @@
       <div class="row"><label>Our price (£)</label><input id="ourPrice" placeholder="e.g. 18995" inputmode="numeric" oninput="recalc()"></div>
     </div>
 
-    <!-- STEP 2 — marketplaces -->
+    <!-- STEP 2 — auto market prices (Gemini web search) -->
     <div class="card">
-      <h2><i class="fas fa-globe"></i> 2. Check the market</h2>
-      <p class="lede">Each source below opens filtered to <b>HA7 1LE</b> and sorted <b>cheapest first</b>, so the cheapest matching vehicle is at the top. Note the prices you see, then fill them in below to compare.</p>
+      <h2><i class="fas fa-magnifying-glass-dollar"></i> 2. Market prices</h2>
+      <p class="lede">Enter a reg and look up — we search the web for current advertised prices near <b>HA7 1LE</b> and show them here. Indicative market prices, not every listing.</p>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+        <button class="btn blue" onclick="fetchMarketPrices()"><i class="fas fa-bolt"></i> Search prices</button>
+        <span class="muted" id="priceAutoHint" style="font-size:12px"></span>
+      </div>
+      <div id="priceResults"></div>
+    </div>
+
+    <!-- STEP 2b — marketplace links -->
+    <div class="card">
+      <h2><i class="fas fa-globe"></i> 3. Open the marketplaces</h2>
+      <p class="lede">Each source opens filtered to <b>HA7 1LE</b> and sorted <b>cheapest first</b>, so the cheapest matching vehicle is at the top.</p>
       <div class="markets" id="markets"></div>
       <div class="muted" style="margin-top:12px"><i class="fas fa-lightbulb"></i> Tip: look for the same make, model, year and roughly similar mileage. Ignore obvious outliers (damaged, export, trade).</div>
     </div>
@@ -112,7 +123,7 @@
     </div>
   </div>
 
-<script src="ac-data.js?v=Dec04l"></script>
+<script src="ac-data.js?v=Dec04n"></script>
 <script>
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
@@ -124,6 +135,67 @@ function yearFromRegDate(rd){ var m=String(rd||'').match(/(\d{4})/); return m?m[
 // Cloudflare Worker the app uses). Paste its URL here after deploying.
 var CE_DVLA_PROXY = 'https://capeye-dvla.ajaykawa71.workers.dev';   // Auto Capital DVLA proxy (Cloudflare Worker)
 function _dvlaReady(){ return /^https?:\/\//.test(CE_DVLA_PROXY) && !/YOUR-SUBDOMAIN/.test(CE_DVLA_PROXY); }
+
+// ── MARKET PRICE search (via Gemini worker) ──
+// Set this to the capeye-price Worker's URL after you deploy price-search-worker.js.
+var CE_PRICE_PROXY = 'https://capeye-price.ajaykawa71.workers.dev';   // Auto Capital market-price proxy (Gemini worker)
+function _priceReady(){ return /^https?:\/\//.test(CE_PRICE_PROXY) && !/YOUR-SUBDOMAIN/.test(CE_PRICE_PROXY); }
+
+// Fetch advertised market prices for the vehicle currently in the form.
+function fetchMarketPrices(){
+  var host=$('priceResults'); if(!host) return;
+  if(!_priceReady()){ host.innerHTML='<div class="muted" style="color:#b45309">The price search isn’t set up yet — deploy the price worker and set CE_PRICE_PROXY. Use the marketplace links below in the meantime.</div>'; return; }
+  var make=($('make').value||'').trim(), model=($('model').value||'').trim();
+  if(!make && !model){ host.innerHTML='<div class="muted">Enter a reg (or make &amp; model) first.</div>'; return; }
+  host.innerHTML='<div style="color:#2563eb;font-weight:700"><i class="fas fa-spinner fa-spin"></i> Searching the web for advertised prices… this can take a few seconds.</div>';
+  var payload={ make:make, model:model, year:($('year').value||'').trim(), fuel:($('fuel').value||'').trim(),
+    mileage:parseInt(String($('mileage').value||'').replace(/[^0-9]/g,''),10)||0, postcode:'HA7 1LE' };
+  fetch(CE_PRICE_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){ return r.json(); })
+    .then(function(j){ renderPriceResults(j); })
+    .catch(function(){ host.innerHTML='<div class="muted" style="color:#b45309">Couldn’t reach the price search — use the marketplace links below.</div>'; });
+}
+function renderPriceResults(j){
+  var host=$('priceResults'); if(!host) return;
+  var list=(j&&j.listings)||[];
+  if(!list.length){ host.innerHTML='<div class="muted">No live listings found'+((j&&j.note)?(' — '+esc(j.note)):'')+'. Try the marketplace links below.</div>'; return; }
+  var prices=list.map(function(l){return l.price;}).filter(function(n){return n>0;});
+  var lo=Math.min.apply(null,prices), hi=Math.max.apply(null,prices);
+  var avg=Math.round(prices.reduce(function(a,b){return a+b;},0)/prices.length);
+  var ours=parseFloat(String($('ourPrice').value).replace(/[^0-9.]/g,''))||0;
+  var tiles='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">'+
+    _tile('Cheapest','£'+lo.toLocaleString(),'#16a34a')+
+    _tile('Average','£'+avg.toLocaleString(),'#2563eb')+
+    _tile('Dearest','£'+hi.toLocaleString(),'#9a3412')+
+  '</div>';
+  var pos='';
+  if(ours>0){
+    var diff=ours-avg, pct=Math.round(diff/avg*100);
+    var c = pct<=-6?'#166534':(pct>=6?'#9a3412':'#1e40af');
+    var bg= pct<=-6?'#f0fdf4':(pct>=6?'#fff7ed':'#eff6ff');
+    pos='<div style="background:'+bg+';border:1px solid '+c+'33;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:'+c+';font-weight:700">Your price £'+ours.toLocaleString()+' is '+(diff>=0?'+':'')+'£'+Math.abs(diff).toLocaleString()+' ('+(pct>=0?'+':'')+pct+'%) vs the average — '+(pct<=-6?'below market, room to move up':(pct>=6?'above market, may be slow':'in line with the market'))+'.</div>';
+  }
+  var rows=list.map(function(l){
+    var sub=[l.location,(l.mileage?Number(l.mileage).toLocaleString()+' mi':'')].filter(Boolean).join(' · ');
+    var open=l.url?('<a href="'+l.url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700;white-space:nowrap">View <i class="fas fa-arrow-up-right-from-square" style="font-size:11px"></i></a>'):'';
+    return '<tr>'+
+      '<td style="padding:9px 11px;font-weight:800;color:#0f172a;border-bottom:1px solid #eef1f5;white-space:nowrap">£'+Number(l.price).toLocaleString()+'</td>'+
+      '<td style="padding:9px 11px;border-bottom:1px solid #eef1f5"><div style="font-size:13px;color:#1e293b">'+esc(l.title||l.source||'Listing')+'</div>'+(sub?'<div style="font-size:11px;color:#94a3b8">'+esc(sub)+'</div>':'')+'</td>'+
+      '<td style="padding:9px 11px;border-bottom:1px solid #eef1f5;font-size:12px;color:#64748b">'+esc(l.source||'')+'</td>'+
+      '<td style="padding:9px 11px;border-bottom:1px solid #eef1f5;text-align:right">'+open+'</td>'+
+    '</tr>';
+  }).join('');
+  host.innerHTML=tiles+pos+
+    '<table style="width:100%;border-collapse:collapse;border:1px solid #e4e7ec;border-radius:10px;overflow:hidden">'+
+      '<tr style="background:#f8fafc"><th style="padding:8px 11px;text-align:left;font-size:11px;color:#475569">Price</th><th style="padding:8px 11px;text-align:left;font-size:11px;color:#475569">Vehicle</th><th style="padding:8px 11px;text-align:left;font-size:11px;color:#475569">Source</th><th></th></tr>'+
+      rows+
+    '</table>'+
+    '<div class="muted" style="font-size:11px;margin-top:8px">'+(j.note?esc(j.note)+' · ':'')+'Indicative prices found by web search — verify the actual advert before relying on a figure.</div>';
+  try { var w=$('cmpRows'); if(w){ w.innerHTML=''; prices.slice(0,6).forEach(function(pr){ addCmp(pr); }); recalc(); } } catch(e){}
+}
+function _tile(lbl,val,col){
+  return '<div style="background:#fff;border:1px solid var(--border);border-top:3px solid '+col+';border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:'+col+';line-height:1">'+val+'</div><div style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-top:4px">'+lbl+'</div></div>';
+}
 function dvlaLookup(reg, cb){
   reg=(reg||'').toUpperCase().replace(/\s+/g,'');
   if(!reg || !_dvlaReady()){ cb&&cb(null); return; }
@@ -173,6 +245,13 @@ function lookupReg(){
     });
   }
   buildMarkets(); recalc();
+  // Auto-search advertised prices once we have something to search on.
+  if(_priceReady() && (($('make').value||'').trim() || ($('model').value||'').trim())){
+    var hint=$('priceAutoHint'); if(hint) hint.textContent='';
+    fetchMarketPrices();
+  } else {
+    var h2=$('priceAutoHint'); if(h2) h2.textContent = _priceReady()?'' : 'Price search not set up yet — using marketplace links below.';
+  }
 }
 
 // ── Build the pre-filled marketplace links ──

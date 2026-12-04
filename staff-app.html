@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=Dec04l">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04l">
-<link rel="icon" type="image/png" href="favicon.png?v=Dec04l">
+<link rel="manifest" href="staff-manifest.json?v=Dec04n">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04n">
+<link rel="icon" type="image/png" href="favicon.png?v=Dec04n">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -27,19 +27,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE Dec04l — Staff App</title>
+<title>CapEYE Dec04n — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04l"></script>
-<script src="./ac-data.js?v=Dec04l"></script>
-<script src="firebase-init.js?v=Dec04l"></script>
-<script src="jobs-sync.js?v=Dec04l"></script>
+<script src="firebase-config.js?v=Dec04n"></script>
+<script src="./ac-data.js?v=Dec04n"></script>
+<script src="firebase-init.js?v=Dec04n"></script>
+<script src="jobs-sync.js?v=Dec04n"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04l"></script>
-<script src="notifications-sync.js?v=Dec04l"></script>
+<script src="notifications.js?v=Dec04n"></script>
+<script src="notifications-sync.js?v=Dec04n"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -219,7 +219,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=Dec04l" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=Dec04n" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -232,7 +232,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=Dec04l" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=Dec04n" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -265,7 +265,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04l" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=Dec04n" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -290,7 +290,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04l" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=Dec04n" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -329,7 +329,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=Dec04l" alt="CapEYE">
+      <img src="capeye-eye.png?v=Dec04n" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -379,6 +379,10 @@ html,
           <button class="fn-card b-blue" onclick="openAnyDvlaCheck()">
             <span class="fn-ic" style="background:#e7eeff;color:#2f6cff"><i class="fas fa-id-card"></i></span>
             <span class="fn-lbl">DVLA Check</span>
+          </button>
+          <button class="fn-card b-teal" onclick="openPriceCheck()">
+            <span class="fn-ic" style="background:#e3f7f4;color:#16a34a"><i class="fas fa-magnifying-glass-dollar"></i></span>
+            <span class="fn-lbl">Price Check</span>
           </button>
           <button class="fn-card b-orange" id="fnNewTask" onclick="openNewTask()" style="display:none">
             <span class="fn-ic" style="background:#fff0e3;color:#ff6a2b"><i class="fas fa-plus"></i></span>
@@ -572,6 +576,12 @@ function getMyTasks(staffName) {
   (depts.length ? depts : ['']).forEach(function(d){
     CE_JOBS.forStaff(staffName, d, sees).forEach(function(j){ byId[j.id] = j; });
   });
+  // The sales documents team ALL get the "docs" handover jobs, by name — so the
+  // document task reaches Ibrahim, Moamel, Germaine and Haider even where their
+  // department alone wouldn't match it.
+  if (typeof CE_SALES_DOCS_TEAM!=='undefined' && CE_SALES_DOCS_TEAM.indexOf(staffName)>-1){
+    try { (CE_JOBS.all()||[]).forEach(function(j){ if(j.jobType==='docs' && j.status!=='done' && j.status!=='Done') byId[j.id]=j; }); } catch(e){}
+  }
   return Object.keys(byId).map(function(k){ return byId[k]; }).map(_ceJobToTask);
 }
 
@@ -1423,6 +1433,7 @@ function openVehicleInfo(reg){
         '<button onclick="appInspectReg(\''+(v.registration||reg)+'\')" style="flex:1;min-width:120px;background:#2f6cff;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-clipboard-check"></i> Intake</button>'+
         (canFull?'<button onclick="openNewTaskForReg(\''+(v.registration||reg)+'\')" style="flex:1;min-width:120px;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-plus"></i> Add task</button>':'')+
         (canFull?'<button onclick="openReassignForReg(\''+(v.registration||reg)+'\')" style="flex:1;min-width:120px;background:#6d3cff;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-people-arrows"></i> Reassign</button>':'')+
+        '<button onclick="openPriceCheck(\''+(v.registration||reg)+'\')" style="flex:1;min-width:120px;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-magnifying-glass-dollar"></i> Price check</button>'+
         '<button onclick="ceShowQR(\''+(v.registration||reg)+'\',{make:\''+(v.make||'').replace(/\x27/g,"")+'\',model:\''+(v.model||'').replace(/\x27/g,"")+'\'})" style="flex:1;min-width:110px;background:#f0fdfa;color:#0d9488;border:1px solid #0d9488;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-qrcode"></i> QR</button>'+
         '<a href="vehicle-history.html?reg='+encodeURIComponent(v.registration||reg)+(v.stockNo?('&stock='+encodeURIComponent(String(v.stockNo))):'')+'" target="_blank" style="flex:1;min-width:120px;text-align:center;background:#f8fafc;color:#475569;border:1px solid #e4e7ec;text-decoration:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700"><i class="fas fa-clock-rotate-left"></i> Full history</a>'+
       '</div>'+
@@ -2409,6 +2420,83 @@ function ceDvlaLookup(reg, cb){
       .catch(function(){ cb&&cb(null,'Couldn’t reach DVLA lookup'); });
   } catch(e){ cb&&cb(null,'Lookup failed'); }
 }
+
+// ── MARKET PRICE search (app) ──
+// Set to the capeye-price Worker's URL after deploying price-search-worker.js.
+var CE_PRICE_PROXY = 'https://capeye-price.ajaykawa71.workers.dev';   // Auto Capital market-price proxy (Gemini worker)
+function _cePriceReady(){ return /^https?:\/\//.test(CE_PRICE_PROXY) && !/YOUR-SUBDOMAIN/.test(CE_PRICE_PROXY); }
+function ceFetchPrices(veh, cb){
+  if(!_cePriceReady()){ cb&&cb(null,'Price search not set up'); return; }
+  var payload={ make:veh.make||'', model:veh.model||'', year:veh.year||'', fuel:veh.fuel||veh.fuelType||'',
+    mileage:parseInt(String(veh.mileage||'').replace(/[^0-9]/g,''),10)||0, postcode:'HA7 1LE' };
+  try {
+    fetch(CE_PRICE_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){ return r.json(); }).then(function(j){ cb&&cb(j); })
+      .catch(function(){ cb&&cb(null,'Couldn’t reach price search'); });
+  } catch(e){ cb&&cb(null,'Price search failed'); }
+}
+
+// Price check overlay on the app — reg → DVLA details → advertised prices.
+function openPriceCheck(prefillReg){
+  var ov=document.getElementById('appSaleOverlay');
+  ov.innerHTML=
+    '<div style="background:#414042;color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5">'+
+      '<span style="width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:17px"><i class="fas fa-magnifying-glass-dollar"></i></span>'+
+      '<div style="flex:1"><div style="font-family:\'Barlow Condensed\',sans-serif;font-size:22px;font-weight:800;line-height:1">Price check</div>'+
+        '<div style="font-size:12px;color:rgba(255,255,255,.65)">Advertised market prices · any vehicle</div></div>'+
+      '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;line-height:1">&times;</button>'+
+    '</div>'+
+    '<div style="padding:20px 18px 48px;max-width:560px;margin:0 auto">'+
+      '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">Registration</label>'+
+      '<div style="display:flex;gap:10px;margin-bottom:12px">'+
+        '<input id="pcReg" placeholder="e.g. AB75 XYZ" maxlength="9" autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key===\'Enter\')runPriceCheck()" style="flex:1;padding:14px 16px;border:2px solid #e2e6ed;border-radius:12px;font-size:18px;text-transform:uppercase;font-family:monospace;letter-spacing:1px;outline:none">'+
+        '<button onclick="runPriceCheck()" style="flex:none;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:0 18px;font-size:15px;font-weight:700;cursor:pointer">Check</button>'+
+      '</div>'+
+      '<div id="pcResult"></div>'+
+    '</div>';
+  ov.style.display='block';
+  var r=document.getElementById('pcReg'); if(r && prefillReg){ r.value=prefillReg.toUpperCase(); setTimeout(runPriceCheck,80); }
+  else setTimeout(function(){ if(r) r.focus(); },60);
+}
+function runPriceCheck(){
+  var reg=((document.getElementById('pcReg')||{}).value||'').toUpperCase().replace(/\s+/g,'');
+  var host=document.getElementById('pcResult'); if(!host) return;
+  if(!reg){ host.innerHTML='<div style="font-size:13px;color:#dc2626">Enter a registration.</div>'; return; }
+  if(!_cePriceReady()){ host.innerHTML='<div style="font-size:13px;color:#b45309">Price search isn’t set up on this device yet.</div>'; return; }
+  host.innerHTML='<div style="font-size:13px;color:#16a34a;font-weight:700"><i class="fas fa-spinner fa-spin"></i> Looking up the vehicle…</div>';
+  // Try our own stock first, else DVLA, to get make/model/year/fuel.
+  var v=vehicles.find(function(x){ return (x.registration||'').toUpperCase().replace(/\s+/g,'')===reg; });
+  function withVeh(veh){
+    host.innerHTML='<div style="font-size:13px;color:#16a34a;font-weight:700"><i class="fas fa-spinner fa-spin"></i> Searching the web for advertised prices…</div>';
+    ceFetchPrices(veh, function(j, err){ _renderPcResult(reg, veh, j, err); });
+  }
+  if(v && v.make){ withVeh(v); }
+  else { ceDvlaLookup(reg, function(info){ withVeh(info ? {registration:reg, make:info.make, model:(v&&v.model)||'', year:info.yearOfManufacture, fuel:info.fuelType} : {registration:reg, make:(v&&v.make)||'', model:(v&&v.model)||''}); }); }
+}
+function _renderPcResult(reg, veh, j, err){
+  var host=document.getElementById('pcResult'); if(!host) return;
+  var list=(j&&j.listings)||[];
+  var head='<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:7px 14px;border-radius:7px;font-size:17px">'+reg+'</span><div style="font-weight:800;font-size:15px;color:#1e293b">'+[veh.make,veh.model,veh.year].filter(Boolean).join(' ')+'</div></div>';
+  if(!list.length){ host.innerHTML=head+'<div style="font-size:13px;color:#64748b">No live listings found'+((j&&j.note)?(' — '+String(j.note).replace(/</g,'&lt;')):(err?(' — '+err):''))+'.</div>'; return; }
+  var prices=list.map(function(l){return l.price;}).filter(function(n){return n>0;});
+  var lo=Math.min.apply(null,prices), hi=Math.max.apply(null,prices), avg=Math.round(prices.reduce(function(a,b){return a+b;},0)/prices.length);
+  var tiles='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">'+
+    '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;text-align:center"><div style="font-size:17px;font-weight:800;color:#16a34a">£'+lo.toLocaleString()+'</div><div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">Cheapest</div></div>'+
+    '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px;text-align:center"><div style="font-size:17px;font-weight:800;color:#2563eb">£'+avg.toLocaleString()+'</div><div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">Average</div></div>'+
+    '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;text-align:center"><div style="font-size:17px;font-weight:800;color:#9a3412">£'+hi.toLocaleString()+'</div><div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">Dearest</div></div>'+
+  '</div>';
+  var rows=list.map(function(l){
+    var sub=[l.location,(l.mileage?Number(l.mileage).toLocaleString()+' mi':'')].filter(Boolean).join(' · ');
+    var open=l.url?('<a href="'+String(l.url).replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700;white-space:nowrap">View</a>'):'';
+    return '<tr><td style="padding:8px 10px;font-weight:800;color:#0f172a;border-top:1px solid #f1f5f9;white-space:nowrap">£'+Number(l.price).toLocaleString()+'</td>'+
+      '<td style="padding:8px 10px;border-top:1px solid #f1f5f9"><div style="font-size:12px;color:#1e293b">'+String(l.title||l.source||'Listing').replace(/</g,'&lt;')+'</div>'+(sub?'<div style="font-size:10px;color:#94a3b8">'+String(sub).replace(/</g,'&lt;')+'</div>':'')+'</td>'+
+      '<td style="padding:8px 10px;border-top:1px solid #f1f5f9;text-align:right">'+open+'</td></tr>';
+  }).join('');
+  host.innerHTML=head+tiles+
+    '<table style="width:100%;border-collapse:collapse;border:1px solid #e4e7ec;border-radius:10px;overflow:hidden"><tr style="background:#f8fafc"><th style="padding:7px 10px;text-align:left;font-size:10px;color:#475569">Price</th><th style="padding:7px 10px;text-align:left;font-size:10px;color:#475569">Vehicle</th><th></th></tr>'+rows+'</table>'+
+    '<div style="font-size:10px;color:#94a3b8;margin-top:6px">'+((j&&j.note)?String(j.note).replace(/</g,'&lt;')+' · ':'')+'Indicative prices from a web search — check the advert before relying on a figure.</div>';
+}
+
 function _acGetKey(){ try { return localStorage.getItem('ce_ai_key') || AC_DEFAULT_AI_KEY || ''; } catch(e){ return AC_DEFAULT_AI_KEY || ''; } }
 // Default ElevenLabs voice baked in (UK male) so ACE speaks with no setup.
 // A key/voice saved in ⚙ settings on a device overrides these (for rotating).
@@ -3361,6 +3449,9 @@ function openStageComplete(jobId, stockNo, stageName){
 // Managers who review a completed inspection and assign a technician to do the
 // repairs (they cover for each other). Any of them can action it.
 var CE_AUTHORISERS = ['David Lupu','Ibrahim Ata','Keith Hardy'];
+// The sales documents team — everyone who completes Part 2 (documents) after an
+// advertiser hands a vehicle to sales. The docs task goes to all of them.
+var CE_SALES_DOCS_TEAM = ['Ibrahim Ata','Moamel Al Ameri','Germaine Dua','Haider Ahmed'];
 function ceAmAuthoriser(){ return CE_AUTHORISERS.indexOf(currentStaff)>-1 || ceAmFull(); }
 
 // The pipeline order + which department each stage hands to.
@@ -3657,14 +3748,23 @@ function _doStageComplete(photos){
           priority:'Normal', vehicle:vlab
         }); } catch(e){}
       }
+      // Notify the whole sales documents team by name, so EVERY one of them
+      // (including Ibrahim, who sits in Management) gets the alert and can pick
+      // it up. The shared dept-Sales job above already shows on all their lists.
       if (typeof CE_NOTIFY!=='undefined'){
         try { CE_NOTIFY.push({ toName:'Sales Team', type:'handover', reg:(c.veh&&c.veh.registration)||'',
           vehicle:(c.veh?(c.veh.make+' '+c.veh.model):''), stage:'Prep for Sale — documents',
           fromName:currentStaff, note:'Advertising complete — documents needed to make Ready for Sale.',
           priority:'Normal', link:'https://www.capeye.co.uk/staff-app.html' }); } catch(e){}
+        CE_SALES_DOCS_TEAM.forEach(function(nm){
+          try { CE_NOTIFY.push({ toName:nm, type:'handover', reg:(c.veh&&c.veh.registration)||'',
+            vehicle:(c.veh?(c.veh.make+' '+c.veh.model):''), stage:'Prep for Sale — documents',
+            fromName:currentStaff, note:'Advertising complete on '+((c.veh&&c.veh.registration)||'this vehicle')+' — documents needed to make Ready for Sale.',
+            priority:'Normal', link:'https://www.capeye.co.uk/staff-app.html', _noManagers:true }); } catch(e){}
+        });
       }
       document.getElementById('appSaleOverlay').style.display='none'; _stageCtx=null;
-      showToast('✓ Advertising done → sent to Sales for documents');
+      showToast('✓ Advertising done → sent to Sales team for documents');
       buildTasks(); buildDash(); return;
     } else {
       // Sales finished the documents → vehicle is Ready for Sale.
@@ -4851,7 +4951,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=Dec04l" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=Dec04n" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -4917,7 +5017,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04l';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04n';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4951,7 +5051,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04l';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04n';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5042,7 +5142,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Dec04l';   // bump each release
+var CE_APP_VERSION = 'Dec04n';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -5112,6 +5212,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Dec04l"></script>
+  <script src="ace-qr.js?v=Dec04n"></script>
 </body>
 </html>
