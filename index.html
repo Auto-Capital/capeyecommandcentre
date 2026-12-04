@@ -31,7 +31,7 @@
   } catch(e){}
 })();
 </script>
-<title>CapEYE Dec04f — Dashboard</title>
+<title>CapEYE Dec04h — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -53,11 +53,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04f"></script>
-<script src="ac-data.js?v=Dec04f"></script>
-<script src="firebase-init.js?v=Dec04f"></script>
-<script src="jobs-sync.js?v=Dec04f"></script>
-<script src="live-sync.js?v=Dec04f"></script>
+<script src="firebase-config.js?v=Dec04h"></script>
+<script src="ac-data.js?v=Dec04h"></script>
+<script src="firebase-init.js?v=Dec04h"></script>
+<script src="jobs-sync.js?v=Dec04h"></script>
+<script src="live-sync.js?v=Dec04h"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -70,8 +70,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04f"></script>
-<script src="notifications-sync.js?v=Dec04f"></script>
+<script src="notifications.js?v=Dec04h"></script>
+<script src="notifications-sync.js?v=Dec04h"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -136,7 +136,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   /* Van photo behind the text, with a dark scrim on top so text stays legible */
   background:
     linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
-    url('banner-vans.png?v=Dec04f');
+    url('banner-vans.png?v=Dec04h');
   background-size:cover;
   background-position:center 35%;
   background-repeat:no-repeat;
@@ -285,7 +285,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04f">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04h">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -360,6 +360,10 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
     <a class="ql-btn" href="https://trade.hpi.co.uk/trade/preLogin.do" target="_blank">
       <div class="ql-icon" style="background:#1e3a5f"><i class="fas fa-search"></i></div>
       <span class="ql-label">HPI Check</span>
+    </a>
+    <a class="ql-btn" href="price-check.html">
+      <div class="ql-icon" style="background:#16a34a"><i class="fas fa-scale-balanced"></i></div>
+      <span class="ql-label">Price Check</span>
     </a>
     <a class="ql-btn" href="https://www.autocapital.co.uk/" target="_blank">
       <div class="ql-icon" style="background:#003DA5"><i class="fas fa-globe"></i></div>
@@ -470,6 +474,13 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
     <div class="card clickable" onclick="_cardGo(event,'staff-jobs.html')">
       <div class="card-h"><i class="fas fa-people-group" style="color:var(--navy)"></i> Department Workload <i class="fas fa-arrow-right card-go"></i></div>
       <div id="emp-chart" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:4px"></div>
+    </div>
+
+    <!-- COL 2 ROW 4: Vehicles by Location — full width, hover explains each location -->
+    <div class="card">
+      <div class="card-h"><i class="fas fa-location-dot" style="color:#0ea5e9"></i> Vehicles by Location
+        <span style="font-size:11px;color:var(--ink3);font-weight:500;margin-left:6px">hover a location for what it means</span></div>
+      <div id="location-chart"></div>
     </div>
 
     <!-- Hidden elements to keep JS working -->
@@ -602,6 +613,7 @@ function _ceRefreshDashboard() {
     buildPipeline();
     buildEmployeeChart();
     buildAgeChart();
+    buildLocationChart();
     buildAlerts();
     buildStockSummary();
     buildOverdue();
@@ -1110,6 +1122,90 @@ function buildAgeChart() {
   '</div>';
 }
 
+// ── VEHICLES BY LOCATION ──────────────────────────────────────────
+// Each location bucket carries a plain-English explanation shown on hover
+// (both on the pie slice and the legend row). "Reserved" is driven off status
+// rather than a physical location — a van due in stock but not here yet.
+var CE_LOCATION_BUCKETS = [
+  { key:'Reserved',        color:'#0ea5e9', match:null,
+    why:'Reserved — a vehicle due into stock but not physically here yet.' },
+  { key:'Stanmore Retail', color:'#003DA5', match:/stanmore retail|retail/i,
+    why:'Our main Stanmore retail site where ready vehicles are displayed.' },
+  { key:'Stanmore 2',      color:'#2563eb', match:/stanmore 2|stanmore two/i,
+    why:'The second Stanmore site — overflow and additional stock.' },
+  { key:'PDI / Prep',      color:'#f59e0b', match:/pdi|prep/i,
+    why:'Pre-delivery inspection & prep — being made ready for sale.' },
+  { key:'Workshop',        color:'#6d3cff', match:/workshop|bay/i,
+    why:'In the workshop for mechanical work, service or MOT.' },
+  { key:'Bodywork',        color:'#f97316', match:/bodywork|bodyshop|paint|dent/i,
+    why:'Having bodywork, paint or dent repairs done.' },
+  { key:'Valeting',        color:'#0d9488', match:/valet/i,
+    why:'Being cleaned and valeted before going on sale.' },
+  { key:'Main Yard',       color:'#64748b', match:/yard|main yard/i,
+    why:'Parked in the yard — on site but not yet allocated.' },
+  { key:'Showroom',        color:'#C8102E', match:/showroom/i,
+    why:'On display in the showroom.' },
+  { key:'External',        color:'#b45309', match:/external|off.?site|bps|garage/i,
+    why:'Off-site at an external supplier or garage for specialist work.' },
+  { key:'MOT Centre',      color:'#16a34a', match:/mot/i,
+    why:'At the MOT centre being tested.' },
+  { key:'Other',           color:'#94a3b8', match:/.*/,
+    why:'Location not recorded or not matching a known site.' }
+];
+function _ceLocBucket(v){
+  var status=(v.status||'')+'' , loc=(v.location||'')+'';
+  if (/reserved/i.test(status) || /reserved/i.test(loc)) return 'Reserved';
+  for (var i=1;i<CE_LOCATION_BUCKETS.length;i++){
+    var b=CE_LOCATION_BUCKETS[i];
+    if (b.match && b.match.source!=='.*' && b.match.test(loc)) return b.key;
+  }
+  return loc.trim()? 'Other' : 'Other';
+}
+function buildLocationChart(){
+  var el=document.getElementById('location-chart'); if(!el) return;
+  var vs = (typeof getLiveVehicles==='function'? getLiveVehicles() : _acBaseVehicles())
+    .filter(function(v){ return !/sold/i.test(v.status||''); });
+  var counts={}; vs.forEach(function(v){ var k=_ceLocBucket(v); counts[k]=(counts[k]||0)+1; });
+  var segs = CE_LOCATION_BUCKETS.map(function(b){
+    return { label:b.key, value:counts[b.key]||0, color:b.color, why:b.why,
+             link:'inventory.html?filter=instock' };
+  }).filter(function(s){ return s.value>0; });
+  var total = segs.reduce(function(a,s){ return a+s.value; },0);
+  // Donut with a per-slice hover title carrying the explanation.
+  var size=160, stroke=28, r=(size-stroke)/2, cx=size/2, cy=size/2, circ=2*Math.PI*r;
+  var off=0, t=total||1;
+  var arcs=segs.map(function(sg){
+    var len=((sg.value||0)/t)*circ, dash=len+' '+(circ-len);
+    var a='<circle r="'+r+'" cx="'+cx+'" cy="'+cy+'" fill="none" stroke="'+sg.color+'" stroke-width="'+stroke+'"'+
+      ' stroke-dasharray="'+dash+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+cx+' '+cy+')" style="cursor:help">'+
+      '<title>'+sg.label+' — '+sg.value+'\n'+sg.why+'</title></circle>';
+    off+=len; return a;
+  }).join('');
+  var donut='<svg viewBox="0 0 '+size+' '+size+'" style="width:'+size+'px;height:'+size+'px;display:block">'+
+    '<circle r="'+r+'" cx="'+cx+'" cy="'+cy+'" fill="none" stroke="#eef1f6" stroke-width="'+stroke+'"></circle>'+arcs+
+    '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" font-size="'+(size*0.26)+'" font-weight="800" fill="#0f172a" font-family="IBM Plex Sans,sans-serif">'+total+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+size*0.14)+'" text-anchor="middle" font-size="'+(size*0.08)+'" font-weight="700" fill="#94a3b8" font-family="IBM Plex Sans,sans-serif" letter-spacing="1">VEHICLES</text>'+
+  '</svg>';
+  // Legend — each row hoverable (title) AND tap-to-reveal the explanation.
+  var legend='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;flex:1">'+segs.map(function(s){
+    var safeWhy=(s.why||'').replace(/"/g,'&quot;');
+    return '<div title="'+safeWhy+'" onclick="_ceToggleLocWhy(this)" style="background:#f8f9fc;border:1px solid var(--border);border-radius:9px;padding:8px 10px;cursor:help">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<span style="width:10px;height:10px;border-radius:3px;background:'+s.color+';flex:none"></span>'+
+        '<span style="font-size:12px;font-weight:700;color:var(--ink2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+s.label+'</span>'+
+        '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;color:'+s.color+'">'+s.value+'</span>'+
+        '<i class="fas fa-circle-info" style="font-size:11px;color:#cbd5e1"></i>'+
+      '</div>'+
+      '<div class="loc-why" style="display:none;font-size:11px;color:var(--ink3);margin-top:5px;line-height:1.4">'+safeWhy+'</div>'+
+    '</div>';
+  }).join('')+'</div>';
+  el.innerHTML='<div style="display:flex;align-items:flex-start;gap:20px;margin-top:6px;flex-wrap:wrap">'+
+    '<div style="flex:none">'+donut+'</div>'+legend+'</div>';
+}
+function _ceToggleLocWhy(card){
+  var w=card.querySelector('.loc-why'); if(w) w.style.display=(w.style.display==='none'?'block':'none');
+}
+
 // ── STOCK SUMMARY ─────────────────────────────────────────────────
 function buildStockSummary() {
   var v = _acBaseVehicles();
@@ -1190,6 +1286,7 @@ document.addEventListener('DOMContentLoaded', function() {
   buildPipeline();
   buildEmployeeChart();
   buildAgeChart();
+  buildLocationChart();
   buildAlerts();
   buildStockSummary();
   buildOverdue();
@@ -1298,7 +1395,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04f"></script>
+<script src="mobile-menu.js?v=Dec04h"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1355,6 +1452,6 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=Dec04f"></script>
+  <script src="ace-widget.js?v=Dec04h"></script>
 </body>
 </html>

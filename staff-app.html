@@ -30,9 +30,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=Dec04f">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04f">
-<link rel="icon" type="image/png" href="favicon.png?v=Dec04f">
+<link rel="manifest" href="staff-manifest.json?v=Dec04h">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04h">
+<link rel="icon" type="image/png" href="favicon.png?v=Dec04h">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -45,19 +45,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE Dec04f — Staff App</title>
+<title>CapEYE Dec04h — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04f"></script>
-<script src="./ac-data.js?v=Dec04f"></script>
-<script src="firebase-init.js?v=Dec04f"></script>
-<script src="jobs-sync.js?v=Dec04f"></script>
+<script src="firebase-config.js?v=Dec04h"></script>
+<script src="./ac-data.js?v=Dec04h"></script>
+<script src="firebase-init.js?v=Dec04h"></script>
+<script src="jobs-sync.js?v=Dec04h"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04f"></script>
-<script src="notifications-sync.js?v=Dec04f"></script>
+<script src="notifications.js?v=Dec04h"></script>
+<script src="notifications-sync.js?v=Dec04h"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -237,7 +237,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=Dec04f" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=Dec04h" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -250,7 +250,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=Dec04f" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=Dec04h" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -283,7 +283,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04f" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=Dec04h" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -308,7 +308,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04f" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=Dec04h" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -347,7 +347,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=Dec04f" alt="CapEYE">
+      <img src="capeye-eye.png?v=Dec04h" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -492,7 +492,9 @@ html,
           <button onclick="buildTeamBoard()" title="Refresh" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:var(--on-dark);width:38px;height:38px;border-radius:10px;cursor:pointer"><i class="fas fa-rotate"></i></button>
         </div>
         <div id="teamDate" style="font-size:13px;color:var(--on-dark-muted);margin-bottom:14px"></div>
-        <div id="teamSummary" style="display:flex;gap:10px;margin-bottom:16px"></div>
+        <div id="teamSummary" style="display:flex;gap:10px;margin-bottom:12px"></div>
+        <div id="teamHours" style="font-size:12px;color:var(--on-dark-muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;margin-bottom:12px"></div>
+        <div id="teamLateAlert" style="display:none"></div>
         <div id="teamBoard"></div>
       </div>
     </div>
@@ -864,11 +866,21 @@ function prewarmWorkflows(done) {
   // 2) Live vehicle status (keyed by registration)
   FS.collection('vehicles').get()
     .then(function(snap){
+      var added=[]; try{ added=JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]'); }catch(e){}
+      var bakedRegs={}; try{ getVehicles().forEach(function(v){ bakedRegs[(v.registration||'').toUpperCase()]=1; }); }catch(e){}
+      var addedRegs={}; added.forEach(function(a){ addedRegs[(a.registration||a._id||'').toUpperCase()]=1; });
+      var changed=false;
       snap.forEach(function(d){
         var data = d.data() || {};
         var reg = (data.registration || d.id || '').toUpperCase();
-        if (reg) LIVE_VEH_STATUS[reg] = { status: data.status, workflowStage: data.workflowStage };
+        if (reg) LIVE_VEH_STATUS[reg] = { status: data.status, workflowStage: data.workflowStage, readyForSaleAt: data.readyForSaleAt };
+        // Make every in-stock reg findable from first load, not just via the
+        // live listener (which may lag or be blocked).
+        if (reg && !bakedRegs[reg] && !addedRegs[reg]) {
+          added.push(Object.assign({registration:reg}, data)); addedRegs[reg]=1; changed=true;
+        }
       });
+      if (changed){ try{ localStorage.setItem('ce_vehicle_additions', JSON.stringify(added)); }catch(e){} vehicles = buildAppVehicles(); }
       gotVeh = true; maybeDone();
     })
     .catch(function(e){ console.warn('[CapEye] prewarm vehicles failed', e); gotVeh = true; maybeDone(); });
@@ -888,8 +900,11 @@ function prewarmWorkflows(done) {
         var data = d.data() || {};
         var reg = (data.registration || d.id || '').toUpperCase();
         if (reg) LIVE_VEH_STATUS[reg] = { status: data.status, workflowStage: data.workflowStage, readyForSaleAt: data.readyForSaleAt };
-        // A vehicle added on the platform that we don't know about yet.
-        if (reg && !bakedRegs[reg] && !addedRegs[reg] && (data.make||data.model||data.stockNo)) {
+        // A vehicle in the cloud that the app doesn't know about yet — add it so
+        // EVERY registration in stock is findable here. We no longer require
+        // make/model/stockNo: a reg synced with only a status still gets added
+        // (otherwise it searches "not found" even though it's in stock).
+        if (reg && !bakedRegs[reg] && !addedRegs[reg]) {
           added.push(Object.assign({registration:reg}, data)); addedRegs[reg]=1; changed=true;
         }
       });
@@ -917,9 +932,49 @@ function launchApp() {
   initSigCanvas();
   // Hard gate: require Sign On before the app can be used.
   try { _applyGate(); } catch(e){}
+  // Attendance: check for anyone not clocked on by 9:15 and alert management.
+  // Runs shortly after launch and then every 10 min while the app is open, so
+  // the alert fires even if nobody opens the Who's In board.
+  setTimeout(function(){ try{ _ceAttendanceSweep(); }catch(e){} }, 6000);
+  if(!window._ceAttIv){ window._ceAttIv=setInterval(function(){ try{ _ceAttendanceSweep(); }catch(e){} }, 600000); }
   // Show a clear banner if the app couldn't connect to the server (so sync
   // problems are obvious rather than silent).
   setTimeout(showConnBanner, 1500);
+}
+
+// Headless attendance check (no UI needed). Reads today's shifts, finds any
+// non-manager not clocked on past the 9:15 grace, and notifies management once.
+function _ceAttendanceSweep(){
+  var now=new Date();
+  var graceMins=_ceMinsFromHHMM(CE_STD_HOURS.start)+CE_STD_HOURS.graceMin;
+  if((now.getHours()*60+now.getMinutes()) <= graceMins) return;   // too early
+  if(now.getHours()>=18) return;                                   // past the working day
+  var todayStr=now.toISOString().slice(0,10);
+  function run(events){
+    var onIds={};
+    events.forEach(function(r){
+      if(!r||!r.at) return;
+      var d=(r.date|| new Date(r.at).toISOString().slice(0,10)); if(d!==todayStr) return;
+      if(r.type==='on'){ var id=r.staffId||r.id||''; if(id) onIds[id]=1; }
+    });
+    var late=[];
+    (AC_STAFF||[]).forEach(function(s){
+      if(s.role==='Test User'||s.id==='master'||s.archived||s.dept==='Management') return;
+      if(!onIds[s.id]) late.push({name:s.name, notIn:true, lateMin:0});
+    });
+    _ceLateSweepNotify(late, todayStr);
+  }
+  try {
+    if(typeof firebase!=='undefined' && firebase.firestore){
+      var got=false;
+      firebase.firestore().collection('staff_shifts').get().then(function(snap){
+        var ev=[]; snap.forEach(function(d){ ev.push(d.data()||{}); }); got=true; run(ev);
+      }).catch(function(){ if(!got) run(_localShifts()); });
+      setTimeout(function(){ if(!got) run(_localShifts()); }, 4000);
+      return;
+    }
+  } catch(e){}
+  run(_localShifts());
 }
 
 // Test a REAL Firestore read. Retry a few times (first mobile read can be slow)
@@ -1097,10 +1152,12 @@ function openVehicleFinder(mode){
       '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;line-height:1">&times;</button>'+
     '</div>'+
     '<div style="padding:20px 18px 48px;max-width:640px;margin:0 auto">'+
-      // Search box with icon
+      // Search box with icon + camera (snap a photo of the plate)
       '<div style="position:relative;margin-bottom:6px">'+
         '<i class="fas fa-magnifying-glass" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px"></i>'+
-        '<input id="vf_search" oninput="vehicleFinderSearch(this.value)" placeholder="Start typing a reg…" autocomplete="off" style="width:100%;padding:16px 16px 16px 46px;border:2px solid #e2e6ed;border-radius:14px;font-size:18px;text-transform:uppercase;font-family:monospace;letter-spacing:1px;outline:none" onfocus="this.style.borderColor=\'#2f6cff\'" onblur="this.style.borderColor=\'#e2e6ed\'">'+
+        '<input id="vf_search" oninput="vehicleFinderSearch(this.value)" placeholder="Start typing a reg…" autocomplete="off" style="width:100%;padding:16px 58px 16px 46px;border:2px solid #e2e6ed;border-radius:14px;font-size:18px;text-transform:uppercase;font-family:monospace;letter-spacing:1px;outline:none" onfocus="this.style.borderColor=\'#2f6cff\'" onblur="this.style.borderColor=\'#e2e6ed\'">'+
+        '<button type="button" onclick="vfOpenPlateCamera()" title="Take a photo of the number plate" aria-label="Scan number plate" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;border-radius:11px;background:#2f6cff;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="fas fa-camera"></i></button>'+
+        '<input type="file" id="vf_plate_cam" accept="image/*" capture="environment" style="display:none" onchange="vfReadPlateFromFile(this.files&&this.files[0])">'+
       '</div>'+
       '<div id="vf_count" style="margin:8px 2px 0;font-size:13px;color:#94a3b8;font-weight:600"></div>'+
       '<div id="vf_results" style="margin-top:14px"></div>'+
@@ -1163,6 +1220,71 @@ function appInspectReg(reg){
 // Back-compat: the old entry points now open the unified finder.
 function appStartCompleteSale(){ openVehicleFinder('sale'); }
 function appSaleSearch(q){ vehicleFinderSearch(q); }
+
+// ── PLATE CAMERA (item: read a reg from a photo) ────────────────────────
+// Tapping the camera icon opens the device camera. We snap the plate, read it
+// with Gemini vision, and drop the reg into the search box. If AI isn't
+// available (no key / offline), the photo still opens so the user can read the
+// plate and type it — nothing breaks.
+function vfOpenPlateCamera(){
+  var inp=document.getElementById('vf_plate_cam');
+  if(inp){ try{ inp.value=''; }catch(e){} inp.click(); }
+}
+function _vfSetPlateStatus(msg, kind){
+  var c=document.getElementById('vf_count'); if(!c) return;
+  c.innerHTML = msg ? ('<span style="color:'+(kind==='err'?'#dc2626':kind==='ok'?'#16a34a':'#2f6cff')+';font-weight:700">'+msg+'</span>') : '';
+}
+function vfReadPlateFromFile(file){
+  if(!file) return;
+  _vfSetPlateStatus('📸 Reading plate…','');
+  var reader=new FileReader();
+  reader.onload=function(){
+    var dataUrl=reader.result||'';
+    // Shrink the image so the upload is quick on mobile data.
+    var img=new Image();
+    img.onload=function(){
+      try {
+        var max=1024, w=img.width, h=img.height;
+        if(w>max||h>max){ var s=Math.min(max/w,max/h); w=Math.round(w*s); h=Math.round(h*s); }
+        var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        var jpeg=cv.toDataURL('image/jpeg',0.8);
+        _vfReadPlateWithAI(jpeg);
+      } catch(e){ _vfReadPlateWithAI(dataUrl); }
+    };
+    img.onerror=function(){ _vfReadPlateWithAI(dataUrl); };
+    img.src=dataUrl;
+  };
+  reader.onerror=function(){ _vfSetPlateStatus('Couldn’t open that photo — type the reg instead.','err'); };
+  reader.readAsDataURL(file);
+}
+function _vfReadPlateWithAI(dataUrl){
+  var key=(typeof _acGetKey==='function')?_acGetKey():null;
+  if(!key){ _vfSetPlateStatus('Photo taken — type the reg you can see (plate reader needs a connection).','err'); return; }
+  var b64=(dataUrl.split(',')[1])||'';
+  var mime=(dataUrl.match(/^data:([^;]+);/)||[])[1]||'image/jpeg';
+  var MODELS=['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash-latest','gemini-1.5-flash'];
+  var prompt='Read the UK vehicle number plate in this photo. Reply with ONLY the registration in capitals, no spaces, nothing else. If no plate is visible, reply NONE.';
+  var body={ contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:b64}}]}], generationConfig:{temperature:0,maxOutputTokens:20} };
+  function tryModel(i){
+    if(i>=MODELS.length){ _vfSetPlateStatus('Couldn’t read the plate — type the reg instead.','err'); return; }
+    var url='https://generativelanguage.googleapis.com/v1beta/models/'+MODELS[i]+':generateContent';
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j&&j.error&&/not found|not supported|404/i.test(j.error.message||j.error.status||'')){ tryModel(i+1); return; }
+        var txt=''; try{ txt=j.candidates[0].content.parts[0].text||''; }catch(e){}
+        var reg=(txt||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+        if(!reg||/^NONE$/.test(reg)||reg.length<4){ _vfSetPlateStatus('No clear plate found — try again or type the reg.','err'); return; }
+        var s=document.getElementById('vf_search');
+        if(s){ s.value=reg; vehicleFinderSearch(reg); }
+        var matched=vehicles.some(function(v){ return (v.registration||'').toUpperCase().replace(/\s+/g,'')===reg; });
+        _vfSetPlateStatus(matched?('✓ Read '+reg):('Read '+reg+' — check it matches'), matched?'ok':'');
+      })
+      .catch(function(){ tryModel(i+1); });
+  }
+  tryModel(0);
+}
 // Step 2: the full handover form for the chosen vehicle.
 function appOpenSaleForm(reg){
   reg = (reg||'').trim().toUpperCase();
@@ -1249,8 +1371,9 @@ function renderTaskCard(task, compact) {
   const priBadge = task.priority==='critical'?'pri-critical':task.priority==='urgent'?'pri-urgent':'pri-normal';
   const priLabel = task.priority==='critical'?'🔴 CRITICAL':task.priority==='urgent'?'🟡 URGENT':'🟢 Normal';
   const ago = timeAgo(new Date(task.assignedAt));
+  const tapOpen = task.status==='pending' ? `onclick="appOpenTaskCard('${task.id}')" style="cursor:pointer"` : '';
   return `<div class="task-card ${priClass}">
-    <div class="task-card-inner">
+    <div class="task-card-inner" ${tapOpen}>
       <div class="task-top">
         <div>
           <span class="task-reg" style="margin-right:8px;margin-bottom:4px;display:inline-block">${v.registration||task.reg||(task.stockNo&&task.stockNo!=='undefined'?task.stockNo:'Task')}</span>
@@ -1264,6 +1387,7 @@ function renderTaskCard(task, compact) {
         <span class="task-time"><i class="fas fa-clock"></i> Assigned ${ago}</span>
         <span class="task-time">${v.location||''}</span>
       </div>
+      ${task.status==='pending'?'<div style="font-size:11px;color:var(--blue);font-weight:700;margin-top:6px"><i class="fas fa-hand-pointer" style="margin-right:4px"></i>Tap to open the card</div>':''}
     </div>
     ${task.status==='pending'?renderTaskActions(task):'<div style="padding:8px 16px;font-size:12px;color:var(--green);font-weight:700">✓ Completed '+timeAgo(new Date(task.completedAt||Date.now()))+'</div>'}
   </div>`;
@@ -1296,6 +1420,25 @@ function taskStage(task){
   // Accessories jobs
   if (/accessor/i.test(task.title||n)) return 'Accessories';
   return null;
+}
+
+// Tapping anywhere on a task card opens its job card — even before it's been
+// started. Routes to the same screen the card's primary button would open.
+function appOpenTaskCard(taskId){
+  var task=getMyTasks(currentStaff).find(function(t){ return t.id===taskId; });
+  if(!task) return;
+  var sn=task.stockNo||'';
+  if(task.jobType==='assign'){ openAssignTech(task.id, sn); return; }
+  if(task.jobType==='repair'){ openRepairSignoff(task.id, sn); return; }
+  if(task.jobType==='review'){ openReviewSignoff(task.id, sn); return; }
+  if(task.jobType==='external'){ openExternalReturn(task.id, sn); return; }
+  if(task.jobType==='authorise'){ openAuthorise(task.id, sn); return; }
+  if(task.source==='aftersales' || /^Aftersales/i.test(task.stageName||task.title||'')){ openAftersales(task.id); return; }
+  if(/^accjob_/.test(task.id||'') || /^Accessories/i.test(task.stageName||'') || /accessor/i.test(task.title||'')){ openAccessory(task.id); return; }
+  var stage=taskStage(task);
+  if(stage){ openStageComplete(task.id, sn, stage); return; }
+  // Generic job: mark-done is the only action, so just start it / show it.
+  completeGeneralJob(task.id);
 }
 
 function renderTaskActions(task){
@@ -2569,6 +2712,9 @@ function appIntakeFormHTML(wf){
     '<input type="text" id="f_arrivedFrom" value="'+(ex.f_arrivedFrom||'').replace(/"/g,'&quot;')+'" placeholder="Auction, Private, Part Exchange…" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;margin-bottom:8px">'+
     '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:2px 0 3px">Mileage</label>'+
     '<input type="number" id="f_mileage" value="'+(ex.f_mileage||'')+'" placeholder="Mileage on arrival" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;margin-bottom:8px">'+
+    '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:2px 0 3px">VIN / chassis number <span style="color:#dc2626">*</span></label>'+
+    '<input type="text" id="f_vin" value="'+((ex.f_vin||(_stageCtx&&_stageCtx.veh&&_stageCtx.veh.vin)||'')+'').replace(/"/g,'&quot;').toUpperCase()+'" placeholder="17-character VIN (required)" maxlength="17" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,\'\')" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;font-family:monospace">'+
+    '<div style="font-size:11px;color:#94a3b8;margin-bottom:8px">Required — the van can’t be booked in without it.</div>'+
     '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:2px 0 3px">Keys received</label>'+
     sel('f_keysReceived',['2|2 Keys','1|1 Key','0|No Keys'], ex.f_keysReceived||'2')+
     '<div style="height:8px"></div>'+
@@ -2843,6 +2989,19 @@ function _doStageComplete(photos){
   if (!_stageCtx) return;
   var c=_stageCtx, stageName=c.stageName, stockNo=c.stockNo, task=c.task||{};
   var sid = appStageIdByName(stageName);
+  // VIN is compulsory at Intake — block completion (and re-enable the button)
+  // if it's missing, and highlight the field so it's obvious why.
+  if (stageName==='Intake'){
+    var vinEl=document.getElementById('f_vin');
+    var vinVal=((vinEl&&vinEl.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!vinVal){
+      if(vinEl){ vinEl.style.borderColor='#dc2626'; try{ vinEl.scrollIntoView({behavior:'smooth',block:'center'}); vinEl.focus(); }catch(e){} }
+      showToast('⚠ Enter the VIN / chassis number to book this vehicle in');
+      // Re-enable the Complete button that submitStageComplete disabled.
+      var btns=document.querySelectorAll('#appSaleOverlay button'); for(var bi=0;bi<btns.length;bi++){ if(/Saving…/.test(btns[bi].textContent||'')){ btns[bi].disabled=false; btns[bi].textContent='✅ Complete '+stageName; } }
+      return;
+    }
+  }
   var checks={}; (APP_STAGE_CHECKLISTS[stageName]||[]).forEach(function(it){ var el=document.getElementById('sc_'+it[0]); checks[it[0]]=!!(el&&el.checked); });
   var notes=(document.getElementById('sc_notes')||{}).value||'';
   var now=new Date().toISOString();
@@ -2889,7 +3048,7 @@ function _doStageComplete(photos){
   // Intake fields (mirror the desktop intake, so the office sees the full record).
   var intakeFields={};
   if (stageName==='Intake'){
-    ['f_dateIn','f_timeIn','f_receivedBy','f_arrivedFrom','f_mileage','f_keysReceived','f_v5','f_notes'].forEach(function(id){
+    ['f_dateIn','f_timeIn','f_receivedBy','f_arrivedFrom','f_mileage','f_vin','f_keysReceived','f_v5','f_notes'].forEach(function(id){
       var el=document.getElementById(id); if(el) intakeFields[id]=el.value;
     });
     // Requested optional stages — these decide what the pipeline routes to next.
@@ -2988,7 +3147,7 @@ function _doStageComplete(photos){
       // Intake → record the vehicle as received / In Stock + first required stage.
       if (stageName==='Intake' && c.veh){
         var firstStage = appNextRequiredStage('Intake', stockNo) || 'Mechanical';
-        try { FS.collection('vehicles').doc(String(c.veh.registration)).set({registration:c.veh.registration, status:'In Stock', workflowStage:firstStage, intakeAt:now, intakeBy:currentStaff, mileage:(intakeFields.f_mileage||c.veh.mileage||'')}, {merge:true}); } catch(e){}
+        try { FS.collection('vehicles').doc(String(c.veh.registration)).set({registration:c.veh.registration, status:'In Stock', workflowStage:firstStage, intakeAt:now, intakeBy:currentStaff, mileage:(intakeFields.f_mileage||c.veh.mileage||''), vin:(intakeFields.f_vin||c.veh.vin||'')}, {merge:true}); } catch(e){}
         // Offer the printable A4 QR sheet for this freshly-intaken vehicle.
         try { window._ceLastIntake = Object.assign({}, c.veh, { mileage:(intakeFields.f_mileage||c.veh.mileage||''), intakeBy:currentStaff, intakeAt:now, dateIn:intakeFields.f_dateIn||'', arrivedFrom:intakeFields.f_arrivedFrom||'' }); setTimeout(function(){ _offerIntakeSheet(window._ceLastIntake); }, 600); } catch(e){}
       }
@@ -3887,6 +4046,34 @@ function _getShift(){ try { return JSON.parse(localStorage.getItem(_shiftKey())|
 function _setShift(o){ try { if(o) localStorage.setItem(_shiftKey(), JSON.stringify(o)); else localStorage.removeItem(_shiftKey()); } catch(e){} }
 function _signedOnToday(){ var s=_getShift(); if(!s||!s.onAt) return false; var d=new Date(s.onAt); var t=new Date(); return d.toDateString()===t.toDateString() && !s.offAt; }
 
+// ---- Standard working hours + late-arrival alerting -------------------------
+// Everyone defaults to 09:00–18:00; must clock on by 09:15 or management is
+// alerted. Change here to adjust the whole team's standard day.
+var CE_STD_HOURS = { start:'09:00', end:'18:00', graceMin:15 };
+function _ceMinsFromHHMM(s){ var p=String(s||'0:0').split(':'); return (+p[0]||0)*60+(+p[1]||0); }
+function _ceMinsToHHMM(m){ var h=Math.floor(m/60), mm=m%60; return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm; }
+// Notify Management once per late/absent person per day. De-duped via localStorage.
+function _ceLateSweepNotify(lateList, dayStr){
+  if(!lateList||!lateList.length) return;
+  var sentKey='ce_late_alert_'+dayStr;
+  var sent={}; try{ sent=JSON.parse(localStorage.getItem(sentKey)||'{}'); }catch(e){}
+  var fired=false;
+  lateList.forEach(function(x){
+    if(!x.notIn) return;               // only alert for NOT clocked on (not merely late)
+    if(sent[x.name]) return;           // already alerted today
+    sent[x.name]=Date.now(); fired=true;
+    try {
+      if(typeof CE_NOTIFY!=='undefined'){
+        CE_NOTIFY.push({ toName:'Management Team', type:'urgent',
+          note:x.name+' has not clocked on by '+_ceMinsToHHMM(_ceMinsFromHHMM(CE_STD_HOURS.start)+CE_STD_HOURS.graceMin)+' (standard start '+CE_STD_HOURS.start+').',
+          fromName:'CapEYE Attendance', priority:'High',
+          link:'https://www.capeye.co.uk/staff-app.html' });
+      }
+    } catch(e){}
+  });
+  if(fired){ try{ localStorage.setItem(sentKey, JSON.stringify(sent)); }catch(e){} }
+}
+
 // ---- WHO'S IN board: live attendance by department --------------------------
 // Reads today's staff_shifts (Firestore + local fallback), works out who is
 // currently signed on, and groups everyone by their department from AC_STAFF.
@@ -3898,31 +4085,61 @@ function buildTeamBoard(){
   var todayStr=today.toISOString().slice(0,10);
 
   function finish(events){
-    // Latest event per staff today decides their state (on if last event is 'on').
-    var state={}; // id -> {onAt, lastType}
+    // Track BOTH clock-on and clock-off per staff today — earliest 'on' and
+    // latest 'off' — so we can show both times and work out late arrivals.
+    var state={}; // id -> {onAt, offAt}
     events.forEach(function(r){
       if(!r||!r.at) return;
       var d=(r.date|| new Date(r.at).toISOString().slice(0,10));
       if(d!==todayStr) return;
       var id=r.staffId||r.id||''; if(!id) return;
-      if(!state[id]||r.at>state[id].at){ state[id]={at:r.at, type:r.type, onAt:(r.type==='on'?r.at:(r.shiftStart||null))}; }
+      if(!state[id]) state[id]={onAt:null, offAt:null};
+      if(r.type==='on'){ if(!state[id].onAt || r.at<state[id].onAt) state[id].onAt=r.at; }
+      else if(r.type==='off'){ if(!state[id].offAt || r.at>state[id].offAt) state[id].offAt=r.at; if(r.shiftStart && !state[id].onAt) state[id].onAt=r.shiftStart; }
     });
+    // Standard working day — every staff member defaults to these hours.
+    var START=CE_STD_HOURS.start, END=CE_STD_HOURS.end;
+    var graceMins=_ceMinsFromHHMM(START)+CE_STD_HOURS.graceMin; // 09:15 by default
+    var nowMins=today.getHours()*60+today.getMinutes();
+    var pastGrace=nowMins>graceMins;
+    function fmt(ts){ return ts?new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''; }
+    function lateBy(onAt){ if(!onAt) return 0; var o=new Date(onAt); var m=o.getHours()*60+o.getMinutes(); return Math.max(0, m-graceMins); }
     // Build department groups from AC_STAFF
     var DEPT_ORDER=['Management','Sales','Advertising','Workshop','Valeting','Accounts'];
     var DEPT_META={Management:{i:'fa-user-tie',c:'#2f6cff'},Sales:{i:'fa-tags',c:'#e2231a'},Advertising:{i:'fa-bullhorn',c:'#ff6a2b'},Workshop:{i:'fa-wrench',c:'#6d3cff'},Valeting:{i:'fa-spray-can-sparkles',c:'#0d9488'},Accounts:{i:'fa-calculator',c:'#d9a200'}};
-    var groups={}; var inCount=0, totalCount=0;
+    var groups={}; var inCount=0, totalCount=0; var lateOrAbsent=[];
     (AC_STAFF||[]).forEach(function(s){
       if(s.role==='Test User'||s.id==='master'||s.archived) return;
       var dept=s.dept||'Other'; if(!groups[dept]) groups[dept]=[];
-      var st=state[s.id]; var on=!!(st&&st.type==='on');
-      groups[dept].push({name:s.name, role:s.role, on:on, since:on&&st.onAt?st.onAt:null});
+      var st=state[s.id]||{}; var on=!!(st.onAt && !st.offAt); var off=!!(st.offAt);
+      var late=lateBy(st.onAt); // minutes late (0 = on time)
+      // "Not in" after the 9:15 grace with no clock-on = flag to management.
+      var notInLate = (!st.onAt && pastGrace);
+      groups[dept].push({name:s.name, role:s.role, dept:dept, on:on, off:off, onAt:st.onAt||null, offAt:st.offAt||null, late:late, notInLate:notInLate});
       totalCount++; if(on) inCount++;
+      if(dept!=='Management' && (notInLate || (late>0 && st.onAt))) lateOrAbsent.push({name:s.name, notIn:notInLate, lateMin:late});
     });
     // Summary chips
     var sum=document.getElementById('teamSummary');
     if(sum) sum.innerHTML=
       '<div style="flex:1;background:#fff;border:1px solid var(--border);border-top:3px solid #16a34a;border-radius:14px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#16a34a;line-height:1">'+inCount+'</div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">On site</div></div>'+
       '<div style="flex:1;background:#fff;border:1px solid var(--border);border-top:3px solid #94a3b8;border-radius:14px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#64748b;line-height:1">'+(totalCount-inCount)+'</div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Not in</div></div>';
+    // Standard-hours strip
+    var hoursStrip=document.getElementById('teamHours');
+    if(hoursStrip) hoursStrip.innerHTML='<i class="fas fa-clock" style="margin-right:6px"></i>Standard hours <b>'+START+'–'+END+'</b> · must clock on by <b>'+_ceMinsToHHMM(graceMins)+'</b>';
+    // Manager alert banner for anyone late / not in (shown to full-access users).
+    var alertHost=document.getElementById('teamLateAlert');
+    if(alertHost){
+      if(ceAmFull() && lateOrAbsent.length){
+        var lines=lateOrAbsent.map(function(x){ return '<li style="margin:2px 0">'+x.name+' — '+(x.notIn?'not clocked on':('late by '+x.lateMin+' min'))+'</li>'; }).join('');
+        alertHost.style.display='block';
+        alertHost.innerHTML='<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:12px 14px;margin-bottom:12px">'+
+          '<div style="font-size:13px;font-weight:800;color:#991b1b;margin-bottom:6px"><i class="fas fa-triangle-exclamation" style="margin-right:6px"></i>Attendance alert — '+lateOrAbsent.length+' not on time</div>'+
+          '<ul style="margin:0;padding-left:20px;font-size:13px;color:#7f1d1d">'+lines+'</ul></div>';
+      } else { alertHost.style.display='none'; alertHost.innerHTML=''; }
+    }
+    // Fire the manager notification (once per staff per day), only after 9:15.
+    if(pastGrace) _ceLateSweepNotify(lateOrAbsent, todayStr);
     // Render groups (depts with someone in first, in preferred order)
     var html='';
     var order=DEPT_ORDER.filter(function(d){return groups[d];}).concat(Object.keys(groups).filter(function(d){return DEPT_ORDER.indexOf(d)<0;}));
@@ -3938,11 +4155,25 @@ function buildTeamBoard(){
           '<div style="font-size:12px;font-weight:700;color:'+(onHere?'#16a34a':'#94a3b8')+'">'+onHere+'/'+list.length+' in</div>'+
         '</div>';
       list.forEach(function(p){
-        var sinceTxt=p.since?('since '+new Date(p.since).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})):'';
+        // Status + times line.
+        var dot, statusTxt, statusColor, timesTxt='';
+        if(p.on){
+          dot='#16a34a';
+          statusColor = p.late>0 ? '#d97706' : '#16a34a';
+          statusTxt = p.late>0 ? ('In · late '+p.late+'m') : 'In · on time';
+          timesTxt='On '+fmt(p.onAt);
+        } else if(p.off){
+          dot='#94a3b8'; statusColor='#64748b'; statusTxt='Clocked off';
+          timesTxt='On '+fmt(p.onAt)+' · Off '+fmt(p.offAt);
+        } else if(p.notInLate){
+          dot='#dc2626'; statusColor='#dc2626'; statusTxt='Not in (late)'; timesTxt='Due '+START;
+        } else {
+          dot='#cbd5e1'; statusColor='#94a3b8'; statusTxt='Not in yet'; timesTxt='Due '+START;
+        }
         html+='<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid #f1f5f9">'+
-          '<span style="width:9px;height:9px;border-radius:50%;background:'+(p.on?'#16a34a':'#cbd5e1')+';flex:none'+(p.on?';box-shadow:0 0 0 3px #bbf7d060':'')+'"></span>'+
+          '<span style="width:9px;height:9px;border-radius:50%;background:'+dot+';flex:none'+(p.on?';box-shadow:0 0 0 3px #bbf7d060':'')+'"></span>'+
           '<div style="flex:1"><div style="font-size:14px;font-weight:700;color:#1e293b">'+p.name+'</div><div style="font-size:11px;color:#94a3b8">'+p.role+'</div></div>'+
-          (p.on?'<div style="font-size:11px;font-weight:700;color:#16a34a;text-align:right">In'+(sinceTxt?'<br><span style="color:#94a3b8;font-weight:600">'+sinceTxt+'</span>':'')+'</div>':'<div style="font-size:11px;color:#cbd5e1;font-weight:700">—</div>')+
+          '<div style="text-align:right"><div style="font-size:11px;font-weight:700;color:'+statusColor+'">'+statusTxt+'</div><div style="font-size:11px;color:#94a3b8;font-weight:600">'+timesTxt+'</div></div>'+
         '</div>';
       });
       html+='</div>';
@@ -4094,7 +4325,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=Dec04f" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=Dec04h" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -4160,7 +4391,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04f';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04h';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4194,7 +4425,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04f';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04h';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4285,7 +4516,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Dec04f';   // bump each release
+var CE_APP_VERSION = 'Dec04h';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -4355,6 +4586,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Dec04f"></script>
+  <script src="ace-qr.js?v=Dec04h"></script>
 </body>
 </html>

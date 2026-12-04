@@ -1,0 +1,204 @@
+<!doctype html>
+<!-- CapEYE Price Check — enter a registration (auto-fills from stock where known),
+     then open pre-filled searches on the main UK marketplaces for similar vehicles
+     and compare your price against what's advertised. Free, no paid API. Dec04h. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CapEYE Price Check — Auto Capital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{ --grey:#414042; --blue:#2f6cff; --red:#e2231a; --teal:#0d9488; --green:#16a34a; --gold:#d9a200;
+         --ink:#0f172a; --ink2:#334155; --ink3:#64748b; --border:#e4e7ec; --bg:#eef1f6; --card:#fff; }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .top{background:linear-gradient(135deg,#4b4a4c,var(--grey));color:#fff;padding:22px 20px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+  .top-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .mark{width:52px;height:52px;border-radius:13px;background:#fff;padding:6px;flex:none}
+  .mark img{width:100%;height:100%;object-fit:contain}
+  .t-title{font-weight:800;font-size:21px;line-height:1.05}.t-title .eye{color:#8fd3ff}
+  .t-sub{font-size:12px;opacity:.72;font-weight:600;margin-top:3px}
+  .top-back{margin-left:auto}.top-back a{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:700}
+  .wrap{max-width:860px;margin:0 auto;padding:22px 16px 70px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .card h2{margin:0 0 4px;font-size:17px;color:var(--grey);display:flex;align-items:center;gap:9px}.card h2 i{color:var(--blue)}
+  .lede{color:var(--ink3);font-size:13.5px;margin:0 0 16px}
+  label{display:block;font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px}
+  input,select{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:11px;font-size:15px;outline:none;background:#fff}
+  input:focus,select:focus{border-color:var(--blue)}
+  .reg-in{text-transform:uppercase;font-family:'Courier New',monospace;font-weight:800;letter-spacing:1px;font-size:20px;text-align:center;background:var(--gold);color:#000;border:none}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .row{margin-bottom:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--grey);color:#fff;border:none;border-radius:11px;padding:13px 18px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+  .btn.block{width:100%}
+  .btn.blue{background:var(--blue)}.btn.ghost{background:#eef1f6;color:var(--grey)}
+  .found{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:11px;padding:11px 13px;font-size:13.5px;color:#166534;margin-bottom:12px;display:none}
+  .notfound{background:#fff7ed;border:1px solid #fed7aa;border-radius:11px;padding:11px 13px;font-size:13.5px;color:#9a3412;margin-bottom:12px;display:none}
+  .markets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .market{display:flex;align-items:center;gap:12px;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink);transition:.12s}
+  .market:hover{border-color:var(--blue);background:#fff;transform:translateY(-1px)}
+  .market .mi{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex:none}
+  .market .mt{font-weight:700;font-size:14.5px}.market .ms{font-size:12px;color:var(--ink3)}
+  .cmp-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .cmp-row input{flex:1}
+  .verdict{border-radius:14px;padding:18px;text-align:center;margin-top:14px;display:none}
+  .verdict .vn{font-size:30px;font-weight:800;line-height:1}
+  .verdict .vl{font-size:13px;font-weight:700;margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+  .muted{color:var(--ink3);font-size:12.5px}
+  .disc{font-size:11.5px;color:var(--ink3);margin-top:10px;line-height:1.6}
+  @media(max-width:620px){ .grid2,.grid3,.markets{grid-template-columns:1fr} }
+  @media print{ .top-back,.btn{display:none} }
+</style>
+</head>
+<body>
+  <div class="top"><div class="top-in">
+    <div class="mark"><img src="capeye-eye.png?v=Dec04h" alt="CapEYE"></div>
+    <div>
+      <div class="t-title"><span>Cap</span><span class="eye">EYE</span> Price Check</div>
+      <div class="t-sub">Auto Capital · Compare your price against the market</div>
+    </div>
+    <div class="top-back"><a href="index.html"><i class="fas fa-arrow-left"></i> Dashboard</a></div>
+  </div></div>
+
+  <div class="wrap">
+    <!-- STEP 1 — vehicle -->
+    <div class="card">
+      <h2><i class="fas fa-car"></i> 1. Vehicle details</h2>
+      <p class="lede">Enter a registration — we'll fill in the details if it's in your stock. Otherwise type them in.</p>
+      <div class="row">
+        <label>Registration</label>
+        <div style="display:flex;gap:10px">
+          <input id="reg" class="reg-in" placeholder="AB75 XYZ" maxlength="9" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')lookupReg()">
+          <button class="btn blue" onclick="lookupReg()" style="flex:none"><i class="fas fa-magnifying-glass"></i> Look up</button>
+        </div>
+      </div>
+      <div class="found" id="foundMsg"></div>
+      <div class="notfound" id="notFoundMsg"><i class="fas fa-circle-info"></i> Not in stock — enter the details below and the searches will still work.</div>
+
+      <div class="grid2">
+        <div class="row"><label>Make</label><input id="make" placeholder="e.g. Ford"></div>
+        <div class="row"><label>Model</label><input id="model" placeholder="e.g. Transit"></div>
+      </div>
+      <div class="grid3">
+        <div class="row"><label>Year</label><input id="year" placeholder="e.g. 2021" inputmode="numeric"></div>
+        <div class="row"><label>Fuel</label>
+          <select id="fuel"><option value="">Any</option><option>Diesel</option><option>Petrol</option><option>Electric</option><option>Hybrid</option></select>
+        </div>
+        <div class="row"><label>Mileage</label><input id="mileage" placeholder="e.g. 45000" inputmode="numeric"></div>
+      </div>
+      <div class="row"><label>Our price (£)</label><input id="ourPrice" placeholder="e.g. 18995" inputmode="numeric" oninput="recalc()"></div>
+    </div>
+
+    <!-- STEP 2 — marketplaces -->
+    <div class="card">
+      <h2><i class="fas fa-globe"></i> 2. Check the market</h2>
+      <p class="lede">Opens a pre-filled search for similar vehicles on each site in a new tab. Note the prices you see, then fill them in below.</p>
+      <div class="markets" id="markets"></div>
+      <div class="muted" style="margin-top:12px"><i class="fas fa-lightbulb"></i> Tip: look for the same make, model, year and roughly similar mileage. Ignore obvious outliers (damaged, export, trade).</div>
+    </div>
+
+    <!-- STEP 3 — compare -->
+    <div class="card">
+      <h2><i class="fas fa-scale-balanced"></i> 3. Compare</h2>
+      <p class="lede">Type in a few advertised prices you found for similar vehicles. We'll show how yours compares.</p>
+      <div id="cmpRows"></div>
+      <button class="btn ghost" onclick="addCmp()"><i class="fas fa-plus"></i> Add another price</button>
+      <div class="verdict" id="verdict"></div>
+      <div class="disc"><i class="fas fa-circle-info"></i> This is a manual comparison tool using advertised (asking) prices from public marketplaces — not a formal valuation. Auto Trader and similar sites don't offer a free automated price feed, so prices are compared from what you see. For a certified valuation, use Auto Trader Connect or a paid valuation service.</div>
+    </div>
+  </div>
+
+<script src="ac-data.js?v=Dec04h"></script>
+<script>
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
+function titleCase(s){ return String(s||'').toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase();}); }
+function yearFromRegDate(rd){ var m=String(rd||'').match(/(\d{4})/); return m?m[1]:''; }
+
+// ── Look up a reg in the stock data ──
+function _vehicles(){ try{ return (typeof getVehicles==='function')?getVehicles():(typeof AC_VEHICLES!=='undefined'?AC_VEHICLES:[]); }catch(e){ return (typeof AC_VEHICLES!=='undefined'?AC_VEHICLES:[]); } }
+function lookupReg(){
+  var reg=($('reg').value||'').toUpperCase().replace(/\s/g,'');
+  $('foundMsg').style.display='none'; $('notFoundMsg').style.display='none';
+  if(!reg){ return; }
+  var v=_vehicles().find(function(x){ return String(x.registration||'').toUpperCase().replace(/\s/g,'')===reg; });
+  if(v){
+    $('make').value=titleCase(v.make||'');
+    $('model').value=titleCase(v.model||'');
+    $('year').value=v.year||yearFromRegDate(v.regDate)||'';
+    $('mileage').value=(v.mileage&&v.mileage>0)?v.mileage:'';
+    var f=(v.fuel||v.fuelType||''); if(f){ var opt=Array.from($('fuel').options).find(function(o){return o.value.toLowerCase()===f.toLowerCase();}); $('fuel').value=opt?opt.value:''; }
+    if(v.price) $('ourPrice').value=Math.round(v.price);
+    var fm=$('foundMsg'); fm.innerHTML='<i class="fas fa-circle-check"></i> Found in stock: <b>'+esc(titleCase(v.make||'')+' '+titleCase(v.model||''))+'</b>'+(v.price?(' · our price <b>£'+Math.round(v.price).toLocaleString()+'</b>'):''); fm.style.display='block';
+  } else {
+    $('notFoundMsg').style.display='block';
+  }
+  buildMarkets(); recalc();
+}
+
+// ── Build the pre-filled marketplace links ──
+function buildMarkets(){
+  var make=encodeURIComponent(($('make').value||'').trim());
+  var model=encodeURIComponent(($('model').value||'').trim());
+  var makeRaw=($('make').value||'').trim().toLowerCase().replace(/\s+/g,'-');
+  var modelRaw=($('model').value||'').trim().toLowerCase().replace(/\s+/g,'-');
+  var q=encodeURIComponent((($('make').value||'')+' '+($('model').value||'')).trim());
+  var year=($('year').value||'').trim();
+
+  // Each marketplace's public search URL, filled with make/model where the URL scheme allows.
+  var sites=[
+    { name:'Auto Trader', sub:'Biggest UK marketplace', icon:'fa-car', col:'#e2231a',
+      url: (makeRaw&&modelRaw) ? ('https://www.autotrader.co.uk/car-search?make='+make+'&model='+model+(year?('&year-from='+year+'&year-to='+year):'')+'&postcode=HA7&sort=price-asc')
+            : 'https://www.autotrader.co.uk/car-search?postcode=HA7' },
+    { name:'Motors.co.uk', sub:'Dealer stock', icon:'fa-car-side', col:'#2f6cff',
+      url: 'https://www.motors.co.uk/search/car/?make='+make+'&model='+model+'&postcode=HA7&sort=price-asc' },
+    { name:'CarGurus', sub:'Price-rated listings', icon:'fa-gauge-high', col:'#0d9488',
+      url: 'https://www.cargurus.co.uk/Cars/l-Used-'+(make||'')+'-'+(model||'')+'?searchId=&sortType=PRICE' },
+    { name:'eBay Motors', sub:'Retail & auction', icon:'fa-tag', col:'#d9a200',
+      url: 'https://www.ebay.co.uk/sch/i.html?_nkw='+q+(year?('+'+year):'')+'&_sop=15&_sacat=9801' },
+    { name:'Gumtree', sub:'Private & trade', icon:'fa-handshake', col:'#8b5cf6',
+      url: 'https://www.gumtree.com/search?search_category=cars&q='+q },
+    { name:'Google Shopping', sub:'Wide web search', icon:'fa-magnifying-glass', col:'#64748b',
+      url: 'https://www.google.com/search?q='+encodeURIComponent((($('make').value||'')+' '+($('model').value||'')+' '+(year||'')+' for sale uk price').trim()) }
+  ];
+  $('markets').innerHTML = sites.map(function(s){
+    return '<a class="market" href="'+s.url+'" target="_blank" rel="noopener">'+
+      '<span class="mi" style="background:'+s.col+'"><i class="fas '+s.icon+'"></i></span>'+
+      '<span><span class="mt">'+s.name+'</span><br><span class="ms">'+s.sub+'</span></span></a>';
+  }).join('');
+}
+
+// ── Comparison rows ──
+function addCmp(val){ var w=$('cmpRows'); var d=document.createElement('div'); d.className='cmp-row';
+  d.innerHTML='<input type="text" inputmode="numeric" placeholder="£ advertised price" value="'+(val||'')+'" oninput="recalc()">'+
+    '<button class="btn ghost" style="flex:none;padding:12px 14px" onclick="this.parentNode.remove();recalc()"><i class="fas fa-trash"></i></button>';
+  w.appendChild(d);
+}
+function recalc(){
+  var prices=[]; document.querySelectorAll('#cmpRows input').forEach(function(i){ var n=parseFloat(String(i.value).replace(/[^0-9.]/g,'')); if(n>0)prices.push(n); });
+  var v=$('verdict'); var ours=parseFloat(String($('ourPrice').value).replace(/[^0-9.]/g,''));
+  if(!prices.length || !(ours>0)){ v.style.display='none'; return; }
+  var avg=prices.reduce(function(a,b){return a+b;},0)/prices.length;
+  var lo=Math.min.apply(null,prices), hi=Math.max.apply(null,prices);
+  var diff=ours-avg, pct=Math.round(diff/avg*100);
+  var col,label,bg,bd;
+  if(pct<=-6){ col='#166534';bg='#f0fdf4';bd='#bbf7d0'; label='Below market — room to move up'; }
+  else if(pct>=6){ col='#9a3412';bg='#fff7ed';bd='#fed7aa'; label='Above market — may be slow to sell'; }
+  else { col='#1e40af';bg='#eff6ff';bd='#bfdbfe'; label='In line with the market'; }
+  v.style.background=bg; v.style.border='1px solid '+bd; v.style.display='block';
+  v.innerHTML='<div class="vn" style="color:'+col+'">'+(diff>=0?'+':'')+'£'+Math.round(diff).toLocaleString()+' ('+(pct>=0?'+':'')+pct+'%)</div>'+
+    '<div class="vl" style="color:'+col+'">'+label+'</div>'+
+    '<div class="muted" style="margin-top:10px">Market from '+prices.length+' listing'+(prices.length>1?'s':'')+': avg <b>£'+Math.round(avg).toLocaleString()+'</b> · range £'+Math.round(lo).toLocaleString()+'–£'+Math.round(hi).toLocaleString()+' · your price <b>£'+Math.round(ours).toLocaleString()+'</b></div>';
+}
+
+// init: a couple of empty comparison rows + prefill reg from ?reg=
+addCmp(); addCmp(); buildMarkets();
+(function(){ var m=location.search.match(/[?&]reg=([^&]+)/); if(m){ $('reg').value=decodeURIComponent(m[1]).toUpperCase(); lookupReg(); } })();
+['make','model','year'].forEach(function(id){ $(id).addEventListener('input', buildMarkets); });
+</script>
+</body>
+</html>
