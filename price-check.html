@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- CapEYE Price Check — enter a registration (auto-fills from stock where known),
      then open pre-filled searches on the main UK marketplaces for similar vehicles
-     and compare your price against what's advertised. Free, no paid API. Dec04j. -->
+     and compare your price against what's advertised. Free, no paid API. Dec04l. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -56,7 +56,7 @@
 </head>
 <body>
   <div class="top"><div class="top-in">
-    <div class="mark"><img src="capeye-eye.png?v=Dec04j" alt="CapEYE"></div>
+    <div class="mark"><img src="capeye-eye.png?v=Dec04l" alt="CapEYE"></div>
     <div>
       <div class="t-title"><span>Cap</span><span class="eye">EYE</span> Price Check</div>
       <div class="t-sub">Auto Capital · Compare your price against the market</div>
@@ -96,7 +96,7 @@
     <!-- STEP 2 — marketplaces -->
     <div class="card">
       <h2><i class="fas fa-globe"></i> 2. Check the market</h2>
-      <p class="lede">Opens a pre-filled search for similar vehicles on each site in a new tab. Note the prices you see, then fill them in below.</p>
+      <p class="lede">Each source below opens filtered to <b>HA7 1LE</b> and sorted <b>cheapest first</b>, so the cheapest matching vehicle is at the top. Note the prices you see, then fill them in below to compare.</p>
       <div class="markets" id="markets"></div>
       <div class="muted" style="margin-top:12px"><i class="fas fa-lightbulb"></i> Tip: look for the same make, model, year and roughly similar mileage. Ignore obvious outliers (damaged, export, trade).</div>
     </div>
@@ -112,7 +112,7 @@
     </div>
   </div>
 
-<script src="ac-data.js?v=Dec04j"></script>
+<script src="ac-data.js?v=Dec04l"></script>
 <script>
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
@@ -184,26 +184,32 @@ function buildMarkets(){
   var q=encodeURIComponent((($('make').value||'')+' '+($('model').value||'')).trim());
   var year=($('year').value||'').trim();
 
-  // Each marketplace's public search URL, filled with make/model where the URL scheme allows.
+  // Every source pre-filtered to our postcode (HA7 1LE) and sorted CHEAPEST FIRST,
+  // so the cheapest matching vehicle is at the top of each result list. (A browser
+  // page can't pull the live prices into this grid, so each row opens that source's
+  // filtered, cheapest-first results in a new tab.)
+  var PC = 'HA7 1LE';          // Auto Capital postcode
+  var PCq = encodeURIComponent(PC), PCshort = 'HA7';
   var sites=[
-    { name:'Auto Trader', sub:'Biggest UK marketplace', icon:'fa-car', col:'#e2231a',
-      url: (makeRaw&&modelRaw) ? ('https://www.autotrader.co.uk/car-search?make='+make+'&model='+model+(year?('&year-from='+year+'&year-to='+year):'')+'&postcode=HA7&sort=price-asc')
-            : 'https://www.autotrader.co.uk/car-search?postcode=HA7' },
-    { name:'Motors.co.uk', sub:'Dealer stock', icon:'fa-car-side', col:'#2f6cff',
-      url: 'https://www.motors.co.uk/search/car/?make='+make+'&model='+model+'&postcode=HA7&sort=price-asc' },
-    { name:'CarGurus', sub:'Price-rated listings', icon:'fa-gauge-high', col:'#0d9488',
-      url: 'https://www.cargurus.co.uk/Cars/l-Used-'+(make||'')+'-'+(model||'')+'?searchId=&sortType=PRICE' },
-    { name:'eBay Motors', sub:'Retail & auction', icon:'fa-tag', col:'#d9a200',
+    { name:'Auto Trader', sub:'Cheapest first · HA7 1LE', icon:'fa-car', col:'#e2231a',
+      url: (makeRaw&&modelRaw) ? ('https://www.autotrader.co.uk/car-search?make='+make+'&model='+model+(year?('&year-from='+year+'&year-to='+year):'')+'&postcode='+PCshort+'&sort=price-asc')
+            : ('https://www.autotrader.co.uk/car-search?postcode='+PCshort+'&sort=price-asc') },
+    { name:'Motors.co.uk', sub:'Cheapest first · HA7 1LE', icon:'fa-car-side', col:'#2f6cff',
+      url: 'https://www.motors.co.uk/search/car/?make='+make+'&model='+model+'&postcode='+PCshort+'&sort=price-asc' },
+    { name:'CarGurus', sub:'Price low to high · HA7 1LE', icon:'fa-gauge-high', col:'#0d9488',
+      url: 'https://www.cargurus.co.uk/Cars/l-Used-'+(make||'')+'-'+(model||'')+'?zip='+PCq+'&sortType=PRICE&sortDir=ASC' },
+    { name:'eBay Motors', sub:'Lowest price · UK', icon:'fa-tag', col:'#d9a200',
       url: 'https://www.ebay.co.uk/sch/i.html?_nkw='+q+(year?('+'+year):'')+'&_sop=15&_sacat=9801' },
-    { name:'Gumtree', sub:'Private & trade', icon:'fa-handshake', col:'#8b5cf6',
-      url: 'https://www.gumtree.com/search?search_category=cars&q='+q },
-    { name:'Google Shopping', sub:'Wide web search', icon:'fa-magnifying-glass', col:'#64748b',
-      url: 'https://www.google.com/search?q='+encodeURIComponent((($('make').value||'')+' '+($('model').value||'')+' '+(year||'')+' for sale uk price').trim()) }
+    { name:'Gumtree', sub:'Lowest price · near HA7', icon:'fa-handshake', col:'#8b5cf6',
+      url: 'https://www.gumtree.com/search?search_category=cars&q='+q+'&search_location='+PCq+'&search_sort=price_lowest_first' },
+    { name:'Google', sub:'Wide web search', icon:'fa-magnifying-glass', col:'#64748b',
+      url: 'https://www.google.com/search?q='+encodeURIComponent((($('make').value||'')+' '+($('model').value||'')+' '+(year||'')+' for sale near '+PC).trim()) }
   ];
   $('markets').innerHTML = sites.map(function(s){
     return '<a class="market" href="'+s.url+'" target="_blank" rel="noopener">'+
       '<span class="mi" style="background:'+s.col+'"><i class="fas '+s.icon+'"></i></span>'+
-      '<span><span class="mt">'+s.name+'</span><br><span class="ms">'+s.sub+'</span></span></a>';
+      '<span><span class="mt">'+s.name+'</span><br><span class="ms">'+s.sub+'</span></span>'+
+      '<i class="fas fa-arrow-up-right-from-square" style="margin-left:auto;color:#94a3b8;font-size:12px"></i></a>';
   }).join('');
 }
 

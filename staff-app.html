@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=Dec04j">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04j">
-<link rel="icon" type="image/png" href="favicon.png?v=Dec04j">
+<link rel="manifest" href="staff-manifest.json?v=Dec04l">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04l">
+<link rel="icon" type="image/png" href="favicon.png?v=Dec04l">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -27,19 +27,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE Dec04j — Staff App</title>
+<title>CapEYE Dec04l — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04j"></script>
-<script src="./ac-data.js?v=Dec04j"></script>
-<script src="firebase-init.js?v=Dec04j"></script>
-<script src="jobs-sync.js?v=Dec04j"></script>
+<script src="firebase-config.js?v=Dec04l"></script>
+<script src="./ac-data.js?v=Dec04l"></script>
+<script src="firebase-init.js?v=Dec04l"></script>
+<script src="jobs-sync.js?v=Dec04l"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04j"></script>
-<script src="notifications-sync.js?v=Dec04j"></script>
+<script src="notifications.js?v=Dec04l"></script>
+<script src="notifications-sync.js?v=Dec04l"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -219,7 +219,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=Dec04j" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=Dec04l" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -232,7 +232,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=Dec04j" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=Dec04l" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -265,7 +265,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04j" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=Dec04l" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -290,7 +290,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04j" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=Dec04l" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -329,7 +329,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=Dec04j" alt="CapEYE">
+      <img src="capeye-eye.png?v=Dec04l" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -375,6 +375,10 @@ html,
           <button class="fn-card b-purple" onclick="openVehicleFinder('find')">
             <span class="fn-ic" style="background:#eee9ff;color:#6d3cff"><i class="fas fa-magnifying-glass"></i></span>
             <span class="fn-lbl">Find Vehicle</span>
+          </button>
+          <button class="fn-card b-blue" onclick="openAnyDvlaCheck()">
+            <span class="fn-ic" style="background:#e7eeff;color:#2f6cff"><i class="fas fa-id-card"></i></span>
+            <span class="fn-lbl">DVLA Check</span>
           </button>
           <button class="fn-card b-orange" id="fnNewTask" onclick="openNewTask()" style="display:none">
             <span class="fn-ic" style="background:#fff0e3;color:#ff6a2b"><i class="fas fa-plus"></i></span>
@@ -1118,7 +1122,8 @@ var CE_APP_SHORTCUTS = [
   { label:'AC Website',  url:'https://www.autocapital.co.uk/',             ic:'fa-globe',            bg:'#003DA5' },
   { label:'Finance',     url:'https://www.autocapital.co.uk/finance.php',  ic:'fa-pound-sign',       bg:'#065f46' },
   { label:'ClickDealer', url:'https://dealer.clickdealer.co.uk/',          ic:'fa-car-side',         bg:'#6d28d9' },
-  { label:'CitNow',      url:'https://video.citnow.com/dashboard/overview/service', ic:'fa-video',   bg:'#0ea5e9' }
+  { label:'CitNow',      url:'https://video.citnow.com/dashboard/overview/service', ic:'fa-video',   bg:'#0ea5e9' },
+  { label:'CAP Valuation', url:'https://valuationanywhere.cap.co.uk/valuations/page/1', ic:'fa-scale-balanced', bg:'#16a34a' }
 ];
 function _ceOpenLink(url){ try { window.open(url, '_blank', 'noopener'); } catch(e){ location.href=url; } }
 function buildShortcuts(){
@@ -1253,6 +1258,8 @@ function openVehicleFinder(mode){
         '<input type="file" id="vf_plate_cam" accept="image/*" capture="environment" style="display:none" onchange="vfReadPlateFromFile(this.files&&this.files[0])">'+
       '</div>'+
       '<div id="vf_count" style="margin:8px 2px 0;font-size:13px;color:#94a3b8;font-weight:600"></div>'+
+      // Check any reg at DVLA, even if it's not in our stock.
+      '<button type="button" onclick="openAnyDvlaCheck()" style="margin-top:10px;width:100%;background:#eef2ff;color:#2f6cff;border:1px solid #c7d2fe;border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer"><i class="fas fa-id-card" style="margin-right:6px"></i>Check any vehicle at DVLA (not just stock)</button>'+
       '<div id="vf_results" style="margin-top:14px"></div>'+
     '</div>';
   ov.style.display='block';
@@ -1317,6 +1324,56 @@ function appInspectReg(reg){
 // and the full job history — and lets you act: Intake, Add task, Reassign, QR,
 // or open the public history page. Everything in one place so you don't bounce
 // out to the old scan page.
+// ── DVLA CHECK FOR ANY VEHICLE (non-stock) ──────────────────────────────
+// Check any registration against DVLA, whether or not it's in our stock.
+function openAnyDvlaCheck(){
+  var ov=document.getElementById('appSaleOverlay');
+  ov.innerHTML=
+    '<div style="background:#414042;color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5">'+
+      '<span style="width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:17px"><i class="fas fa-id-card"></i></span>'+
+      '<div style="flex:1"><div style="font-family:\'Barlow Condensed\',sans-serif;font-size:22px;font-weight:800;line-height:1">DVLA check</div>'+
+        '<div style="font-size:12px;color:rgba(255,255,255,.65)">Any vehicle — not just our stock</div></div>'+
+      '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;line-height:1">&times;</button>'+
+    '</div>'+
+    '<div style="padding:20px 18px 48px;max-width:560px;margin:0 auto">'+
+      '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">Registration</label>'+
+      '<div style="display:flex;gap:10px;margin-bottom:6px">'+
+        '<input id="anyDvlaReg" placeholder="e.g. AB75 XYZ" maxlength="9" autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key===\'Enter\')runAnyDvlaCheck()" style="flex:1;padding:14px 16px;border:2px solid #e2e6ed;border-radius:12px;font-size:18px;text-transform:uppercase;font-family:monospace;letter-spacing:1px;outline:none">'+
+        '<button onclick="runAnyDvlaCheck()" style="flex:none;background:#2f6cff;color:#fff;border:none;border-radius:12px;padding:0 18px;font-size:15px;font-weight:700;cursor:pointer"><i class="fas fa-magnifying-glass"></i></button>'+
+      '</div>'+
+      '<div id="anyDvlaResult" style="margin-top:14px"></div>'+
+    '</div>';
+  ov.style.display='block';
+  setTimeout(function(){ var r=document.getElementById('anyDvlaReg'); if(r) r.focus(); }, 60);
+}
+function runAnyDvlaCheck(){
+  var reg=((document.getElementById('anyDvlaReg')||{}).value||'').toUpperCase().replace(/\s+/g,'');
+  var host=document.getElementById('anyDvlaResult'); if(!host) return;
+  if(!reg){ host.innerHTML='<div style="font-size:13px;color:#dc2626">Enter a registration.</div>'; return; }
+  if(!_ceDvlaReady()){ host.innerHTML='<div style="font-size:13px;color:#b45309">DVLA check isn’t set up on this device yet.</div>'; return; }
+  host.innerHTML='<div style="font-size:13px;color:#2f6cff;font-weight:700"><i class="fas fa-spinner fa-spin"></i> Checking DVLA…</div>';
+  ceDvlaLookup(reg, function(info, err){
+    if(!info){ host.innerHTML='<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 14px;font-size:13px;color:#991b1b">No DVLA record for '+reg+' — '+(err||'try again')+'.</div>'; return; }
+    var rows=[
+      ['Make', info.make],['Colour', info.colour],['Fuel', info.fuelType],
+      ['Year', info.yearOfManufacture],['Engine', info.engineCapacity?(info.engineCapacity+'cc'):''],
+      ['CO₂', info.co2Emissions?(info.co2Emissions+' g/km'):''],
+      ['Tax', info.taxStatus],['Tax due', info.taxDueDate],
+      ['MOT', info.motStatus],['MOT expiry', info.motExpiryDate],
+      ['Wheelplan', info.wheelplan]
+    ].filter(function(r){ return r[1]; });
+    host.innerHTML=
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+
+        '<span style="font-family:\'Courier New\',monospace;font-weight:800;background:#f5c518;color:#000;padding:7px 14px;border-radius:7px;font-size:18px">'+reg+'</span>'+
+        '<div style="font-weight:800;font-size:16px;color:#1e293b">'+[info.make,info.colour].filter(Boolean).join(' · ')+'</div>'+
+      '</div>'+
+      '<table style="width:100%;border-collapse:collapse;border:1px solid #e4e7ec;border-radius:8px;overflow:hidden">'+
+        rows.map(function(r,i){ return '<tr style="background:'+(i%2?'#f8fafc':'#fff')+'"><td style="padding:9px 11px;font-size:12px;font-weight:700;color:#475569;width:42%">'+r[0]+'</td><td style="padding:9px 11px;font-size:13px;color:#1e293b">'+String(r[1]).replace(/</g,'&lt;')+'</td></tr>'; }).join('')+
+      '</table>'+
+      '<div style="font-size:11px;color:#94a3b8;margin-top:8px">From DVLA. Model, mileage and VIN aren’t provided by DVLA.</div>';
+  });
+}
+
 function openVehicleInfo(reg){
   reg=(reg||'').toUpperCase().replace(/\s+/g,'');
   var v = vehicles.find(function(x){ return (x.registration||'').toUpperCase().replace(/\s+/g,'')===reg; }) || {registration:reg};
@@ -3197,9 +3254,24 @@ function openStageComplete(jobId, stockNo, stageName){
   var stageWf = (wf && wf[sidNum]) ? wf[sidNum] : {};
   _stageCtx = { jobId:jobId, stockNo:stockNo, stageName:stageName, veh:veh, task:task, wf:stageWf };
   var items = APP_STAGE_CHECKLISTS[stageName] || [];
-  // A Sales "documents" job shows only the document items (the advertiser has
-  // already done the advertising part).
-  if (task.jobType==='docs'){ items = items.filter(function(it){ return /^doc_/.test(it[0]); }); }
+  // (advertising two-part flags are set just below and recorded on _stageCtx)
+  // Advertising (Prep for Sale) is a TWO-PART stage:
+  //   Part 1 — the advertiser does photos/video/images/touch-ups, then "Send to Sales".
+  //   Part 2 — Sales complete the documents (V5, service history, spare key, MOT, HPI), then Complete.
+  // Which part is decided by the JOB, not the person's department: the first
+  // Prep-for-Sale job is the advertiser's (part 1); the "docs" job handed to
+  // Sales is part 2. (Advertisers here belong to both Sales and Advertising
+  // departments, so department can't tell the two parts apart.)
+  var _isAdvPart1 = (stageName==='Prep for Sale') && task.jobType!=='docs';
+  var _isAdvPart2 = (stageName==='Prep for Sale') && task.jobType==='docs';
+  _stageCtx.isAdvPart1 = _isAdvPart1; _stageCtx.isAdvPart2 = _isAdvPart2;
+  if (_isAdvPart2){
+    // Part 2 — Sales see ONLY the document items.
+    items = items.filter(function(it){ return /^doc_/.test(it[0]); });
+  } else if (_isAdvPart1){
+    // Part 1 — the advertiser sees ONLY their items (not the documents).
+    items = items.filter(function(it){ return !/^doc_/.test(it[0]); });
+  }
   var isMech = (stageName==='Mechanical');
   var nextStage = APP_STAGE_ORDER[APP_STAGE_ORDER.indexOf(stageName)+1] || null;
   // The inspector's job card: what was flagged at Intake / inspection for this vehicle.
@@ -3226,14 +3298,24 @@ function openStageComplete(jobId, stockNo, stageName){
   var teamLine = (task.assignedToDept || /team/i.test(task.assignedTo||''))
     ? '<div style="font-size:12px;color:#0ea5e9;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:8px 12px;margin-bottom:10px">👤 You are completing this as <b>'+currentStaff+'</b> — your name is recorded as who did the job.</div>'
     : '';
+  // Two-part Advertising titles + intro line.
+  var _title = ceStageLabel(stageName)+(isMech?' inspection':'');
+  if (_isAdvPart1) _title = 'Advertising — Part 1 of 2';
+  else if (_isAdvPart2) _title = 'Advertising — Part 2 of 2 · Documents';
+  var _intro;
+  if (isMech) _intro='Work through the full inspection, then complete — a mechanic completing repairs goes to <b>David &amp; Morteza</b> to authorise before it moves on.';
+  else if (_isAdvPart1) _intro='Do the advertising part (photos, video, images, touch-ups), then <b>Send to Sales</b> — the sales team is notified to complete the documents.';
+  else if (_isAdvPart2) _intro='Complete the documents, then finish — the vehicle becomes <b>Ready for Sale</b>.';
+  else _intro='Tick off your part, then complete the stage'+(nextStage?(' — it will hand over to <b>'+ceStageLabel(nextStage)+'</b>'):'')+'.';
   var ov = document.getElementById('appSaleOverlay');   // reuse the full-screen overlay
   ov.innerHTML = '<div style="padding:24px 20px 48px;max-width:620px;margin:0 auto">'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
-      '<div><div style="font-size:21px;font-weight:800;color:#001a4d">'+stageName+(isMech?' inspection':'')+'</div>'+
+      '<div><div style="font-size:21px;font-weight:800;color:#001a4d">'+_title+'</div>'+
       '<div style="font-size:13px;color:#64748b">'+(veh?(veh.registration+' · '+veh.make+' '+veh.model):stockNo)+'</div></div>'+
       '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:none;border:none;font-size:28px;color:#64748b;line-height:1">&times;</button></div>'+
     jobCard+ teamLine+
-    '<div style="font-size:13px;color:#475569;margin-bottom:10px">'+(isMech?'Work through the full inspection, then complete — a mechanic completing repairs goes to <b>David &amp; Morteza</b> to authorise before it moves on.':('Tick off your part, then complete the stage'+(nextStage?(' — it will hand over to <b>'+nextStage+'</b>'):'')+'.'))+'</div>'+
+    ((_isAdvPart1||_isAdvPart2)?('<div style="display:flex;gap:6px;margin-bottom:10px"><span style="flex:1;text-align:center;font-size:11px;font-weight:800;padding:6px;border-radius:8px;background:'+(_isAdvPart1?'#e7eeff':'#f0fdf4')+';color:'+(_isAdvPart1?'#2f6cff':'#16a34a')+'">1 · Advertising'+(_isAdvPart1?' (you)':' ✓')+'</span><span style="flex:1;text-align:center;font-size:11px;font-weight:800;padding:6px;border-radius:8px;background:'+(_isAdvPart2?'#e7eeff':'#f1f5f9')+';color:'+(_isAdvPart2?'#2f6cff':'#94a3b8')+'">2 · Documents (Sales)'+(_isAdvPart2?' (you)':'')+'</span></div>'):'')+
+    '<div style="font-size:13px;color:#475569;margin-bottom:10px">'+_intro+'</div>'+
     '<div id="stageChecks">'+
       (stageName==='Intake' ? appIntakeFormHTML(stageWf||{}) :
        isMech ? appMechFormHTML(stageWf||{}) :
@@ -3246,7 +3328,9 @@ function openStageComplete(jobId, stockNo, stageName){
     '<textarea id="sc_notes" rows="2" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px"></textarea>'+
     '<div style="display:flex;gap:10px;margin-top:16px">'+
       '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="flex:1;background:#eef1f5;border:none;border-radius:12px;padding:15px;font-weight:700;cursor:pointer">Cancel</button>'+
-      '<button onclick="submitStageComplete()" style="flex:2;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;cursor:pointer">✅ Complete '+ceStageLabel(stageName)+'</button>'+
+      (_isAdvPart1
+        ? '<button onclick="submitStageComplete()" style="flex:2;background:#2f6cff;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;cursor:pointer">📨 Send to Sales</button>'
+        : '<button onclick="submitStageComplete()" style="flex:2;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;cursor:pointer">✅ Complete'+(_isAdvPart2?' · Ready for Sale':(' '+ceStageLabel(stageName)))+'</button>')+
     '</div>'+
   '</div>';
   ov.style.display='block';
@@ -3358,7 +3442,9 @@ function submitStageComplete(ev){
   if (!_stageCtx) return;
   // Mandatory confirm so the stage can't be completed by an accidental tap.
   var _lbl=(typeof ceStageLabel==='function')?ceStageLabel(_stageCtx.stageName):_stageCtx.stageName;
-  if (!confirm('Confirm this '+_lbl+' job is complete?\n\nThis will move the vehicle on. Make sure your photos and checks are done.')) return;
+  if (_stageCtx.isAdvPart1){
+    if (!confirm('Send this vehicle to Sales?\n\nThe sales team will be notified to complete the documents.')) return;
+  } else if (!confirm('Confirm this '+_lbl+' job is complete?\n\nThis will move the vehicle on. Make sure your photos and checks are done.')) return;
   // Gather any photos first (they resize asynchronously), then do the write.
   var e0 = ev || (typeof event!=='undefined' ? event : null);
   var photoBtn = e0 && e0.target; if(photoBtn){ photoBtn.disabled=true; photoBtn.textContent='Saving…'; }
@@ -3523,7 +3609,7 @@ function _doStageComplete(photos){
     // makes a Sales / docs tick in the app sync back to the office screen.
     // Prep for Sale only counts as "completed" once SALES finish the documents;
     // an advertiser finishing their part leaves it in progress (handed to sales).
-    var _prepByAdvertiser = (stageName==='Prep for Sale') && !(/sales/.test((ceMyDepts()||[]).join(',').toLowerCase()) || ceAmFull());
+    var _prepByAdvertiser = (stageName==='Prep for Sale') && (task.jobType!=='docs');
     var patch={}; patch[sid]={ completed:!_prepByAdvertiser, completedAt:now, completedBy:currentStaff, checklist:checks, notes:notes, f_notes:(stageName==='Intake'?(intakeFields.f_notes||notes):notes) };
     Object.keys(checks).forEach(function(k){ patch[sid][k]=checks[k]; });
     Object.assign(patch[sid], aaFields);
@@ -3551,8 +3637,11 @@ function _doStageComplete(photos){
   // complete, hand it to SALES to finish the documents. Only when SALES
   // complete Prep for Sale does the vehicle become Ready for Sale.
   if (stageName==='Prep for Sale'){
-    var meDept = (ceMyDepts()||[]).join(',').toLowerCase();
-    var amSales = /sales/.test(meDept) || ceAmFull();
+    // Part is decided by the JOB: the first Prep-for-Sale job is advertising
+    // (part 1 → hand to Sales for documents); the "docs" job is Sales's part 2
+    // (→ Ready for Sale). Department can't decide this because advertisers sit
+    // in both Sales and Advertising.
+    var amSales = (task.jobType==='docs');
     if (typeof CE_JOBS!=='undefined' && c.jobId){ try { CE_JOBS.complete(c.jobId, currentStaff); } catch(e){} }
     if (!amSales){
       // Advertiser finished → create a Sales docs job + notify sales.
@@ -4762,7 +4851,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=Dec04j" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=Dec04l" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -4828,7 +4917,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04j';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04l';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4862,7 +4951,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04j';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04l';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -4953,7 +5042,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Dec04j';   // bump each release
+var CE_APP_VERSION = 'Dec04l';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -5023,6 +5112,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Dec04j"></script>
+  <script src="ace-qr.js?v=Dec04l"></script>
 </body>
 </html>
