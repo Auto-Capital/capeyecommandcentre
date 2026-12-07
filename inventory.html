@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Dec04r — Inventory</title>
+<title>CapEye Dec04t — Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -15,11 +15,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04r"></script>
-<script src="ac-data.js?v=Dec04r"></script>
-<script src="firebase-init.js?v=Dec04r"></script>
-<script src="live-sync.js?v=Dec04r"></script>
-<script src="jobs-sync.js?v=Dec04r"></script>
+<script src="firebase-config.js?v=Dec04t"></script>
+<script src="ac-data.js?v=Dec04t"></script>
+<script src="firebase-init.js?v=Dec04t"></script>
+<script src="live-sync.js?v=Dec04t"></script>
+<script src="jobs-sync.js?v=Dec04t"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -36,8 +36,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04r"></script>
-<script src="notifications-sync.js?v=Dec04r"></script>
+<script src="notifications.js?v=Dec04t"></script>
+<script src="notifications-sync.js?v=Dec04t"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -299,7 +299,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04r">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04t">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -474,6 +474,7 @@ input, select, textarea {
         </select>
       </div>
       <div class="form-row"><label class="form-label">Location</label><input type="text" class="form-input" id="ev-location" placeholder="e.g. Stanmore Retail"></div>
+      <div class="form-row"><label class="form-label">Assigned to / where it needs to be</label><input type="text" class="form-input" id="ev-assigned" placeholder="e.g. Workshop, Main dealer, Valeting"></div>
       <div class="form-row"><label class="form-label">Price (£)</label><input type="number" class="form-input" id="ev-price" placeholder="e.g. 10999"></div>
       <div style="padding:10px;background:#eff4ff;border-radius:8px;font-size:12px;color:#1e3a8a"><i class="fas fa-circle-info"></i> Setting status to <b>Sold</b> also moves the stage to Sold. Setting it back to <b>In Stock</b> returns the van to the stage you choose above — so you can “un-sell”.</div>
       <div id="ev-err" style="display:none;color:#C8102E;font-size:13px;font-weight:600;padding:6px 0"></div>
@@ -500,6 +501,7 @@ function openEditVehicle(reg){
   sel.innerHTML = stages.map(function(s){ return '<option'+(s===v.workflowStage?' selected':'')+'>'+s+'</option>'; }).join('');
   document.getElementById('ev-status').value = v.status || 'In Stock';
   document.getElementById('ev-location').value = v.location || '';
+  document.getElementById('ev-assigned').value = v.assignedTo || '';
   document.getElementById('ev-price').value = v.price || '';
   var err=document.getElementById('ev-err'); if(err) err.style.display='none';
   document.getElementById('edit-vehicle-modal').classList.add('open');
@@ -512,6 +514,7 @@ function saveEditVehicle(){
   var stage = document.getElementById('ev-stage').value;
   var status = document.getElementById('ev-status').value;
   var location = document.getElementById('ev-location').value.trim();
+  var assignedTo = document.getElementById('ev-assigned').value.trim();
   var price = parseFloat(document.getElementById('ev-price').value)||0;
   // Keep stage and status consistent so every dashboard box agrees.
   if (status==='Sold') stage='Sold';
@@ -519,11 +522,11 @@ function saveEditVehicle(){
   var stockNo = v.stockNo;
 
   // 1) Update the in-memory + local vehicle record.
-  v.workflowStage = stage; v.status = status; v.location = location; v.price = price;
+  v.workflowStage = stage; v.status = status; v.location = location; v.price = price; v.assignedTo = assignedTo;
   // 2) Write to Firestore vehicles (keyed by reg) — this is what the dashboards read.
   if (typeof FS!=='undefined' && FS){
     try { FS.collection('vehicles').doc(String(_evReg)).set({
-      registration:_evReg, workflowStage:stage, status:status, location:location, price:price,
+      registration:_evReg, workflowStage:stage, status:status, location:location, price:price, assignedTo:assignedTo,
       soldAt: (status==='Sold'? new Date().toISOString() : null),
       editedManually:true, editedAt:new Date().toISOString(), editedBy:(typeof getCurrentUser==='function'?getCurrentUser().name:'')
     }, {merge:true}); } catch(e){}
@@ -715,7 +718,7 @@ function renderTable() {
       <td>${v.colour}</td>
       <td style="font-family:'IBM Plex Mono',monospace">${parseInt(v.mileage||0).toLocaleString()}</td>
       <td style="${motCls}">${v.mot||'—'}</td>
-      <td><span class="stage-badge" style="background:${stageColor}">${stageLabel}</span></td>
+      <td><span class="stage-badge" style="background:${stageColor}">${stageLabel}</span>${v.assignedTo?`<div style="font-size:10px;color:var(--ink3);margin-top:3px"><i class="fas fa-location-arrow" style="font-size:9px"></i> ${v.assignedTo}</div>`:''}</td>
       <td><span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px" class="${daysCls}">${days}d</span></td>
       <td>${v.price&&v.price>0?'<b>£'+v.price.toLocaleString()+'</b>':'<span class="no-price">No Price</span>'}${v.priceDropped?'<span class="price-drop-badge">↓ DROP</span>':''}</td>
       ${showPurchasePrice?`<td class="purchase-price">${v.purchasePrice?'£'+v.purchasePrice.toLocaleString():'—'}</td>`:''}
@@ -933,8 +936,8 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04r"></script>
-  <script src="ace-widget.js?v=Dec04r"></script>
-  <script src="ace-qr.js?v=Dec04r"></script>
+<script src="mobile-menu.js?v=Dec04t"></script>
+  <script src="ace-widget.js?v=Dec04t"></script>
+  <script src="ace-qr.js?v=Dec04t"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   CapEYE — Maintenance gate (Dec04r)
+   CapEYE — Maintenance gate (Dec04t)
    One flag controls the whole system (desktop + mobile app). When ON, everyone
    sees a "back soon" page EXCEPT David, Ibrahim and Ajay, who get in with a
    secret bypass link. The bypass is remembered on their device so they only
@@ -15,7 +15,7 @@
    ends. To revoke everyone's access, change CE_MAINTENANCE_KEY below.
    ────────────────────────────────────────────────────────────────────────── */
 (function () {
-  var CE_MAINTENANCE     = true;              // ← master on/off switch
+  var CE_MAINTENANCE     = false;             // ← master on/off switch
   var CE_MAINTENANCE_KEY = 'AC-KEITH-2601';   // ← secret bypass token (change to revoke)
   var STORE_KEY = 'ce_maint_bypass';
 

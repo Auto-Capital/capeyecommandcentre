@@ -10,13 +10,13 @@
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Dec04r — Import</title>
+<title>CapEye Dec04t — Import</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="./firebase-config.js"></script>
-<script src="./ac-data.js?v=Dec04r"></script>
-<script src="firebase-init.js?v=Dec04r"></script>
-<script src="jobs-sync.js?v=Dec04r"></script>
+<script src="./ac-data.js?v=Dec04t"></script>
+<script src="firebase-init.js?v=Dec04t"></script>
+<script src="jobs-sync.js?v=Dec04t"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -33,9 +33,9 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04r"></script>
-<script src="notifications-sync.js?v=Dec04r"></script>
-<script src="firebase-init.js?v=Dec04r"></script>
+<script src="notifications.js?v=Dec04t"></script>
+<script src="notifications-sync.js?v=Dec04t"></script>
+<script src="firebase-init.js?v=Dec04t"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -333,7 +333,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04r">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04t">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -594,6 +594,7 @@ function mapStockRow(row) {
     status:       get('Status','Vehicle Status','status')||'In Stock',
     location:     get('Location','Site','location'),
     stage:        get('Stage','Workflow Stage','Current Stage','stage'),   // optional: set the pipeline stage
+    assignedTo:   get('Assigned To','Assigned','Where','Owner','assignedTo'), // who/where the vehicle needs to be
     dateAdded:    get('Date Added','Added','Purchase Date','dateAdded')||new Date().toISOString().slice(0,10),
   };
 }
@@ -718,6 +719,7 @@ function doStockImport() {
       FS.collection('vehicles').doc(String(rec.registration)).set({
         registration:rec.registration, stockNo:rec.stockNo, location:rec.location||'',
         status:rec.status||'In Stock', archived:!!rec.archived,
+        assignedTo:rec.assignedTo||'',
         workflowStage:(r.stage? (r.stage.toLowerCase()==='ready for sale'?'Ready for Sale':(r.stage.charAt(0).toUpperCase()+r.stage.slice(1))):undefined)
       },{merge:true});
     }} catch(e){}
@@ -1002,6 +1004,6 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04r"></script>
+<script src="mobile-menu.js?v=Dec04t"></script>
 </body>
 </html>
