@@ -2,11 +2,12 @@
   CapEye Auto Capital | Version 1.2 | 24 August 2026 | Build v20260824
 -->
 <!DOCTYPE html><html lang="en"><head>
+<script src="ce-maintenance.js"></script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Dec04p — Inventory</title>
+<title>CapEye Dec04r — Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +15,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04p"></script>
-<script src="ac-data.js?v=Dec04p"></script>
-<script src="firebase-init.js?v=Dec04p"></script>
-<script src="live-sync.js?v=Dec04p"></script>
-<script src="jobs-sync.js?v=Dec04p"></script>
+<script src="firebase-config.js?v=Dec04r"></script>
+<script src="ac-data.js?v=Dec04r"></script>
+<script src="firebase-init.js?v=Dec04r"></script>
+<script src="live-sync.js?v=Dec04r"></script>
+<script src="jobs-sync.js?v=Dec04r"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +36,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04p"></script>
-<script src="notifications-sync.js?v=Dec04p"></script>
+<script src="notifications.js?v=Dec04r"></script>
+<script src="notifications-sync.js?v=Dec04r"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -298,7 +299,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04p">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04r">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -453,7 +454,103 @@ input, select, textarea {
   </div>
 </div>
 
+<!-- Edit Vehicle Modal — manually set stage / status / location / price -->
+<div class="modal-bg" id="edit-vehicle-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Edit vehicle</div>
+      <button class="modal-close" onclick="document.getElementById('edit-vehicle-modal').classList.remove('open')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="ev-head" style="font-weight:800;color:var(--navy);margin-bottom:4px"></div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:12px">Set these manually and they update everywhere — the dashboard counts, the pipeline and the app all read the same values.</div>
+      <div class="form-row"><label class="form-label">Stage</label>
+        <select class="form-input" id="ev-stage"></select>
+      </div>
+      <div class="form-row"><label class="form-label">Status</label>
+        <select class="form-input" id="ev-status">
+          <option>In Stock</option><option>Reserved</option><option>Sold</option>
+          <option>Off-site</option><option>In Transit</option><option>Returned to Supplier</option>
+        </select>
+      </div>
+      <div class="form-row"><label class="form-label">Location</label><input type="text" class="form-input" id="ev-location" placeholder="e.g. Stanmore Retail"></div>
+      <div class="form-row"><label class="form-label">Price (£)</label><input type="number" class="form-input" id="ev-price" placeholder="e.g. 10999"></div>
+      <div style="padding:10px;background:#eff4ff;border-radius:8px;font-size:12px;color:#1e3a8a"><i class="fas fa-circle-info"></i> Setting status to <b>Sold</b> also moves the stage to Sold. Setting it back to <b>In Stock</b> returns the van to the stage you choose above — so you can “un-sell”.</div>
+      <div id="ev-err" style="display:none;color:#C8102E;font-size:13px;font-weight:600;padding:6px 0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="tb-btn btn-ghost" onclick="document.getElementById('edit-vehicle-modal').classList.remove('open')">Cancel</button>
+      <button class="tb-btn btn-navy" onclick="saveEditVehicle()"><i class="fas fa-save"></i> Save changes</button>
+    </div>
+  </div>
+</div>
+
 <script>
+
+var _evReg = null;
+function openEditVehicle(reg){
+  var v = vehicles.find(function(x){ return (x.registration||'').toUpperCase()===(reg||'').toUpperCase(); });
+  if(!v){ showToast('Vehicle not found','error'); return; }
+  _evReg = v.registration;
+  document.getElementById('ev-head').textContent = v.registration+' · '+(v.make||'')+' '+(v.model||'');
+  // Build stage options from the real pipeline + Ready for Sale.
+  var stages = (typeof AC_WORKFLOW_STAGES!=='undefined') ? AC_WORKFLOW_STAGES.map(function(s){return s.name;}) : ['Intake','Bodywork','Dent Repair','Mechanical','External Work','Valeting','Prep for Sale','Sold'];
+  if (stages.indexOf('Ready for Sale')<0){ var si=stages.indexOf('Sold'); stages.splice(si<0?stages.length:si,0,'Ready for Sale'); }
+  var sel=document.getElementById('ev-stage');
+  sel.innerHTML = stages.map(function(s){ return '<option'+(s===v.workflowStage?' selected':'')+'>'+s+'</option>'; }).join('');
+  document.getElementById('ev-status').value = v.status || 'In Stock';
+  document.getElementById('ev-location').value = v.location || '';
+  document.getElementById('ev-price').value = v.price || '';
+  var err=document.getElementById('ev-err'); if(err) err.style.display='none';
+  document.getElementById('edit-vehicle-modal').classList.add('open');
+}
+
+function saveEditVehicle(){
+  if(!_evReg) return;
+  var v = vehicles.find(function(x){ return x.registration===_evReg; });
+  if(!v){ showToast('Vehicle not found','error'); return; }
+  var stage = document.getElementById('ev-stage').value;
+  var status = document.getElementById('ev-status').value;
+  var location = document.getElementById('ev-location').value.trim();
+  var price = parseFloat(document.getElementById('ev-price').value)||0;
+  // Keep stage and status consistent so every dashboard box agrees.
+  if (status==='Sold') stage='Sold';
+  else if (stage==='Sold' && status!=='Sold') stage='Ready for Sale'; // un-selling: don't leave stage on Sold
+  var stockNo = v.stockNo;
+
+  // 1) Update the in-memory + local vehicle record.
+  v.workflowStage = stage; v.status = status; v.location = location; v.price = price;
+  // 2) Write to Firestore vehicles (keyed by reg) — this is what the dashboards read.
+  if (typeof FS!=='undefined' && FS){
+    try { FS.collection('vehicles').doc(String(_evReg)).set({
+      registration:_evReg, workflowStage:stage, status:status, location:location, price:price,
+      soldAt: (status==='Sold'? new Date().toISOString() : null),
+      editedManually:true, editedAt:new Date().toISOString(), editedBy:(typeof getCurrentUser==='function'?getCurrentUser().name:'')
+    }, {merge:true}); } catch(e){}
+  }
+  // 3) Write the workflow doc's currentStage so the pipeline/stage chart matches.
+  if (stockNo){
+    try {
+      var wf = JSON.parse(localStorage.getItem('ac_wf_'+stockNo)||'{}');
+      wf.currentStage = stage; wf.currentStageAt = new Date().toISOString();
+      if (stage==='Sold'){ wf[8]=Object.assign(wf[8]||{},{completed:true,completedAt:new Date().toISOString()}); }
+      if (stage==='Ready for Sale'){ wf[7]=Object.assign(wf[7]||{},{completed:true,completedAt:new Date().toISOString()}); }
+      localStorage.setItem('ac_wf_'+stockNo, JSON.stringify(wf));
+      if (typeof FS!=='undefined' && FS){ var p={currentStage:stage, currentStageAt:wf.currentStageAt}; if(wf[7])p['7']=wf[7]; if(wf[8])p['8']=wf[8]; FS.collection('workflows').doc(String(stockNo)).set(p,{merge:true}); }
+    } catch(e){}
+  }
+  // 4) Local additions cache (so a manually-added vehicle keeps the edit offline too).
+  try { var a=JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]'); var i=a.findIndex(function(x){return (x.registration||'').toUpperCase()===_evReg.toUpperCase();}); if(i>-1){ a[i]=Object.assign(a[i],{workflowStage:stage,status:status,location:location,price:price}); localStorage.setItem('ce_vehicle_additions',JSON.stringify(a)); } } catch(e){}
+  try { if (typeof writeAuditLog==='function') writeAuditLog('edit', _evReg, 'Manual update', _evReg+' → '+stage+' / '+status, (typeof getCurrentUser==='function'?getCurrentUser().name:''), 'normal'); } catch(e){}
+
+  document.getElementById('edit-vehicle-modal').classList.remove('open');
+  try { vehicles = buildLiveVehicles(); } catch(e){}
+  renderTable();
+  showToast('✓ '+_evReg+' updated — '+stage+' · '+status,'success');
+  _evReg=null;
+}
+
+
 
 
 function getLiveStage(stockNo) {
@@ -626,6 +723,7 @@ function renderTable() {
       <td style="font-size:12px;color:var(--ink2)">${v.readyForSaleAt?new Date(v.readyForSaleAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}):'—'}</td>
       <td style="white-space:nowrap">
         <button onclick="event.stopPropagation();ceShowQR('${(v.registration||'').trim()}',{make:'${(v.make||'').replace(/'/g,'')}',model:'${(v.model||'').replace(/'/g,'')}'})" title="Vehicle QR code" style="padding:4px 9px;border:1px solid #0d9488;border-radius:5px;background:#f0fdfa;font-size:11px;font-weight:700;cursor:pointer;color:#0d9488;margin-right:4px"><i class="fas fa-qrcode"></i></button>
+        <button onclick="event.stopPropagation();openEditVehicle('${(v.registration||'').replace(/'/g,'')}')" title="Edit stage / status / location / price" style="padding:4px 9px;border:1px solid var(--navy);border-radius:5px;background:#eff4ff;font-size:11px;font-weight:700;cursor:pointer;color:var(--navy);margin-right:4px"><i class="fas fa-pen"></i> Edit</button>
         <button onclick="event.stopPropagation();location.href='workflow.html'" style="padding:4px 10px;border:1px solid var(--border);border-radius:5px;background:#fff;font-size:11px;font-weight:600;cursor:pointer;color:var(--navy)"><i class="fas fa-arrow-right"></i></button>
       </td>
     </tr>`;
@@ -835,8 +933,8 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04p"></script>
-  <script src="ace-widget.js?v=Dec04p"></script>
-  <script src="ace-qr.js?v=Dec04p"></script>
+<script src="mobile-menu.js?v=Dec04r"></script>
+  <script src="ace-widget.js?v=Dec04r"></script>
+  <script src="ace-qr.js?v=Dec04r"></script>
 </body>
 </html>
