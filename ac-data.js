@@ -6058,3 +6058,27 @@ function ceStockCounts(list){
   });
   return c;
 }
+
+// ════════════════════════════════════════════════════════════════════════
+// CANONICAL LIVE VEHICLE LIST — the single base list every page should count
+// from, so totals match. Loads imported stock (ac_vehicles) or baked stock,
+// merges in-app additions (deduped by stock no / reg), and DROPS archived /
+// deleted vehicles. Pages with live Firestore status (dashboard, inventory)
+// overlay that on top; others use this directly.
+// ════════════════════════════════════════════════════════════════════════
+function ceLiveVehicles(){
+  var base;
+  try { base = (typeof getVehicles==='function') ? getVehicles() : null; } catch(e){ base=null; }
+  if (!base || !base.length) { try { base = JSON.parse(JSON.stringify(AC_VEHICLES)); } catch(e){ base=[]; } }
+  else { try { base = JSON.parse(JSON.stringify(base)); } catch(e){ base = base.slice(); } }
+  try {
+    var seen={}; base.forEach(function(v){ if(v.stockNo) seen[v.stockNo]=1; if(v.registration) seen[(v.registration||'').toUpperCase()]=1; });
+    JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]').forEach(function(a){
+      var reg=(a.registration||a._id||'').toUpperCase(), st=a.stockNo;
+      if ((st&&seen[st])||(reg&&seen[reg])) return; base.push(a); if(st)seen[st]=1; if(reg)seen[reg]=1;
+    });
+  } catch(e){}
+  // Drop archived / deleted vehicles from every count.
+  base = base.filter(function(v){ return !(v.archived || /archiv/i.test(v.status||'')); });
+  return base;
+}

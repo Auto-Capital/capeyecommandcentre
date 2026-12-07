@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Dec04u — Workflow</title>
+<title>CapEye Dec04v — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -15,11 +15,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04u"></script>
-<script src="ac-data.js?v=Dec04u"></script>
-<script src="firebase-init.js?v=Dec04u"></script>
-<script src="jobs-sync.js?v=Dec04u"></script>
-<script src="live-sync.js?v=Dec04u"></script>
+<script src="firebase-config.js?v=Dec04v"></script>
+<script src="ac-data.js?v=Dec04v"></script>
+<script src="firebase-init.js?v=Dec04v"></script>
+<script src="jobs-sync.js?v=Dec04v"></script>
+<script src="live-sync.js?v=Dec04v"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -36,8 +36,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04u"></script>
-<script src="notifications-sync.js?v=Dec04u"></script>
+<script src="notifications.js?v=Dec04v"></script>
+<script src="notifications-sync.js?v=Dec04v"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -371,7 +371,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04u">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04v">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -636,11 +636,13 @@ input, select, textarea {
 // or added in-app (ce_vehicle_additions) — so the stock picker and pipeline
 // show imported vehicles, matching Inventory/Dashboard. Merged by stockNo/reg.
 function _wfAllVehicles(){
+  // Use the shared canonical base list (deduped, archived removed) so the
+  // workflow counts the SAME vehicles as the dashboard and analytics.
+  if (typeof ceLiveVehicles==='function') { try { return ceLiveVehicles(); } catch(e){} }
   var base = [];
   try { if (typeof getVehicles==='function') base = getVehicles(); } catch(e){}
   if (!base || !base.length) { try { base = JSON.parse(JSON.stringify(AC_VEHICLES)); } catch(e){ base=[]; } }
   else { base = JSON.parse(JSON.stringify(base)); }
-  // Merge in any app/platform additions not already present.
   try {
     var seenReg = {}, seenStock = {};
     base.forEach(function(v){ if(v.registration) seenReg[(v.registration||'').toUpperCase()]=1; if(v.stockNo) seenStock[v.stockNo]=1; });
@@ -2077,7 +2079,7 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04u"></script>
-  <script src="ace-widget.js?v=Dec04u"></script>
+<script src="mobile-menu.js?v=Dec04v"></script>
+  <script src="ace-widget.js?v=Dec04v"></script>
 </body>
 </html>

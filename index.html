@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEYE Dec04u — Dashboard</title>
+<title>CapEYE Dec04v — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -31,11 +31,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04u"></script>
-<script src="ac-data.js?v=Dec04u"></script>
-<script src="firebase-init.js?v=Dec04u"></script>
-<script src="jobs-sync.js?v=Dec04u"></script>
-<script src="live-sync.js?v=Dec04u"></script>
+<script src="firebase-config.js?v=Dec04v"></script>
+<script src="ac-data.js?v=Dec04v"></script>
+<script src="firebase-init.js?v=Dec04v"></script>
+<script src="jobs-sync.js?v=Dec04v"></script>
+<script src="live-sync.js?v=Dec04v"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -48,8 +48,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04u"></script>
-<script src="notifications-sync.js?v=Dec04u"></script>
+<script src="notifications.js?v=Dec04v"></script>
+<script src="notifications-sync.js?v=Dec04v"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -114,7 +114,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   /* Van photo behind the text, with a dark scrim on top so text stays legible */
   background:
     linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
-    url('banner-vans.png?v=Dec04u');
+    url('banner-vans.png?v=Dec04v');
   background-size:cover;
   background-position:center 35%;
   background-repeat:no-repeat;
@@ -263,7 +263,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04u">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04v">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -556,6 +556,9 @@ function ceSoldCount(){
 // Full vehicle list — imported stock (ac_vehicles) if present, else baked, plus
 // in-app additions. One accessor so every KPI/count includes imported vehicles.
 function _acBaseVehicles(){
+  // Single shared base list (ac-data.js) so the dashboard counts the SAME
+  // vehicles as workflow and analytics.
+  if (typeof ceLiveVehicles==='function') { try { return ceLiveVehicles(); } catch(e){} }
   var base;
   try { base = (typeof getVehicles==='function') ? getVehicles() : null; } catch(e){ base=null; }
   if (!base || !base.length) { try { base = JSON.parse(JSON.stringify(AC_VEHICLES)); } catch(e){ base=[]; } }
@@ -567,7 +570,6 @@ function _acBaseVehicles(){
       if ((st&&seen[st])||(reg&&seen[reg])) return; base.push(a); if(st)seen[st]=1; if(reg)seen[reg]=1;
     });
   } catch(e){}
-  // Exclude archived vehicles (2 Dec "delete" list) from all dashboard counts.
   base = base.filter(function(v){ return !(v.archived || /archiv/i.test(v.status||'')); });
   return base;
 }
@@ -1388,7 +1390,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04u"></script>
+<script src="mobile-menu.js?v=Dec04v"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1445,6 +1447,6 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=Dec04u"></script>
+  <script src="ace-widget.js?v=Dec04v"></script>
 </body>
 </html>
