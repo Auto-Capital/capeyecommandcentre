@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=Dec04o">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04o">
-<link rel="icon" type="image/png" href="favicon.png?v=Dec04o">
+<link rel="manifest" href="staff-manifest.json?v=Dec04p">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04p">
+<link rel="icon" type="image/png" href="favicon.png?v=Dec04p">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -27,19 +27,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE Dec04o — Staff App</title>
+<title>CapEYE Dec04p — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04o"></script>
-<script src="./ac-data.js?v=Dec04o"></script>
-<script src="firebase-init.js?v=Dec04o"></script>
-<script src="jobs-sync.js?v=Dec04o"></script>
+<script src="firebase-config.js?v=Dec04p"></script>
+<script src="./ac-data.js?v=Dec04p"></script>
+<script src="firebase-init.js?v=Dec04p"></script>
+<script src="jobs-sync.js?v=Dec04p"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04o"></script>
-<script src="notifications-sync.js?v=Dec04o"></script>
+<script src="notifications.js?v=Dec04p"></script>
+<script src="notifications-sync.js?v=Dec04p"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -219,7 +219,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=Dec04o" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=Dec04p" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -232,7 +232,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=Dec04o" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=Dec04p" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -265,7 +265,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04o" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=Dec04p" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -290,7 +290,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04o" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=Dec04p" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -329,7 +329,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=Dec04o" alt="CapEYE">
+      <img src="capeye-eye.png?v=Dec04p" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -1780,6 +1780,18 @@ function renderTaskActions(task){
   if (task.jobType==='authorise'){
     return '<div class="task-actions">'+
       '<button class="t-btn t-btn-done" style="flex:1;background:#7c3aed" onclick="openAuthorise(\''+task.id+'\',\''+(task.stockNo||'')+'\')">🔏 Authorise &amp; sign off</button>'+
+    '</div>';
+  }
+  // Leasing dual sign-off after the mechanical inspection (David + Stash).
+  if (task.jobType==='leaseconfirm'){
+    return '<div class="task-actions">'+
+      '<button class="t-btn t-btn-done" style="flex:1;background:#0d9488" onclick="openLeaseConfirm(\''+task.id+'\',\''+(task.stockNo||'')+'\')">🖊️ Review &amp; confirm</button>'+
+    '</div>';
+  }
+  // A vehicle Stash has paused for a supplier decision — resume / send-back.
+  if (task.jobType==='supplierhold'){
+    return '<div class="task-actions">'+
+      '<button class="t-btn t-btn-done" style="flex:1;background:#b45309" onclick="openSupplierHold(\''+task.id+'\',\''+(task.stockNo||'')+'\')">⏸️ Paused — manage</button>'+
     '</div>';
   }
   // Aftersales jobs: technician writes notes back to the office + updates status.
@@ -3678,7 +3690,7 @@ function openStageComplete(jobId, stockNo, stageName){
   if (_isAdvPart1) _title = 'Advertising — Part 1 of 2';
   else if (_isAdvPart2) _title = 'Advertising — Part 2 of 2 · Documents';
   var _intro;
-  if (isMech) _intro='Work through the full inspection, then complete — a mechanic completing repairs goes to <b>David &amp; Morteza</b> to authorise before it moves on.';
+  if (isMech) _intro='Work through the full inspection, then complete — it then goes to <b>David &amp; Stash</b> to confirm (leasing sign-off) before it moves on.';
   else if (_isAdvPart1) _intro='Do the advertising part (photos, video, images, touch-ups), then <b>Send to Sales</b> — the sales team is notified to complete the documents.';
   else if (_isAdvPart2) _intro='Complete the documents, then finish — the vehicle becomes <b>Ready for Sale</b>.';
   else _intro='Tick off your part, then complete the stage'+(nextStage?(' — it will hand over to <b>'+ceStageLabel(nextStage)+'</b>'):'')+'.';
@@ -3740,6 +3752,197 @@ var CE_AUTHORISERS = ['David Lupu','Ibrahim Ata','Keith Hardy'];
 // advertiser hands a vehicle to sales. The docs task goes to all of them.
 var CE_SALES_DOCS_TEAM = ['Ibrahim Ata','Moamel Al Ameri','Germaine Dua','Haider Ahmed'];
 function ceAmAuthoriser(){ return CE_AUTHORISERS.indexOf(currentStaff)>-1 || ceAmFull(); }
+
+// ── LEASING DUAL SIGN-OFF (after Morteza's mechanical inspection report) ──
+// A leasing-company requirement: once the mechanical inspection report is done,
+// BOTH David Lupu and Stash must confirm before the vehicle can move on. Stash
+// can instead PAUSE the vehicle completely — that's the moment it's decided
+// whether the van stays in stock or is sent back to the supplier.
+var CE_LEASE_CONFIRMERS = ['David Lupu','Stash'];
+// Who may resume a vehicle Stash has paused for a supplier decision.
+function ceCanResumeSupplierHold(){ return currentStaff==='Stash' || ceAmFull(); }
+
+// ── LEASING DUAL SIGN-OFF — screens & logic ──
+function _leaseWf(stockNo){ try { return JSON.parse(localStorage.getItem('ac_wf_'+stockNo)||'{}'); } catch(e){ return {}; } }
+function _leaseSaveWf(stockNo, patch){
+  try { var wf=_leaseWf(stockNo); wf[4]=Object.assign(wf[4]||{}, patch); localStorage.setItem('ac_wf_'+stockNo, JSON.stringify(wf)); } catch(e){}
+  if (typeof FS!=='undefined' && FS){ var p={}; p[4]=patch; try { FS.collection('workflows').doc(String(stockNo)).set(p,{merge:true}); } catch(e){} }
+}
+
+function openLeaseConfirm(jobId, stockNo){
+  var veh = vehicles.find(function(v){ return v.stockNo===stockNo || (v.registration||'').toUpperCase()===(stockNo||'').toUpperCase(); });
+  var task = getMyTasks(currentStaff).find(function(t){ return t.id===jobId; }) || {};
+  var m = _leaseWf(stockNo)[4] || {};
+  var done = Array.isArray(m.leaseConfirmedBy) ? m.leaseConfirmedBy : [];
+  var work = m.mechWorkSummary || m.workSummary || task.workRequired || 'No faults flagged.';
+  var others = CE_LEASE_CONFIRMERS.filter(function(n){ return n!==currentStaff; });
+  var othersDone = others.filter(function(n){ return done.indexOf(n)>-1; });
+  var waiting = others.filter(function(n){ return done.indexOf(n)<0; });
+  var isStash = (currentStaff==='Stash');
+  var statusLine = done.length
+    ? ('<div style="font-size:12px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;margin-bottom:12px">Already confirmed by: <b>'+done.join(', ')+'</b>'+(waiting.length?('. Still waiting on <b>'+waiting.join(', ')+'</b>.'):'. You are the last — confirming moves the van on.')+'</div>')
+    : '<div style="font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-bottom:12px">Both <b>'+CE_LEASE_CONFIRMERS.join('</b> and <b>')+'</b> must confirm before this van moves on.</div>';
+  var ov=document.getElementById('appSaleOverlay');
+  ov.innerHTML='<div style="padding:24px 20px 48px;max-width:620px;margin:0 auto">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'+
+      '<div><div style="font-size:21px;font-weight:800;color:#001a4d">Leasing sign-off</div>'+
+      '<div style="font-size:13px;color:#64748b">'+(veh?(veh.registration+' · '+veh.make+' '+veh.model):stockNo)+'</div></div>'+
+      '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:none;border:none;font-size:28px;color:#64748b;line-height:1">&times;</button></div>'+
+    '<div style="font-size:12px;color:#64748b;margin-bottom:12px">Mechanical inspection completed by <b>'+(m.inspectedBy||'the workshop')+'</b>. '+(isStash?'Confirm to keep the van in stock, or pause it if it should go back to the supplier.':'Confirm the mechanical inspection on behalf of leasing.')+'</div>'+
+    statusLine+
+    '<div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:6px">📋 Inspection outcome</div>'+
+    '<div style="font-size:13px;color:#1e293b;white-space:pre-wrap;background:#f8fafc;border:1px solid #e4e7ec;border-radius:10px;padding:12px;margin-bottom:14px">'+String(work).replace(/</g,'&lt;')+'</div>'+
+    '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px">Note (optional)</label>'+
+    '<textarea id="lc_note" rows="2" placeholder="Any comment to record with your confirmation…" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;margin-bottom:14px"></textarea>'+
+    '<button onclick="leaseDoConfirm(\''+jobId+'\',\''+stockNo+'\')" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">✅ Confirm — keep in stock</button>'+
+    (isStash?
+      '<div style="border-top:1px dashed #e4e7ec;margin:8px 0 12px;padding-top:12px">'+
+        '<label style="display:block;font-size:12px;font-weight:700;color:#b45309;margin-bottom:4px">Pausing the vehicle (send-back decision)</label>'+
+        '<input id="lc_pausereason" placeholder="Reason — e.g. faults beyond budget, return to supplier" style="width:100%;padding:11px;border:1px solid #fcd34d;border-radius:9px;font-size:14px;margin-bottom:8px">'+
+        '<button onclick="leaseDoPause(\''+jobId+'\',\''+stockNo+'\')" style="width:100%;background:#b45309;color:#fff;border:none;border-radius:12px;padding:14px;font-weight:800;font-size:14px;cursor:pointer">⏸️ Pause vehicle — awaiting supplier decision</button>'+
+        '<div style="font-size:11px;color:#94a3b8;margin-top:6px">This freezes the van and takes it off the active work lists. Management or Stash can resume it or confirm the send-back later.</div>'+
+      '</div>'
+      :'')+
+    '</div>';
+  ov.style.display='block';
+}
+
+function leaseDoConfirm(jobId, stockNo){
+  var note=(document.getElementById('lc_note')||{}).value||'';
+  var m=_leaseWf(stockNo)[4]||{};
+  var done = Array.isArray(m.leaseConfirmedBy) ? m.leaseConfirmedBy.slice() : [];
+  if (done.indexOf(currentStaff)<0) done.push(currentStaff);
+  var log = Array.isArray(m.leaseLog)?m.leaseLog.slice():[];
+  log.push({by:currentStaff, at:new Date().toISOString(), action:'confirmed', note:note});
+  _leaseSaveWf(stockNo, { leaseConfirmedBy:done, leaseLog:log });
+  // Mark this confirmer's job done.
+  if (typeof CE_JOBS!=='undefined'){ try { CE_JOBS.complete(jobId, currentStaff); } catch(e){} }
+  // Both confirmed? → release the vehicle down the normal route.
+  var allIn = CE_LEASE_CONFIRMERS.every(function(n){ return done.indexOf(n)>-1; });
+  document.getElementById('appSaleOverlay').style.display='none';
+  if (allIn){
+    _leaseAdvanceAfterConfirm(stockNo);
+    showToast('✓ Both signed off — '+(m.mechWorkSummary&&m.mechWorkSummary!=='No faults flagged.'?'sent to assign a technician':'moved to the next stage'));
+  } else {
+    var waiting = CE_LEASE_CONFIRMERS.filter(function(n){ return done.indexOf(n)<0; });
+    showToast('✓ Confirmed — waiting on '+waiting.join(', '));
+  }
+  buildTasks(); buildDash();
+}
+
+function leaseDoPause(jobId, stockNo){
+  var reason=((document.getElementById('lc_pausereason')||{}).value||'').trim();
+  if (!reason){ showToast('Add a reason for the pause'); return; }
+  var m=_leaseWf(stockNo)[4]||{};
+  var log = Array.isArray(m.leaseLog)?m.leaseLog.slice():[];
+  log.push({by:currentStaff, at:new Date().toISOString(), action:'paused', note:reason});
+  _leaseSaveWf(stockNo, { leaseAwaiting:false, supplierHold:true, supplierHoldReason:reason,
+                          supplierHoldBy:currentStaff, supplierHoldAt:new Date().toISOString(), leaseLog:log });
+  var veh = vehicles.find(function(v){ return v.stockNo===stockNo || (v.registration||'').toUpperCase()===(stockNo||'').toUpperCase(); });
+  var reg = veh?veh.registration:'';
+  // Flag the vehicle status so it drops off active work lists.
+  if (typeof FS!=='undefined' && FS && reg){ try { FS.collection('vehicles').doc(String(reg)).set({registration:reg, status:'Paused — supplier decision', paused:true, pausedReason:reason}, {merge:true}); } catch(e){} }
+  // Close BOTH lease-confirm jobs (the other confirmer no longer needs to act).
+  if (typeof CE_JOBS!=='undefined'){ try { CE_JOBS.complete(jobId, currentStaff); } catch(e){} }
+  // Raise a single "supplier hold" job for management + Stash to manage later.
+  if (typeof CE_JOBS!=='undefined'){
+    try { CE_JOBS.assignFromHandover({
+      stockNo:stockNo, reg:reg, stageId:4, stageName:'Mechanical',
+      assignedTo:'Management', assignedToDept:'Management', assignedBy:currentStaff,
+      jobType:'supplierhold', note:'PAUSED by '+currentStaff+' — awaiting supplier decision: '+reason,
+      priority:'Urgent', vehicle: veh?(veh.registration+' '+veh.make+' '+veh.model):stockNo }); } catch(e){}
+  }
+  if (typeof CE_NOTIFY!=='undefined'){
+    CE_AUTHORISERS.forEach(function(a){ try { CE_NOTIFY.push({ toName:a, type:'urgent', reg:reg,
+      vehicle:veh?(veh.make+' '+veh.model):'', stage:'Mechanical — PAUSED (supplier decision)',
+      fromName:currentStaff, note:'Stash paused this van: '+reason, priority:'Urgent',
+      link:'https://www.capeye.co.uk/staff-app.html', _noManagers:true }); } catch(e){} });
+  }
+  document.getElementById('appSaleOverlay').style.display='none';
+  showToast('⏸️ Vehicle paused — awaiting supplier decision');
+  buildTasks(); buildDash();
+}
+
+// Manage a paused vehicle — resume (back into the pipeline) or confirm send-back.
+function openSupplierHold(jobId, stockNo){
+  var veh = vehicles.find(function(v){ return v.stockNo===stockNo || (v.registration||'').toUpperCase()===(stockNo||'').toUpperCase(); });
+  var m=_leaseWf(stockNo)[4]||{};
+  var canManage = ceCanResumeSupplierHold();
+  var ov=document.getElementById('appSaleOverlay');
+  ov.innerHTML='<div style="padding:24px 20px 48px;max-width:600px;margin:0 auto">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'+
+      '<div><div style="font-size:21px;font-weight:800;color:#b45309">Paused — supplier decision</div>'+
+      '<div style="font-size:13px;color:#64748b">'+(veh?(veh.registration+' · '+veh.make+' '+veh.model):stockNo)+'</div></div>'+
+      '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:none;border:none;font-size:28px;color:#64748b;line-height:1">&times;</button></div>'+
+    '<div style="font-size:13px;color:#1e293b;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px"><b>Paused by '+(m.supplierHoldBy||'—')+'</b><br>'+String(m.supplierHoldReason||'').replace(/</g,'&lt;')+'</div>'+
+    (canManage?
+      '<button onclick="leaseResume(\''+jobId+'\',\''+stockNo+'\')" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px">▶️ Resume — keep in stock &amp; continue prep</button>'+
+      '<button onclick="leaseSendBack(\''+jobId+'\',\''+stockNo+'\')" style="width:100%;background:#b91c1c;color:#fff;border:none;border-radius:12px;padding:14px;font-weight:800;font-size:14px;cursor:pointer">↩️ Confirm — returned to supplier</button>'
+      :'<div style="font-size:13px;color:#64748b">Only management or Stash can resume or close this hold.</div>')+
+    '</div>';
+  ov.style.display='block';
+}
+function leaseResume(jobId, stockNo){
+  var m=_leaseWf(stockNo)[4]||{};
+  var log=Array.isArray(m.leaseLog)?m.leaseLog.slice():[]; log.push({by:currentStaff, at:new Date().toISOString(), action:'resumed'});
+  // Resuming restarts the dual sign-off (both must confirm again before it moves).
+  _leaseSaveWf(stockNo, { supplierHold:false, supplierHoldReason:'', leaseAwaiting:true, leaseConfirmedBy:[], leaseLog:log });
+  var veh=vehicles.find(function(v){return v.stockNo===stockNo||(v.registration||'').toUpperCase()===(stockNo||'').toUpperCase();});
+  if (typeof FS!=='undefined' && FS && veh){ try { FS.collection('vehicles').doc(String(veh.registration)).set({registration:veh.registration, status:'In Stock', paused:false, pausedReason:''},{merge:true}); } catch(e){} }
+  if (typeof CE_JOBS!=='undefined'){ try { CE_JOBS.complete(jobId, currentStaff); } catch(e){} }
+  // Re-issue the dual confirm jobs.
+  if (typeof CE_JOBS!=='undefined'){
+    CE_LEASE_CONFIRMERS.forEach(function(nm){ try { CE_JOBS.assignFromHandover({
+      stockNo:stockNo, reg:veh?veh.registration:'', stageId:4, stageName:'Mechanical',
+      assignedTo:nm, assignedToDept:'', assignedBy:currentStaff, jobType:'leaseconfirm',
+      note:'Vehicle resumed by '+currentStaff+' — leasing sign-off required again.',
+      workRequired:(m.mechWorkSummary||''), priority:'Urgent',
+      vehicle:veh?(veh.registration+' '+veh.make+' '+veh.model):stockNo }); } catch(e){} });
+  }
+  document.getElementById('appSaleOverlay').style.display='none';
+  showToast('▶️ Resumed — back to David & Stash to confirm'); buildTasks(); buildDash();
+}
+function leaseSendBack(jobId, stockNo){
+  var m=_leaseWf(stockNo)[4]||{};
+  var log=Array.isArray(m.leaseLog)?m.leaseLog.slice():[]; log.push({by:currentStaff, at:new Date().toISOString(), action:'returned to supplier'});
+  _leaseSaveWf(stockNo, { supplierHold:true, returnedToSupplier:true, leaseLog:log });
+  var veh=vehicles.find(function(v){return v.stockNo===stockNo||(v.registration||'').toUpperCase()===(stockNo||'').toUpperCase();});
+  if (typeof FS!=='undefined' && FS && veh){ try { FS.collection('vehicles').doc(String(veh.registration)).set({registration:veh.registration, status:'Returned to Supplier', paused:true},{merge:true}); } catch(e){} }
+  if (typeof CE_JOBS!=='undefined'){ try { CE_JOBS.complete(jobId, currentStaff); } catch(e){} }
+  document.getElementById('appSaleOverlay').style.display='none';
+  showToast('↩️ Marked returned to supplier'); buildTasks(); buildDash();
+}
+
+// Once BOTH leasing confirmers sign off, release the vehicle exactly as the
+// original flow did: clean inspection → next stage; flagged work → assign tech.
+function _leaseAdvanceAfterConfirm(stockNo){
+  var veh = vehicles.find(function(v){ return v.stockNo===stockNo || (v.registration||'').toUpperCase()===(stockNo||'').toUpperCase(); });
+  var m=_leaseWf(stockNo)[4]||{};
+  var work = m.mechWorkSummary || m.workSummary || '';
+  _leaseSaveWf(stockNo, { leaseAwaiting:false, leaseReleasedAt:new Date().toISOString() });
+  var ctx = { stockNo:stockNo, veh:veh, task:{reg:veh?veh.registration:''} };
+  // No faults → straight to the next required stage.
+  if (!work || work==='No faults flagged.'){
+    appAdvanceToNext(ctx, 'Mechanical');
+    return;
+  }
+  // Faults flagged → the management "assign technician" job, as before.
+  var vlabel = veh?(veh.registration+' '+veh.make+' '+veh.model):stockNo;
+  if (typeof CE_JOBS!=='undefined'){
+    try { CE_JOBS.assignFromHandover({
+      stockNo:stockNo, reg:veh?veh.registration:'', stageId:4, stageName:'Mechanical',
+      assignedTo:'Management', assignedToDept:'Management', assignedBy:currentStaff, jobType:'assign',
+      note:'Leasing sign-off complete — review the flagged work and assign a technician.',
+      workRequired:work, priority:'Urgent', vehicle:vlabel }); } catch(e){}
+  }
+  if (typeof CE_NOTIFY!=='undefined'){
+    CE_AUTHORISERS.forEach(function(auth){ try { CE_NOTIFY.push({ toName:auth, type:'urgent',
+      reg:veh?veh.registration:'', vehicle:veh?(veh.make+' '+veh.model):'',
+      stage:'Mechanical — assign technician', fromName:currentStaff,
+      note:'Leasing sign-off done — assign a technician for the repairs.', priority:'Urgent',
+      link:'https://www.capeye.co.uk/staff-app.html', _noManagers:true }); } catch(e){} });
+  }
+}
 
 // The pipeline order + which department each stage hands to.
 var APP_STAGE_DEPT = {Intake:'Intake',Bodywork:'Bodyshop','Dent Repair':'Bodyshop',Mechanical:'Workshop','External Work':'Workshop',Valeting:'Valeting','Prep for Sale':'Advertising',Sold:'Sales'};
@@ -3935,7 +4138,9 @@ function _doStageComplete(photos){
     if (sid && typeof FS!=='undefined' && FS){
       var mpatch={}; mpatch[sid]={ inspectionDone:true, inspectedAt:now, inspectedBy:currentStaff,
                                    checklist:checks, notes:notes, f_notes:notes, awaitingAssign:true,
-                                   workSummary:mechWorkSummary, jobCard:jobCardItems };
+                                   workSummary:mechWorkSummary, jobCard:jobCardItems,
+                                   // Leasing dual sign-off: held until BOTH confirm.
+                                   leaseAwaiting:true, leaseConfirmedBy:[], mechWorkSummary:mechWorkSummary };
       Object.keys(checks).forEach(function(k){ mpatch[sid][k]=checks[k]; });
       Object.assign(mpatch[sid], aaFields);   // full inspection results sync to desktop
       Object.assign(mpatch[sid], photoData);
@@ -3945,37 +4150,34 @@ function _doStageComplete(photos){
     // Mark the inspector's own job done.
     if (typeof CE_JOBS!=='undefined' && c.jobId){ try { CE_JOBS.complete(c.jobId, currentStaff); } catch(e){} }
 
-    // Nothing flagged → no repairs needed → straight on to Valeting.
-    if (!mechWorkSummary){
-      appAdvanceToNext(c, 'Mechanical');
-      document.getElementById('appSaleOverlay').style.display='none'; _stageCtx=null;
-      showToast('✓ Inspection clear — no repairs → sent to '+(appNextRequiredStage('Mechanical', stockNo)||'next stage'));
-      buildTasks(); buildDash(); return;
-    }
-
-    // Work flagged → one shared "assign technician" job for the managers.
+    // ── LEASING DUAL SIGN-OFF ──
+    // The vehicle now HOLDS. Both David and Stash get a confirm job; the van only
+    // moves on once BOTH confirm. Stash can instead pause it (supplier send-back).
+    // The clean-vs-flagged routing is deferred to _leaseAdvanceAfterConfirm().
     if (typeof CE_JOBS!=='undefined'){
-      try { CE_JOBS.assignFromHandover({
-        stockNo: stockNo, reg:(c.veh&&c.veh.registration)||task.reg||'',
-        stageId: 4, stageName:'Mechanical',
-        assignedTo: 'Management', assignedToDept:'Management',
-        assignedBy: currentStaff, jobType:'assign',
-        note:'Inspection done by '+currentStaff+' — review the flagged work and assign a technician.',
-        workRequired: mechWorkSummary,
-        priority:'Urgent', vehicle: vlabel
-      }); } catch(e){}
+      CE_LEASE_CONFIRMERS.forEach(function(nm){
+        try { CE_JOBS.assignFromHandover({
+          stockNo: stockNo, reg:(c.veh&&c.veh.registration)||task.reg||'',
+          stageId: 4, stageName:'Mechanical',
+          assignedTo: nm, assignedToDept:'',
+          assignedBy: currentStaff, jobType:'leaseconfirm',
+          note:'Mechanical inspection by '+currentStaff+' complete — leasing sign-off required. '+(nm==='Stash'?'Confirm to keep in stock, or pause to send back to supplier.':'Confirm the mechanical inspection.'),
+          workRequired: mechWorkSummary||'No faults flagged.',
+          priority:'Urgent', vehicle: vlabel
+        }); } catch(e){}
+      });
     }
     if (typeof CE_NOTIFY!=='undefined'){
-      CE_AUTHORISERS.forEach(function(auth){
-        try { CE_NOTIFY.push({ toName:auth, type:'urgent', reg:(c.veh&&c.veh.registration)||task.reg||'',
-          vehicle:(c.veh?(c.veh.make+' '+c.veh.model):''), stage:'Mechanical — assign technician',
-          fromName:currentStaff, note:'Inspection done — assign a technician for the repairs.',
+      CE_LEASE_CONFIRMERS.forEach(function(nm){
+        try { CE_NOTIFY.push({ toName:nm, type:'urgent', reg:(c.veh&&c.veh.registration)||task.reg||'',
+          vehicle:(c.veh?(c.veh.make+' '+c.veh.model):''), stage:'Mechanical — leasing sign-off',
+          fromName:currentStaff, note:'Inspection done — your confirmation is required before the van moves on.',
           priority:'Urgent', link:'https://www.capeye.co.uk/staff-app.html', _noManagers:true }); } catch(e){}
       });
     }
     document.getElementById('appSaleOverlay').style.display='none';
     _stageCtx=null;
-    showToast('✓ Inspection done — sent to management to assign a technician');
+    showToast('✓ Inspection done — sent to David & Stash to confirm');
     buildTasks(); buildDash();
     return;
   }
@@ -5238,7 +5440,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=Dec04o" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=Dec04p" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -5304,7 +5506,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04o';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04p';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5338,7 +5540,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04o';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04p';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5429,7 +5631,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Dec04o';   // bump each release
+var CE_APP_VERSION = 'Dec04p';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -5499,6 +5701,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Dec04o"></script>
+  <script src="ace-qr.js?v=Dec04p"></script>
 </body>
 </html>
