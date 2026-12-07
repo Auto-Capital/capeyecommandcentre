@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   CapEYE — Maintenance gate (Dec04t)
+   CapEYE — Maintenance gate (Dec04u)
    One flag controls the whole system (desktop + mobile app). When ON, everyone
    sees a "back soon" page EXCEPT David, Ibrahim and Ajay, who get in with a
    secret bypass link. The bypass is remembered on their device so they only

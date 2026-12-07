@@ -10,20 +10,20 @@
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Dec04t — Analytics</title>
+<title>CapEye Dec04u — Analytics</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script src="chart-lib.js?v=Dec04t"></script>
+<script src="chart-lib.js?v=Dec04u"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./ac-data.js?v=Dec04t"></script>
-<script src="firebase-init.js?v=Dec04t"></script>
-<script src="live-sync.js?v=Dec04t"></script>
-<script src="jobs-sync.js?v=Dec04t"></script>
+<script src="./ac-data.js?v=Dec04u"></script>
+<script src="firebase-init.js?v=Dec04u"></script>
+<script src="live-sync.js?v=Dec04u"></script>
+<script src="jobs-sync.js?v=Dec04u"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -40,8 +40,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04t"></script>
-<script src="notifications-sync.js?v=Dec04t"></script>
+<script src="notifications.js?v=Dec04u"></script>
+<script src="notifications-sync.js?v=Dec04u"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -331,7 +331,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04t">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04u">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -487,17 +487,19 @@ function bar(id,labels,data,color,extra){
 }
 
 function buildAll(){
+  // Canonical counts — same definition as every other page (ac-data.js).
+  const SC = (typeof ceStockCounts==='function') ? ceStockCounts(V) : {total:V.length,inStock:0,sold:0};
   const priced=V.filter(x=>x.price>0);
-  const inStock=V.filter(x=>(x.status||"").includes("In Stock"));
   const tv=priced.reduce((s,x)=>s+(x.price||0),0);
   const avgDays=Math.round(V.reduce((s,x)=>s+(x.daysInStock||0),0)/V.length);
   const maxDays=Math.max(...V.map(x=>x.daysInStock||0));
   const motSoon=V.filter(x=>{const d=motDays(x.mot);return d!==null&&d<=60;});
   const noPrice=V.filter(x=>(!x.price||x.price===0)&&x.status!=="Sold");
 
-  document.getElementById("kTotal").textContent=V.length;
+  // Total Stock = live vehicles excluding sold (matches dashboard "active + reserved")
+  document.getElementById("kTotal").textContent=(SC.total - SC.sold);
   document.getElementById("kTotalSub").textContent=priced.length+" priced";
-  document.getElementById("kIn").textContent=inStock.length;
+  document.getElementById("kIn").textContent=SC.inStock;
   document.getElementById("kVal").textContent="£"+Math.round(tv/1000)+"k";
   document.getElementById("kAvgSub").textContent=priced.length?"Avg "+fgbp(tv/priced.length):"—";
   document.getElementById("kAvgDays").textContent=avgDays+"d";
@@ -706,7 +708,7 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04t"></script>
-  <script src="ace-widget.js?v=Dec04t"></script>
+<script src="mobile-menu.js?v=Dec04u"></script>
+  <script src="ace-widget.js?v=Dec04u"></script>
 </body>
 </html>

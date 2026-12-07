@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEYE Dec04t — Dashboard</title>
+<title>CapEYE Dec04u — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -31,11 +31,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04t"></script>
-<script src="ac-data.js?v=Dec04t"></script>
-<script src="firebase-init.js?v=Dec04t"></script>
-<script src="jobs-sync.js?v=Dec04t"></script>
-<script src="live-sync.js?v=Dec04t"></script>
+<script src="firebase-config.js?v=Dec04u"></script>
+<script src="ac-data.js?v=Dec04u"></script>
+<script src="firebase-init.js?v=Dec04u"></script>
+<script src="jobs-sync.js?v=Dec04u"></script>
+<script src="live-sync.js?v=Dec04u"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -48,8 +48,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04t"></script>
-<script src="notifications-sync.js?v=Dec04t"></script>
+<script src="notifications.js?v=Dec04u"></script>
+<script src="notifications-sync.js?v=Dec04u"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -114,7 +114,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   /* Van photo behind the text, with a dark scrim on top so text stays legible */
   background:
     linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
-    url('banner-vans.png?v=Dec04t');
+    url('banner-vans.png?v=Dec04u');
   background-size:cover;
   background-position:center 35%;
   background-repeat:no-repeat;
@@ -263,7 +263,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04t">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04u">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -938,15 +938,17 @@ function updateClock() {
 // ── KPIs ─────────────────────────────────────────────────────────
 function buildKPIs() {
   var v = getLiveVehicles();
-  var inStock  = v.filter(function(x){ return x.status==='In Stock'; }).length;
-  var sold     = ceSoldCount();   // authoritative, from the sales register
-  var offSite  = v.filter(function(x){ return /off.?site/i.test(x.status||''); }).length;
+  // Canonical buckets (same definition as analytics/workflow via ac-data.js).
+  var SC = (typeof ceStockCounts==='function') ? ceStockCounts(v) : null;
+  var inStock  = SC ? SC.inStock  : v.filter(function(x){ return x.status==='In Stock'; }).length;
+  var reserved = SC ? SC.reserved : v.filter(function(x){ return /reserved/i.test(x.status||''); }).length;
+  var offSite  = SC ? SC.offsite  : v.filter(function(x){ return /off.?site/i.test(x.status||''); }).length;
+  var sold     = SC ? SC.sold     : ceSoldCount();
   function readyFlag(x){ try{ var wf=JSON.parse(localStorage.getItem('ac_wf_'+x.stockNo)||'{}'); return !!(wf[7]&&wf[7].completed)&&!(wf[8]&&wf[8].completed);}catch(e){return false;} }
-  var ready    = v.filter(readyFlag).length;
-  var prep     = v.filter(function(x){ return x.workflowStage==='Prep for Sale'; }).length;
+  var ready    = SC ? SC.ready : v.filter(readyFlag).length;
+  var prep     = SC ? SC.prep  : v.filter(function(x){ return x.workflowStage==='Prep for Sale'; }).length;
   var overdue  = v.filter(function(x){ return isOverdue(x); }).length;
   var urgent   = v.filter(function(x){ return x.urgent; }).length;
-  var reserved = v.filter(function(x){ return /reserved/i.test(x.status||''); }).length;
   var noPrice  = v.filter(function(x){ return (!x.price||x.price===0) && x.status==='In Stock'; }).length;
   var motAlert = v.filter(function(x){ var m=getMOTDaysLeft(x.mot); return m<=60&&m>0; }).length;
 
@@ -1386,7 +1388,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04t"></script>
+<script src="mobile-menu.js?v=Dec04u"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1443,6 +1445,6 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=Dec04t"></script>
+  <script src="ace-widget.js?v=Dec04u"></script>
 </body>
 </html>
