@@ -10,7 +10,7 @@
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye Dec04v — Audit</title>
+<title>CapEye Dec04w — Audit</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -19,7 +19,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./ac-data.js?v=Dec04v"></script>
+<script src="./ac-data.js?v=Dec04w"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -310,7 +310,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04v">
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04w">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -434,8 +434,8 @@ input, select, textarea {
   </div>
 </div>
 
-<script src="firebase-init.js?v=Dec04v"></script>
-<script src="jobs-sync.js?v=Dec04v"></script>
+<script src="firebase-init.js?v=Dec04w"></script>
+<script src="jobs-sync.js?v=Dec04w"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -452,8 +452,8 @@ input, select, textarea {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04v"></script>
-<script src="notifications-sync.js?v=Dec04v"></script>
+<script src="notifications.js?v=Dec04w"></script>
+<script src="notifications-sync.js?v=Dec04w"></script>
 <script>
 const DEPT_C = {Intake:'#6366f1',Workshop:'#7c3aed',Bodyshop:'#f97316',Valeting:'#10b981',Marketing:'#3b82f6',Sales:'#22c55e',Finance:'#a855f7',Management:'#64748b'};
 const TYPE_CFG = {
@@ -716,10 +716,15 @@ function buildAudit(){
   document.getElementById('st-drafts').textContent    = drafts.length;
   document.getElementById('st-people').textContent    = people;
 
-  // Populate staff dropdown
-  const staffSet = [...new Set(allEvents.filter(e=>e.staff&&e.staff!=='System').map(e=>e.staff))].sort();
+  // Populate staff dropdown — ALL active staff, plus any names seen in events
+  // (so historic names still appear even after someone leaves).
+  const fromEvents = allEvents.filter(e=>e.staff&&e.staff!=='System').map(e=>e.staff);
+  const fromRoster = (typeof AC_STAFF!=='undefined') ? AC_STAFF.filter(s=>!s.archived && s.role!=='Test User').map(s=>s.name) : [];
+  const staffSet = [...new Set([...fromRoster, ...fromEvents])].sort();
   const sel = document.getElementById('filterStaff');
+  const prev = sel.value;
   sel.innerHTML = '<option value="">All Staff</option>' + staffSet.map(s=>`<option value="${s}">${s}</option>`).join('');
+  if (prev) sel.value = prev;
 
   // Page subtitle
   document.getElementById('auditSub').textContent = `${allEvents.length} events · ${handovers.length} handovers · ${people} people active`;
@@ -874,6 +879,6 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04v"></script>
+<script src="mobile-menu.js?v=Dec04w"></script>
 </body>
 </html>

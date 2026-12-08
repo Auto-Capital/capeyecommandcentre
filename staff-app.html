@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=Dec04v">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04v">
-<link rel="icon" type="image/png" href="favicon.png?v=Dec04v">
+<link rel="manifest" href="staff-manifest.json?v=Dec04w">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04w">
+<link rel="icon" type="image/png" href="favicon.png?v=Dec04w">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -28,19 +28,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE Dec04v — Staff App</title>
+<title>CapEYE Dec04w — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04v"></script>
-<script src="./ac-data.js?v=Dec04v"></script>
-<script src="firebase-init.js?v=Dec04v"></script>
-<script src="jobs-sync.js?v=Dec04v"></script>
+<script src="firebase-config.js?v=Dec04w"></script>
+<script src="./ac-data.js?v=Dec04w"></script>
+<script src="firebase-init.js?v=Dec04w"></script>
+<script src="jobs-sync.js?v=Dec04w"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04v"></script>
-<script src="notifications-sync.js?v=Dec04v"></script>
+<script src="notifications.js?v=Dec04w"></script>
+<script src="notifications-sync.js?v=Dec04w"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -220,7 +220,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=Dec04v" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=Dec04w" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -233,7 +233,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=Dec04v" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=Dec04w" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -266,7 +266,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04v" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=Dec04w" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -291,7 +291,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04v" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=Dec04w" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -330,7 +330,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=Dec04v" alt="CapEYE">
+      <img src="capeye-eye.png?v=Dec04w" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -624,7 +624,11 @@ function getAllTasks(){
 }
 // Distinct people who currently have jobs (for the All-jobs person filter).
 function _ceJobPeople(){
-  var set={}; getAllTasks().forEach(function(t){ var w=(t.assignedTo||'').trim(); if(w) set[w]=1; });
+  var set={};
+  // All active staff first, so the filter lists everyone — not only those who
+  // happen to have a job right now.
+  if (typeof AC_STAFF!=='undefined') AC_STAFF.forEach(function(s){ if(!s.archived && s.role!=='Test User') set[s.name]=1; });
+  getAllTasks().forEach(function(t){ var w=(t.assignedTo||'').trim(); if(w) set[w]=1; });
   return Object.keys(set).sort();
 }
 
@@ -988,6 +992,9 @@ function launchApp() {
   });
   buildDash(); buildTasks();             // immediate paint from whatever cache exists
   attachJobsLive();   // live updates when jobs are assigned/changed
+  // Flush any workflow writes that were queued while offline / before auth,
+  // then again shortly after once Firestore is definitely ready.
+  try { ceFlushWorkflowQueue(); setTimeout(function(){ try{ceFlushWorkflowQueue();}catch(e){} }, 4000); } catch(e){}
   initSigCanvas();
   // Hard gate: require Sign On before the app can be used.
   try { _applyGate(); } catch(e){}
@@ -1735,8 +1742,39 @@ function appOpenTaskCard(taskId){
   if(/^accjob_/.test(task.id||'') || /^Accessories/i.test(task.stageName||'') || /accessor/i.test(task.title||'')){ openAccessory(task.id); return; }
   var stage=taskStage(task);
   if(stage){ openStageComplete(task.id, sn, stage); return; }
-  // Generic job: mark-done is the only action, so just start it / show it.
-  completeGeneralJob(task.id);
+  // Generic job: open a card with Start / Pause / Complete — NEVER auto-complete on tap.
+  openGeneralJob(task.id);
+}
+
+// Job card for a generic task — shows Start / Pause / Complete so a tap can
+// never accidentally complete the job (fixes "auto completed on tap").
+function openGeneralJob(jobId){
+  var task=getMyTasks(currentStaff).find(function(t){ return t.id===jobId; });
+  if(!task){ showToast('Job not found'); return; }
+  var v=vehicles.find(function(x){ return x.stockNo===task.stockNo; })||{};
+  var started=!!task.startedAt, paused=!!task.paused;
+  var ov=document.getElementById('appSaleOverlay');
+  ov.innerHTML='<div style="padding:26px 22px 48px;max-width:560px;margin:0 auto">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'+
+      '<div><div style="font-size:21px;font-weight:800;color:#001a4d">'+(task.title||ceStageLabel(task.stageName||'Job'))+'</div>'+
+      '<div style="font-size:13px;color:#64748b">'+((v.registration||task.reg||task.stockNo||'')+' '+(v.make||'')+' '+(v.model||'')).trim()+'</div></div>'+
+      '<button onclick="document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="background:none;border:none;font-size:28px;color:#64748b;line-height:1">&times;</button></div>'+
+    (task.note?'<div style="background:#f8fafc;border:1px solid #e4e7ec;border-radius:10px;padding:12px;font-size:14px;color:#1e293b;margin:12px 0">"'+task.note+'"</div>':'')+
+    '<div style="font-size:12px;color:#64748b;margin:14px 0 6px">'+(started?(paused?'⏸ Paused':'▶️ Started'):'Not started yet')+'</div>'+
+    '<div style="display:flex;gap:10px;margin-bottom:10px">'+
+      (started&&!paused
+        ? '<button onclick="pauseJob(\''+jobId+'\')" style="flex:1;background:#d97706;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;font-size:15px;cursor:pointer">⏸ Pause</button>'
+        : '<button onclick="startJob(\''+jobId+'\');document.getElementById(\'appSaleOverlay\').style.display=\'none\'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;font-size:15px;cursor:pointer">▶️ '+(paused?'Resume':'Start job')+'</button>')+
+    '</div>'+
+    '<button onclick="_doCompleteGeneralJob(\''+jobId+'\')" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:16px;font-weight:800;font-size:16px;cursor:pointer">✅ Complete job</button>'+
+    '<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:8px">You’ll be asked to confirm before it’s marked complete.</div>'+
+  '</div>';
+  ov.style.display='block';
+}
+function _doCompleteGeneralJob(jobId){
+  if (!confirm('Are you sure this job is fully complete?\n\nBy confirming you declare the job is done.')) return;
+  document.getElementById('appSaleOverlay').style.display='none';
+  completeGeneralJob(jobId);
 }
 
 // Start / Pause / Resume button for a task (shared across job types).
@@ -3475,7 +3513,9 @@ function appMechFormHTML(wf){
     html += '</div></details>';
   });
   html += '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:10px 0 4px">Parts required</label>'+
-    '<textarea id="f_parts" rows="2" placeholder="List any parts needed…" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px">'+(ex.f_parts||'').replace(/</g,'&lt;')+'</textarea>';
+    '<textarea id="f_parts" rows="2" placeholder="List any parts needed…" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px">'+(ex.f_parts||'').replace(/</g,'&lt;')+'</textarea>'+
+    '<label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin:10px 0 4px">📷 Photos of parts needed</label>'+
+    scGridHTML('parts','');
   return html;
 }
 
@@ -3572,9 +3612,9 @@ function scResizeImage(file, maxDim){
 // time you add pictures they are ADDED rather than replacing the last. You can
 // pick several at once. Intake allows many (vehicles can need lots); other
 // slots cap at 6. Tap a filled square's × to remove it.
-var _scPhotos = { before:[], after:[], work:[], vin:[] };
-var _scMax = { before:6, after:6, work:6, vin:3 };   // per-slot cap (work bumped to 30 for intake; vin = VIN plate shots)
-function scResetPhotos(){ _scPhotos = { before:[], after:[], work:[], vin:[] }; _scMax = { before:6, after:6, work:6, vin:3 }; }
+var _scPhotos = { before:[], after:[], work:[], vin:[], parts:[] };
+var _scMax = { before:6, after:6, work:6, vin:3, parts:10 };   // per-slot cap (work bumped to 30 for intake; vin = VIN plate shots; parts = photos of parts needed)
+function scResetPhotos(){ _scPhotos = { before:[], after:[], work:[], vin:[], parts:[] }; _scMax = { before:6, after:6, work:6, vin:3, parts:10 }; }
 function scSetMax(slot, n){ _scMax[slot] = n; }
 
 // ── PHOTO DRAFT PERSISTENCE ─────────────────────────────────────────────
@@ -3730,7 +3770,7 @@ function openStageComplete(jobId, stockNo, stageName){
   // so pictures taken earlier are still here when the card is reopened.
   _scDraftKey = 'ce_scdraft_'+jobId+'_'+stageName;
   var draft=_scDraftLoad();
-  if(draft){ ['before','after','work','vin'].forEach(function(s){ if(Array.isArray(draft[s])) _scPhotos[s]=draft[s].slice(0,_scMax[s]||6); }); }
+  if(draft){ ['before','after','work','vin','parts'].forEach(function(s){ if(Array.isArray(draft[s])) _scPhotos[s]=draft[s].slice(0,_scMax[s]||6); }); }
   if (isValet){ scRenderGrid('before'); scRenderGrid('after'); }
   else if (needsPhotos || stageName==='Intake'){ scRenderGrid('work'); }
   if (stageName==='Intake'){
@@ -4034,9 +4074,10 @@ function submitStageComplete(ev){
     scCollectPhotos('before'),
     scCollectPhotos('after'),
     scCollectPhotos('work'),
-    scCollectPhotos('vin')
+    scCollectPhotos('vin'),
+    scCollectPhotos('parts')
   ]).then(function(res){
-    _doStageComplete({ before:res[0]||[], after:res[1]||[], work:res[2]||[], vin:res[3]||[] });
+    _doStageComplete({ before:res[0]||[], after:res[1]||[], work:res[2]||[], vin:res[3]||[], parts:res[4]||[] });
   });
 }
 function _doStageComplete(photos){
@@ -4119,6 +4160,7 @@ function _doStageComplete(photos){
   if ((photos.after||[]).length)  photoData.photosAfter  = photos.after;
   if ((photos.work||[]).length)   photoData.photosWork   = photos.work;
   if ((photos.vin||[]).length)    photoData.photosVIN    = photos.vin;
+  if ((photos.parts||[]).length)  photoData.photosParts  = photos.parts;
   var photoCount = (photos.before||[]).length+(photos.after||[]).length+(photos.work||[]).length+(photos.vin||[]).length;
   // The stage is committing now — clear the saved photo draft for this job+stage.
   try { _scDraftClear(); } catch(e){}
@@ -4201,8 +4243,10 @@ function _doStageComplete(photos){
     // Save to localStorage FIRST (works offline, and so the requested-stage flags
     // are readable by appAdvanceToNext a moment later).
     try { localStorage.setItem('ac_wf_'+stockNo, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('ac_wf_'+stockNo)||'{}'), patch))); } catch(e){}
+    // Resilient write — queues & retries if FS/auth isn't ready, so intake data
+    // always reaches the desktop (fixes "completed intake didn't link/sync").
+    ceWriteWorkflow(stockNo, patch);
     if (typeof FS!=='undefined' && FS){
-      try { FS.collection('workflows').doc(String(stockNo)).set(patch, {merge:true}); } catch(e){}
       // Intake → record the vehicle as received / In Stock + first required stage.
       if (stageName==='Intake' && c.veh){
         var firstStage = appNextRequiredStage('Intake', stockNo) || 'Mechanical';
@@ -5427,6 +5471,35 @@ function _logShift(type, name, id, when, photo, onAt){
 }
 function _queueShift(rec){ try { var q=JSON.parse(localStorage.getItem('ce_shift_queue')||'[]'); q.push(rec); localStorage.setItem('ce_shift_queue',JSON.stringify(q)); } catch(e){} }
 
+// ── RESILIENT WORKFLOW WRITE ────────────────────────────────────────────────
+// A stage completion (e.g. Intake) must reach Firestore so the desktop sees it.
+// If FS/auth isn't ready yet, the write is QUEUED and retried, so intake data
+// never "fails to sync" silently. (Fixes: completed intake didn't link.)
+function ceWriteWorkflow(stockNo, patch, cb){
+  if(!stockNo){ if(cb)cb(false); return; }
+  function queue(){ try { var q=JSON.parse(localStorage.getItem('ce_wf_queue')||'[]'); q.push({stockNo:String(stockNo), patch:patch, at:Date.now()}); localStorage.setItem('ce_wf_queue',JSON.stringify(q)); } catch(e){} }
+  if (typeof FS==='undefined' || !FS){ queue(); if(cb)cb(false); return; }
+  try {
+    FS.collection('workflows').doc(String(stockNo)).set(patch,{merge:true})
+      .then(function(){ if(cb)cb(true); })
+      .catch(function(){ queue(); if(cb)cb(false); });
+  } catch(e){ queue(); if(cb)cb(false); }
+}
+function ceFlushWorkflowQueue(){
+  if (typeof FS==='undefined' || !FS) return;
+  var q; try { q=JSON.parse(localStorage.getItem('ce_wf_queue')||'[]'); } catch(e){ return; }
+  if(!q.length) return;
+  var remaining=[];
+  var pending=q.length;
+  q.forEach(function(item){
+    try {
+      FS.collection('workflows').doc(String(item.stockNo)).set(item.patch,{merge:true})
+        .then(function(){ pending--; if(pending<=0) localStorage.setItem('ce_wf_queue',JSON.stringify(remaining)); })
+        .catch(function(){ remaining.push(item); pending--; if(pending<=0) localStorage.setItem('ce_wf_queue',JSON.stringify(remaining)); });
+    } catch(e){ remaining.push(item); pending--; if(pending<=0) localStorage.setItem('ce_wf_queue',JSON.stringify(remaining)); }
+  });
+}
+
 function openSignOn(){ _openCapture('on'); }
 function openSignOff(){ _openCapture('off'); }
 
@@ -5441,7 +5514,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=Dec04v" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=Dec04w" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -5507,7 +5580,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04v';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04w';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5541,7 +5614,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04v';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04w';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5632,7 +5705,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Dec04v';   // bump each release
+var CE_APP_VERSION = 'Dec04w';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -5702,6 +5775,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Dec04v"></script>
+  <script src="ace-qr.js?v=Dec04w"></script>
 </body>
 </html>
