@@ -1,0 +1,1010 @@
+<!-- 
+  CapEye Auto Capital | Version 1.2 | 24 August 2026 | Build v20260824
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapEye V2-Dec11a — Import</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="./firebase-config.js"></script>
+<script src="./ac-data.js?v=V2-Dec11a"></script>
+<script src="firebase-init.js?v=V2-Dec11a"></script>
+<script src="jobs-sync.js?v=V2-Dec11a"></script>
+<script>
+// ── SESSION CHECK ────────────────────────────────────────────
+(function() {
+  var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
+  var TTL = 12 * 60 * 60 * 1000; // 12 hours
+  if (!ts || (Date.now() - ts) > TTL) {
+    // Clear session and redirect to login
+    ['ce_user_id','ce_user_name','ce_user_dept','ce_user_email',
+     'ce_user_admin','ce_user_price','ce_user_mgr','ce_auth_ts'].forEach(function(k){
+      localStorage.removeItem(k);
+    });
+    window.location.replace('login.html');
+  }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="notifications.js?v=V2-Dec11a"></script>
+<script src="notifications-sync.js?v=V2-Dec11a"></script>
+<script src="firebase-init.js?v=V2-Dec11a"></script>
+<style>
+/* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
+.shell,.main{
+  margin-top:54px;
+  height:calc(100vh - 54px);
+  overflow-y:auto;
+  padding:24px 28px;
+  max-width:1600px;
+  margin-left:auto;
+  margin-right:auto;
+  box-sizing:border-box;
+}
+@media(min-width:1800px){.shell,.main{max-width:1800px;padding:28px 40px}}
+@media(max-width:1200px){.shell,.main{padding:16px 20px}}
+
+.nav{position:fixed;top:0;left:0;right:0;height:54px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;z-index:100;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.nav-mark{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:2px;text-transform:uppercase}
+.nav-div{width:1px;height:20px;background:var(--border);flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink3);text-decoration:none;white-space:nowrap;transition:all .15s}
+.nav-link:hover{background:var(--bg);color:var(--ink)}
+.nav-link.active{background:var(--red);color:#fff}
+.nav-link i{font-size:11px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-bell{position:relative;cursor:pointer;padding:6px 8px;border-radius:6px;color:var(--ink3);font-size:14px;transition:all .15s;flex-shrink:0}
+.nav-bell:hover{background:#f0f2f6;color:var(--text)}
+.bell-badge{position:absolute;top:2px;right:2px;background:#C8102E;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;font-family:"IBM Plex Mono",monospace}
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+.notif-panel{position:fixed;top:52px;right:12px;width:340px;max-height:500px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;color:var(--text);flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#f0f4ff}
+.notif-item.unread:hover{background:#e8eeff}
+.notif-item-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-reg{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-.notif-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+:root{--bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--border:#e2e6ed;--border2:#c8d0dc;--red:#C8102E;--red2:#a00d24;--red-light:rgba(200,16,46,.07);--blue:#003DA5;--blue2:#002d7a;--blue-light:rgba(0,61,165,.07);--gold:#d4980a;--green:#1a7f37;--green-light:rgba(26,127,55,.07);--orange:#d4600a;--text:#0f1923;--text2:#3d4d5c;--muted:#7a8fa6;--shadow:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.04);--shadow-md:0 4px 12px rgba(0,0,0,.1),0 12px 40px rgba(0,0,0,.07);--card-radius:12px}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:13px;padding-top:54px}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+
+.page-hdr{margin-bottom:24px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.page-hdr h1{/* font-size normalised by global CSS */font-weight:800}
+.page-hdr h1 .r{color:var(--red)}
+.page-hdr p{color:var(--muted);font-size:13px;margin-top:3px}
+/* IMPORT TYPE TABS */
+.import-tabs{display:flex;gap:8px;margin-bottom:24px}
+.itab{padding:14px 24px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:2px solid var(--border);background:#fff;color:var(--muted);transition:all .2s;display:flex;align-items:center;gap:10px;flex:1;max-width:280px}
+.itab i{font-size:18px}
+.itab.active{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.itab-panel{display:none}.itab-panel.active{display:block}
+/* DROP ZONE */
+.drop-zone{border:2px dashed var(--border2);border-radius:16px;padding:48px 32px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;margin-bottom:20px}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--blue);background:var(--blue-light)}
+.drop-icon{font-size:48px;color:var(--border2);margin-bottom:16px;transition:color .2s}
+.drop-zone:hover .drop-icon,.drop-zone.drag-over .drop-icon{color:var(--blue)}
+.drop-title{font-size:18px;font-weight:700;margin-bottom:6px}
+.drop-sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+/* SUMMARY */
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sum-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;text-align:center;border-top:3px solid var(--c,var(--border))}
+.sum-val{font-size:36px;font-weight:800;line-height:1;margin-bottom:4px}
+.sum-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+/* CARD */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--card-radius);overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card-title{font-size:14px;font-weight:700;color:var(--text2)}
+/* TABLE */
+.ac-table{width:100%;border-collapse:collapse;font-size:12px}
+.ac-table th{padding:9px 12px;text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border);background:var(--bg3);white-space:nowrap;position:sticky;top:0}
+.ac-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.ac-table tr:last-child td{border-bottom:none}
+.ac-table tbody tr:hover td{background:var(--blue-light)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.b-new{background:rgba(26,127,55,.12);color:var(--green)}
+.b-update{background:rgba(212,152,10,.12);color:var(--gold)}
+.b-same{background:var(--bg3);color:var(--muted)}
+.b-flag{background:var(--red-light);color:var(--red)}
+/* FLAG */
+.flag-section{background:var(--red-light);border:1px solid rgba(200,16,46,.15);border-radius:12px;padding:16px 20px;margin-bottom:16px}
+.flag-title{font-weight:700;color:var(--red);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+/* HISTORY */
+.hist-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.hist-row:last-child{border-bottom:none}
+.hist-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'IBM Plex Sans',sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue2)}
+.btn-ghost{background:var(--bg3);border:1px solid var(--border);color:var(--muted)}.btn-ghost:hover{color:var(--text)}
+.btn-accent{background:var(--green);color:#fff}.btn-accent:hover{opacity:.9}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid rgba(200,16,46,.2)}.btn-danger:hover{background:rgba(200,16,46,.2)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;color:#fff;border-radius:10px;z-index:9999;font-size:13px;font-weight:600;padding:12px 20px;animation:slideUp .2s ease;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:10px}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ 2-ROW HEADER ═══ */
+
+.logo-divider{width:1px;height:28px;background:var(--border);flex-shrink:0}
+
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+--navy:#003DA5;--purple:#7c3aed;--ink2:#3d4d5c;--ink3:#7a8fa6;
+
+/* ── NAV ── */
+
+
+
+
+
+
+
+
+
+
+
+
+.nav-tools{display:flex;align-items:center;gap:3px}
+.nav-tool{font-size:10px;font-weight:700;color:#003DA5;text-decoration:none;padding:3px 7px;border-radius:5px;border:1px solid rgba(0,61,165,.2);background:rgba(0,61,165,.05);white-space:nowrap;transition:all .15s}
+.nav-tool:hover{background:#003DA5;color:#fff}
+.nav-user{font-size:11px;font-weight:700;color:#fff;background:#003DA5;padding:4px 10px;border-radius:6px}
+.nav-import{font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;background:#f0f2f6;color:#7a8fa6;white-space:nowrap}
+.nav-import.fresh{background:#d1fae5;color:#065f46}
+.nav-import.stale{background:#fef3c7;color:#92400e}
+
+
+/* ── NOTIFICATION BELL ── */
+
+
+
+/* ── NOTIFICATION PANEL ── */
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+.notif-panel{position:fixed;top:52px;right:12px;width:340px;max-height:500px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;color:var(--text);flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#f0f4ff}
+.notif-item.unread:hover{background:#e8eeff}
+.notif-item-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-reg{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-.notif-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+
+
+/* ═══════════════════════════════════════════════════════════
+   CAPEYE — GLOBAL TYPOGRAPHY & SPACING SYSTEM
+   All pages must use these values. Do not override.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Page title — the big heading at top of each page */
+.page-title, h1.page-title, h1 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: #111827 !important;
+  letter-spacing: -0.3px !important;
+  line-height: 1.2 !important;
+  margin-bottom: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+/* Red accent word in titles (e.g. "Key Dashboard", "Stock Analytics") */
+h1 .r, h1 span.r, .page-title .r { color: #C8102E !important; font-weight: 800 !important; }
+
+/* Page subtitle */
+.page-sub, h1 + p, h1 + div.page-sub {
+  font-size: 12px !important;
+  color: #6B7280 !important;
+  font-weight: 400 !important;
+  margin-top: 2px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Section headings inside cards */
+h2, .section-title, .card-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+/* Card header labels (ALL CAPS small) */
+.card-h, .card-hdr, [class*="card-h"] {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  color: #6B7280 !important;
+}
+
+/* Body text */
+body {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #374151 !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Table headers */
+th, .ac-table th, thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+}
+
+/* Table body cells */
+td, .ac-table td {
+  font-size: 12px !important;
+  color: #374151 !important;
+}
+
+/* KPI values */
+.kpi-v, .kpi-value, [class*="kpi-v"] {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* KPI labels */
+.kpi-l, .kpi-label, [class*="kpi-l"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+  margin-top: 4px !important;
+}
+
+/* Buttons — consistent sizing */
+.btn, button[class*="btn"], .tb-btn {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Badges / tags */
+.badge, [class*="-badge"], [class*="-tag"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+
+/* Form labels */
+.form-label, label[class*="form-label"] {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+}
+
+/* Form inputs */
+input, select, textarea {
+  font-size: 13px !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Nav links — keep compact */
+.nav-link {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+/* Registration plates — always mono */
+[class*="reg"], [class*="-plate"] {
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-weight: 700 !important;
+}
+
+</style>
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec11a">
+<style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
+.nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
+.nav-link{color:#cfced1 !important}
+.nav-link:hover{background:rgba(255,255,255,.1) !important;color:#fff !important}
+.nav-link.active{background:#e2231a !important;color:#fff !important}
+.nav-div{background:rgba(255,255,255,.15) !important}
+.nav-user{color:#fff !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important}
+.nav-bell{color:#cfced1 !important}.nav-bell:hover{background:rgba(255,255,255,.12) !important;color:#fff !important}
+.nav-import{color:#a3a2a6 !important}
+.nav-mark{background:#e2231a !important}
+.nav-signout{background:rgba(226,35,26,.2) !important;border-color:rgba(226,35,26,.4) !important;color:#ff9a93 !important}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-brand" href="index.html"><img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'"><span class="nav-mark" style="margin-left:4px">CE</span></a>
+  <div class="nav-div"></div>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html"><i class="fas fa-gauge-high"></i> Dashboard</a>
+    <a class="nav-link" href="workflow.html"><i class="fas fa-arrows-rotate"></i> Workflow</a>
+    <a class="nav-link" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
+    <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
+    <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
+    <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
+    <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
+    <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
+    <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
+    <a class="nav-link" href="staff-jobs.html"><i class="fas fa-clipboard-list"></i> Staff Jobs</a>
+    <a class="nav-link active" href="import.html"><i class="fas fa-file-import"></i> Import</a>
+    <a class="nav-link" href="audit.html"><i class="fas fa-list-check"></i> Audit</a>
+    <a class="nav-link" href="team.html"><i class="fas fa-users"></i> Team</a>
+    <a class="nav-link" href="admin.html"><i class="fas fa-cog"></i> Admin</a>
+  </div>
+  <div class="nav-bell" id="navBell" onclick="openNotifPanel()" title="Notifications">
+    <i class="fas fa-bell"></i>
+    <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-tools">
+      <a class="nav-tool" href="https://trade.hpi.co.uk/trade/preLogin.do" target="_blank">HPI</a>
+      <a class="nav-tool" href="https://www.autocapital.co.uk/" target="_blank">Website</a>
+      <a class="nav-tool" href="https://www.autocapital.co.uk/finance.php" target="_blank">Finance</a>
+      <a class="nav-tool" href="https://video.citnow.com/dashboard/overview/service" target="_blank">CitNow</a>
+    </div>
+    <span class="nav-import" id="lastImportBadge">—</span>
+    <button onclick="if(confirm('Sign out of CapEye?'))doLogout()" style="padding:5px 12px;background:rgba(200,16,46,.08);border:1px solid rgba(200,16,46,.2);border-radius:6px;color:#C8102E;font-size:11px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;white-space:nowrap"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    <span class="nav-user" id="nav-user">Keith Hardy</span>
+  </div>
+</nav>
+
+<div class="shell">
+  <div class="page-hdr">
+    <div>
+      <h1>Data <span class="r">Import</span></h1>
+      <p>Upload daily exports to keep stock and keys data current &middot; Smart merge: new vehicles added, existing updated, duplicates skipped</p>
+    </div>
+  </div>
+
+  <!-- IMPORT TYPE TABS -->
+  <div class="import-tabs">
+    <div class="itab active" id="itab-stock" onclick="setImportTab('stock')">
+      <i class="fas fa-car" style="color:var(--blue)"></i>
+      <div><div style="font-size:14px;font-weight:700">ClickDealer Stock</div><div style="font-size:11px;font-weight:400;color:var(--muted);margin-top:2px">Vehicle inventory CSV</div></div>
+    </div>
+    <div class="itab" id="itab-etrack" onclick="setImportTab('etrack')">
+      <i class="fas fa-key" style="color:var(--gold)"></i>
+      <div><div style="font-size:14px;font-weight:700">eTrack Keys</div><div style="font-size:11px;font-weight:400;color:var(--muted);margin-top:2px">Key management CSV</div></div>
+    </div>
+  </div>
+
+  <!-- ══ STOCK IMPORT PANEL ══ -->
+  <div class="itab-panel active" id="panel-stock">
+    <div class="drop-zone" id="stockDropZone"
+         ondragover="event.preventDefault();this.classList.add('drag-over')"
+         ondragleave="this.classList.remove('drag-over')"
+         ondrop="handleStockDrop(event)"
+         onclick="document.getElementById('stockCsvInput').click()">
+      <div class="drop-icon"><i class="fas fa-car"></i></div>
+      <div class="drop-title">Drop ClickDealer CSV here</div>
+      <div class="drop-sub">Daily vehicle stock export &middot; CSV format &middot; Smart merge applied automatically</div>
+      <button class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('stockCsvInput').click()"><i class="fas fa-folder-open"></i> Choose File</button>
+      <input type="file" id="stockCsvInput" accept=".csv" style="display:none" onchange="handleStockFile(this)">
+    </div>
+
+    <!-- PREVIEW (hidden until loaded) -->
+    <div id="stockPreviewArea" style="display:none">
+      <div class="summary-row">
+        <div class="sum-card" style="--c:var(--green)"><div class="sum-val" id="sNew" style="color:var(--green)">0</div><div class="sum-label">✦ New Vehicles</div></div>
+        <div class="sum-card" style="--c:var(--gold)"><div class="sum-val" id="sUpdate" style="color:var(--gold)">0</div><div class="sum-label">↻ Updated</div></div>
+        <div class="sum-card" style="--c:var(--muted)"><div class="sum-val" id="sUnchanged" style="color:var(--muted)">0</div><div class="sum-label">— Unchanged</div></div>
+        <div class="sum-card" style="--c:var(--red)"><div class="sum-val" id="sFlagged" style="color:var(--red)">0</div><div class="sum-label">⚑ Not in CSV</div></div>
+      </div>
+      <div class="flag-section" id="stockFlagSection" style="display:none">
+        <div class="flag-title"><i class="fas fa-exclamation-triangle"></i> In system but NOT in new CSV — not deleted, review manually</div>
+        <div style="overflow-x:auto;margin-top:10px"><table class="ac-table" id="stockFlagTable"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Import Preview &mdash; <span id="stockFilename" style="color:var(--blue);font-weight:400"></span></span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="badge b-new">✦ New</span>
+            <span class="badge b-update">↻ Updated</span>
+            <span class="badge b-same">— Same</span>
+            <button class="btn btn-ghost btn-sm" onclick="cancelStockImport()"><i class="fas fa-times"></i> Cancel</button>
+            <button class="btn btn-accent btn-sm" onclick="doStockImport()"><i class="fas fa-check"></i> Apply Import</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:460px;overflow-y:auto">
+          <table class="ac-table">
+            <thead><tr><th>Status</th><th>Stock No</th><th>Reg</th><th>Make / Model</th><th>Colour</th><th>Fuel</th><th>Mileage</th><th>Price</th><th>Location</th></tr></thead>
+            <tbody id="stockPreviewBody"></tbody>
+          </table>
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)" id="stockPreviewFooter"></div>
+      </div>
+    </div>
+
+    <!-- IMPORT HISTORY -->
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fas fa-history" style="color:var(--blue);margin-right:6px"></i>Stock Import History</span></div>
+      <div style="padding:16px 20px" id="stockHistoryList">
+        <div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No imports yet</div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">📋 How Smart Merge Works</span></div>
+      <div style="padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;font-size:13px">
+        <div><div style="font-size:20px;margin-bottom:6px">✦</div><div style="font-weight:700;color:var(--green);margin-bottom:4px">New Vehicle</div><div style="color:var(--muted)">Stock number not seen before — added to the system</div></div>
+        <div><div style="font-size:20px;margin-bottom:6px">↻</div><div style="font-weight:700;color:var(--gold);margin-bottom:4px">Updated</div><div style="color:var(--muted)">Exists but CSV has different data — fields updated</div></div>
+        <div><div style="font-size:20px;margin-bottom:6px">—</div><div style="font-weight:700;color:var(--muted);margin-bottom:4px">Unchanged</div><div style="color:var(--muted)">Exists and matches — no changes made</div></div>
+        <div><div style="font-size:20px;margin-bottom:6px">⚑</div><div style="font-weight:700;color:var(--red);margin-bottom:4px">Not in CSV</div><div style="color:var(--muted)">In system but missing — flagged, not deleted</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ETRACK IMPORT PANEL ══ -->
+  <div class="itab-panel" id="panel-etrack">
+    <div class="drop-zone" id="etrackDropZone"
+         ondragover="event.preventDefault();this.classList.add('drag-over')"
+         ondragleave="this.classList.remove('drag-over')"
+         ondrop="handleEtrackDrop(event)"
+         onclick="document.getElementById('etrackCsvInput').click()">
+      <div class="drop-icon"><i class="fas fa-key" style="color:var(--gold)"></i></div>
+      <div class="drop-title">Drop eTrack Keys CSV here</div>
+      <div class="drop-sub">eTrack daily export &middot; Automatically detects Keys Out / Keys In / Staff / Audit tabs &middot; Multiple files supported</div>
+      <button class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('etrackCsvInput').click()"><i class="fas fa-folder-open"></i> Choose File(s)</button>
+      <input type="file" id="etrackCsvInput" accept=".csv" style="display:none" multiple onchange="handleEtrackFiles(this)">
+    </div>
+
+    <div id="etrackPreviewArea" style="display:none">
+      <div class="summary-row">
+        <div class="sum-card" style="--c:var(--blue)"><div class="sum-val" id="etKeys" style="color:var(--blue)">0</div><div class="sum-label">Keys Loaded</div></div>
+        <div class="sum-card" style="--c:var(--red)"><div class="sum-val" id="etOut" style="color:var(--red)">0</div><div class="sum-label">Keys Out</div></div>
+        <div class="sum-card" style="--c:var(--green)"><div class="sum-val" id="etIn" style="color:var(--green)">0</div><div class="sum-label">Keys In</div></div>
+        <div class="sum-card" style="--c:var(--gold)"><div class="sum-val" id="etStaff" style="color:var(--gold)">0</div><div class="sum-label">Staff Records</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">eTrack Preview &mdash; <span id="etrackFilename" style="color:var(--gold);font-weight:400"></span></span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="cancelEtrackImport()"><i class="fas fa-times"></i> Cancel</button>
+            <button class="btn btn-accent btn-sm" onclick="doEtrackImport()"><i class="fas fa-check"></i> Apply Keys Import</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:400px;overflow-y:auto">
+          <table class="ac-table">
+            <thead><tr><th>Reg / Key</th><th>Description</th><th>Position</th><th>Status</th><th>Last Action</th><th>Date</th></tr></thead>
+            <tbody id="etrackPreviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETRACK HISTORY -->
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fas fa-history" style="color:var(--gold);margin-right:6px"></i>Keys Import History</span></div>
+      <div style="padding:16px 20px" id="etrackHistoryList">
+        <div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No imports yet</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   IMPORT PAGE — Full JS
+══════════════════════════════════════════ */
+
+/* ── TAB SWITCHING ── */
+function setImportTab(t) {
+  ['stock','etrack'].forEach(id => {
+    document.getElementById('itab-'+id).classList.toggle('active', id===t);
+    document.getElementById('panel-'+id).classList.toggle('active', id===t);
+  });
+}
+
+/* ── HELPERS ── */
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (!lines.length) return [];
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,'').trim());
+  return lines.slice(1).filter(l=>l.trim()).map(line => {
+    const cols = [];
+    let cur='', inQ=false;
+    for (let i=0;i<line.length;i++) {
+      const ch=line[i];
+      if(ch==='"'){inQ=!inQ;}
+      else if(ch===','&&!inQ){cols.push(cur.trim());cur='';}
+      else{cur+=ch;}
+    }
+    cols.push(cur.trim());
+    const obj={};
+    headers.forEach((h,i) => { obj[h]=cols[i]||''; });
+    return obj;
+  });
+}
+
+function toast(msg, bg) {
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div'); t.className='toast';
+  t.style.background=bg||'var(--blue)'; t.innerHTML=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),4000);
+}
+
+function fmtDate(d) { return new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }
+
+/* ══════════════════════════════════════════
+   STOCK / CLICKDEALER IMPORT
+══════════════════════════════════════════ */
+let stockParsed = [];
+let stockCurrent = [];
+
+/* Map ClickDealer CSV columns to our internal fields */
+function mapStockRow(row) {
+  // Try many possible column name variants from ClickDealer exports
+  const get = (...keys) => { for(const k of keys){ if(row[k]!==undefined&&row[k]!=='') return row[k]; } return ''; };
+  return {
+    stockNo:      get('Stock No','StockNo','stock_no','Stock Number','stockNo','Reference','Ref'),
+    registration: get('Registration','Reg','VRM','Plate','registration'),
+    regDate:      get('Reg Date','RegDate','First Reg','First Registration','reg_date'),
+    make:         get('Make','Manufacturer','make'),
+    model:        get('Model','model'),
+    variant:      get('Variant','Derivative','Version','variant','Description'),
+    colour:       get('Colour','Color','colour','color'),
+    mileage:      get('Mileage','Miles','mileage'),
+    body:         get('Body','Body Style','body','Body Type'),
+    doors:        get('Doors','doors'),
+    fuel:         get('Fuel','Fuel Type','fuel'),
+    gearbox:      get('Gearbox','Transmission','gearbox'),
+    fsh:          get('FSH','Service History','Full Service History','fsh'),
+    rfl:          get('Road Tax','RFL','Tax','rfl'),
+    mot:          get('MOT','MOT Expiry','mot'),
+    price:        parseFloat(get('Price','Retail Price','Asking Price','price','Sale Price')||0)||0,
+    status:       get('Status','Vehicle Status','status')||'In Stock',
+    location:     get('Location','Site','location'),
+    stage:        get('Stage','Workflow Stage','Current Stage','stage'),   // optional: set the pipeline stage
+    assignedTo:   get('Assigned To','Assigned','Where','Owner','assignedTo'), // who/where the vehicle needs to be
+    dateAdded:    get('Date Added','Added','Purchase Date','dateAdded')||new Date().toISOString().slice(0,10),
+  };
+}
+
+// Map a stage NAME to the workflow object (stage set as currentStage; prior
+// stages are NOT auto-completed — team fills gaps, per the 2 Dec bulk update).
+var _IMPORT_STAGES = {'intake':1,'bodywork':2,'dent repair':3,'mechanical':4,'external work':5,'valeting':6,'prep for sale':7,'sold':8,'ready for sale':7};
+function applyImportStage(stockNo, stageName){
+  if(!stockNo || !stageName) return;
+  var nm = String(stageName).trim();
+  var low = nm.toLowerCase();
+  var id = _IMPORT_STAGES[low];
+  if(!id) return;
+  try {
+    var wf = JSON.parse(localStorage.getItem('ac_wf_'+stockNo)||'{}');
+    if (low==='ready for sale'){ wf[7]=Object.assign(wf[7]||{},{completed:true,completedAt:new Date().toISOString()}); wf.currentStage='Ready for Sale'; }
+    else if (low==='sold'){ wf[8]=Object.assign(wf[8]||{},{completed:true,completedAt:new Date().toISOString()}); wf.currentStage='Sold'; }
+    else { wf.currentStage = nm.charAt(0).toUpperCase()+nm.slice(1); }
+    wf.currentStageAt = new Date().toISOString();
+    localStorage.setItem('ac_wf_'+stockNo, JSON.stringify(wf));
+    if (typeof FS!=='undefined' && FS){ var p={currentStage:wf.currentStage, currentStageAt:wf.currentStageAt}; if(wf[7])p['7']=wf[7]; if(wf[8])p['8']=wf[8]; FS.collection('workflows').doc(String(stockNo)).set(p,{merge:true}); }
+  } catch(e){}
+}
+
+function vehiclesMatch(a, b) {
+  const fields = ['registration','make','model','colour','mileage','price','status','location'];
+  return fields.every(f => String(a[f]||'').trim() === String(b[f]||'').trim());
+}
+
+function handleStockDrop(e) {
+  e.preventDefault();
+  document.getElementById('stockDropZone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if(file) processStockFile(file);
+}
+function handleStockFile(input) { if(input.files[0]) processStockFile(input.files[0]); }
+
+function processStockFile(file) {
+  document.getElementById('stockFilename').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const rows = parseCSV(e.target.result);
+    stockParsed = rows.map(mapStockRow).filter(r => r.stockNo || r.registration);
+    stockCurrent = getVehicles();
+    analyseSockImport();
+  };
+  reader.readAsText(file);
+}
+
+function analyseSockImport() {
+  if(!stockParsed.length) { toast('<i class="fas fa-exclamation-triangle"></i> No valid rows found — check CSV format','var(--orange)'); return; }
+  const currentMap = {};
+  stockCurrent.forEach(v => { currentMap[v.stockNo] = v; });
+  const csvKeys = new Set(stockParsed.map(r => r.stockNo).filter(Boolean));
+  let newCount=0, updateCount=0, sameCount=0;
+  const rows = stockParsed.map(r => {
+    const existing = currentMap[r.stockNo];
+    if(!existing) { newCount++; return {...r, _status:'new'}; }
+    if(vehiclesMatch(existing, r)) { sameCount++; return {...r, _status:'same'}; }
+    updateCount++; return {...r, _status:'update'};
+  });
+  const flagged = stockCurrent.filter(v => v.stockNo && !csvKeys.has(v.stockNo));
+  document.getElementById('sNew').textContent = newCount;
+  document.getElementById('sUpdate').textContent = updateCount;
+  document.getElementById('sUnchanged').textContent = sameCount;
+  document.getElementById('sFlagged').textContent = flagged.length;
+
+  // Flag table
+  const fs = document.getElementById('stockFlagSection');
+  if(flagged.length) {
+    fs.style.display='block';
+    document.getElementById('stockFlagTable').innerHTML =
+      '<thead><tr><th>Stock No</th><th>Reg</th><th>Make/Model</th><th>Status</th><th>Location</th></tr></thead><tbody>' +
+      flagged.map(v=>`<tr><td style="font-weight:700;color:var(--blue)">${v.stockNo}</td><td><span style="font-family:'IBM Plex Mono',monospace;background:#fff9db;color:#7a5c00;padding:2px 6px;border-radius:4px;border:1px solid #e6d080">${v.registration}</span></td><td>${v.make} ${v.model}</td><td>${v.status||'—'}</td><td style="color:var(--muted)">${v.location||'—'}</td></tr>`).join('') +
+      '</tbody>';
+  } else { fs.style.display='none'; }
+
+  // Preview table
+  const statusCfg = {new:{cls:'b-new',txt:'✦ New'},update:{cls:'b-update',txt:'↻ Updated'},same:{cls:'b-same',txt:'— Same'}};
+  document.getElementById('stockPreviewBody').innerHTML = rows.map(r => {
+    const sc=statusCfg[r._status]||statusCfg.same;
+    return `<tr>
+      <td><span class="badge ${sc.cls}">${sc.txt}</span></td>
+      <td style="font-weight:700;color:var(--blue);font-size:11px">${r.stockNo||'—'}</td>
+      <td><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;background:#fff9db;color:#7a5c00;padding:2px 6px;border-radius:4px;border:1px solid #e6d080">${r.registration||'—'}</span></td>
+      <td>${r.make} ${r.model}<span style="color:var(--muted);font-size:11px;margin-left:4px">${r.variant||''}</span></td>
+      <td style="font-size:12px">${r.colour||'—'}</td>
+      <td style="font-size:12px">${r.fuel||'—'}</td>
+      <td style="font-size:12px">${r.mileage?Number(r.mileage).toLocaleString()+'mi':'—'}</td>
+      <td style="font-weight:700">${r.price?'£'+Number(r.price).toLocaleString():'—'}</td>
+      <td style="font-size:12px;color:var(--muted)">${r.location||'—'}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('stockPreviewFooter').textContent = `${rows.length} vehicles in CSV · ${flagged.length} flagged as missing`;
+  document.getElementById('stockPreviewArea').style.display='block';
+  document.getElementById('stockPreviewArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function doStockImport() {
+  if(!stockParsed.length) return;
+  const currentMap = {};
+  stockCurrent.forEach(v => { if(v.stockNo) currentMap[v.stockNo]=v; });
+  const merged = [];
+  let newC=0, upC=0;
+  let stageC=0, archC=0;
+  stockParsed.forEach(r => {
+    const existing = currentMap[r.stockNo];
+    // 'Archived' status (from the sheet's "delete" column) → flag, keep out of lists.
+    var isArchived = /archiv/i.test(r.status||'');
+    if (isArchived) r.archived = true;
+    var rec;
+    if(!existing) { newC++; rec={...r,daysInStock:0,dateAdded:r.dateAdded||new Date().toISOString().slice(0,10)}; }
+    else { upC++; rec={...existing,...r}; }
+    merged.push(rec);
+    delete currentMap[r.stockNo];
+    // Set the pipeline stage if one was given in the file.
+    if (r.stage){ applyImportStage(r.stockNo, r.stage); stageC++; }
+    if (isArchived) archC++;
+    // Push the vehicle record (location/status/stage) to Firestore so every
+    // device sees it — keyed by registration, consistent with live-sync.
+    try { if (typeof FS!=='undefined' && FS && rec.registration){
+      FS.collection('vehicles').doc(String(rec.registration)).set({
+        registration:rec.registration, stockNo:rec.stockNo, location:rec.location||'',
+        status:rec.status||'In Stock', archived:!!rec.archived,
+        assignedTo:rec.assignedTo||'',
+        workflowStage:(r.stage? (r.stage.toLowerCase()==='ready for sale'?'Ready for Sale':(r.stage.charAt(0).toUpperCase()+r.stage.slice(1))):undefined)
+      },{merge:true});
+    }} catch(e){}
+  });
+  // Keep flagged vehicles
+  Object.values(currentMap).forEach(v => merged.push(v));
+  localStorage.setItem('ac_vehicles', JSON.stringify(merged));
+  const ts = Date.now();
+  localStorage.setItem('ac_import_clickdealer_ts', ts);
+  // Save to history
+  const hist = JSON.parse(localStorage.getItem('ac_import_stock_history')||'[]');
+  hist.unshift({ts, filename:document.getElementById('stockFilename').textContent, newCount:newC, updateCount:upC, total:stockParsed.length});
+  localStorage.setItem('ac_import_stock_history', JSON.stringify(hist.slice(0,20)));
+  toast(`<i class="fas fa-check-circle"></i> Import complete · ${newC} new · ${upC} updated · ${stageC} staged · ${archC} archived · ${merged.length} total`, 'var(--green)');
+  cancelStockImport();
+  renderStockHistory();
+  updateLastImportBadge();
+}
+
+function cancelStockImport() {
+  document.getElementById('stockPreviewArea').style.display='none';
+  document.getElementById('stockCsvInput').value='';
+  stockParsed=[];
+}
+
+function renderStockHistory() {
+  const hist = JSON.parse(localStorage.getItem('ac_import_stock_history')||'[]');
+  const el = document.getElementById('stockHistoryList');
+  if(!hist.length) { el.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No imports yet</div>'; return; }
+  el.innerHTML = hist.map(h=>`
+    <div class="hist-row">
+      <div class="hist-icon" style="background:var(--blue-light);color:var(--blue)"><i class="fas fa-car"></i></div>
+      <div style="flex:1"><div style="font-weight:700;font-size:13px">${h.filename||'ClickDealer CSV'}</div>
+      <div style="font-size:12px;color:var(--muted)">${h.total} vehicles · <span style="color:var(--green)">${h.newCount} new</span> · <span style="color:var(--gold)">${h.updateCount} updated</span></div></div>
+      <div style="font-size:11px;color:var(--muted);text-align:right">${fmtDate(h.ts)}</div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════
+   ETRACK IMPORT
+══════════════════════════════════════════ */
+let etrackData = {keys:[],staff:[],audit:[]};
+
+function handleEtrackDrop(e) {
+  e.preventDefault();
+  document.getElementById('etrackDropZone').classList.remove('drag-over');
+  handleEtrackFiles({files: e.dataTransfer.files});
+}
+function handleEtrackFiles(input) {
+  if(!input.files||!input.files.length) return;
+  const files = Array.from(input.files);
+  const names = files.map(f=>f.name).join(', ');
+  document.getElementById('etrackFilename').textContent = names;
+  etrackData = {keys:[],staff:[],audit:[]};
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      classifyEtrackCSV(file.name, e.target.result);
+      loaded++;
+      if(loaded===files.length) renderEtrackPreview();
+    };
+    reader.readAsText(file);
+  });
+}
+
+function classifyEtrackCSV(filename, text) {
+  const rows = parseCSV(text);
+  if(!rows.length) return;
+  const headers = Object.keys(rows[0]).map(h=>h.toLowerCase());
+  // Detect type by headers
+  const isAudit = headers.some(h=>h.includes('action')||h.includes('audit')||h.includes('event'));
+  const isStaff = headers.some(h=>h.includes('name')||h.includes('staff')||h.includes('employee')) && rows.length < 50;
+  const isKeys  = headers.some(h=>h.includes('reg')||h.includes('key')||h.includes('position')||h.includes('description'));
+  if(isAudit) etrackData.audit.push(...rows);
+  else if(isStaff && !isKeys) etrackData.staff.push(...rows);
+  else etrackData.keys.push(...rows);
+}
+
+function mapEtrackKey(row) {
+  const get = (...keys) => { for(const k of keys){ const found=Object.keys(row).find(r=>r.toLowerCase().includes(k.toLowerCase())); if(found&&row[found]!==undefined&&row[found]!=='')return row[found]; } return ''; };
+  const status = get('Status','In Out','Out In','Key Status');
+  return {
+    registration: get('Reg','Registration','VRM','Vehicle','Plate'),
+    description:  get('Description','Key Desc','Notes','Details','Make Model','Vehicle Desc'),
+    position:     get('Position','Box','Location','Key Position','Bay'),
+    status:       /out/i.test(status)?'Out':'In',
+    staff:        get('Staff','Person','Name','Taken By','Signed By','User'),
+    date:         get('Date','Time','DateTime','Last Action','Date Out','Date In','Timestamp'),
+  };
+}
+
+function renderEtrackPreview() {
+  const keys = etrackData.keys.map(mapEtrackKey).filter(k=>k.registration||k.description);
+  const out = keys.filter(k=>k.status==='Out').length;
+  const inK = keys.filter(k=>k.status==='In').length;
+  document.getElementById('etKeys').textContent = keys.length;
+  document.getElementById('etOut').textContent = out;
+  document.getElementById('etIn').textContent = inK;
+  document.getElementById('etStaff').textContent = etrackData.staff.length;
+  document.getElementById('etrackPreviewBody').innerHTML = keys.slice(0,100).map(k=>`<tr>
+    <td><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;background:#fff9db;color:#7a5c00;padding:2px 6px;border-radius:4px;border:1px solid #e6d080">${k.registration||'—'}</span></td>
+    <td style="font-size:12px">${k.description||'—'}</td>
+    <td style="font-size:12px;color:var(--muted)">${k.position||'—'}</td>
+    <td><span class="badge ${k.status==='Out'?'b-flag':'b-new'}">${k.status}</span></td>
+    <td style="font-size:12px;color:var(--muted)">${k.staff||'—'}</td>
+    <td style="font-size:12px;color:var(--muted)">${k.date||'—'}</td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">No key records found — check CSV format</td></tr>';
+  if(keys.length>100) document.getElementById('etrackPreviewBody').innerHTML += `<tr><td colspan="6" style="text-align:center;padding:10px;color:var(--muted);font-size:12px">Showing 100 of ${keys.length} rows</td></tr>`;
+  document.getElementById('etrackPreviewArea').style.display='block';
+  document.getElementById('etrackPreviewArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function doEtrackImport() {
+  const keys = etrackData.keys.map(mapEtrackKey).filter(k=>k.registration||k.description);
+  if(!keys.length) { toast('<i class="fas fa-exclamation-triangle"></i> No key data found','var(--orange)'); return; }
+  localStorage.setItem('ac_keys_data', JSON.stringify(keys));
+  if(etrackData.staff.length) localStorage.setItem('ac_etrack_staff', JSON.stringify(etrackData.staff));
+  if(etrackData.audit.length) localStorage.setItem('ac_etrack_audit', JSON.stringify(etrackData.audit));
+  const ts = Date.now();
+  localStorage.setItem('ac_import_etrack_ts', ts);
+  const hist = JSON.parse(localStorage.getItem('ac_import_etrack_history')||'[]');
+  hist.unshift({ts, filename:document.getElementById('etrackFilename').textContent, total:keys.length, out:keys.filter(k=>k.status==='Out').length});
+  localStorage.setItem('ac_import_etrack_history', JSON.stringify(hist.slice(0,20)));
+  toast(`<i class="fas fa-check-circle"></i> Keys imported · ${keys.length} records · ${keys.filter(k=>k.status==='Out').length} out`, 'var(--green)');
+  cancelEtrackImport();
+  renderEtrackHistory();
+  updateLastImportBadge();
+}
+
+function cancelEtrackImport() {
+  document.getElementById('etrackPreviewArea').style.display='none';
+  document.getElementById('etrackCsvInput').value='';
+  etrackData={keys:[],staff:[],audit:[]};
+}
+
+function renderEtrackHistory() {
+  const hist = JSON.parse(localStorage.getItem('ac_import_etrack_history')||'[]');
+  const el = document.getElementById('etrackHistoryList');
+  if(!hist.length) { el.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No imports yet</div>'; return; }
+  el.innerHTML = hist.map(h=>`
+    <div class="hist-row">
+      <div class="hist-icon" style="background:rgba(212,152,10,.12);color:var(--gold)"><i class="fas fa-key"></i></div>
+      <div style="flex:1"><div style="font-weight:700;font-size:13px">${h.filename||'eTrack CSV'}</div>
+      <div style="font-size:12px;color:var(--muted)">${h.total} keys · <span style="color:var(--red)">${h.out} out</span></div></div>
+      <div style="font-size:11px;color:var(--muted);text-align:right">${fmtDate(h.ts)}</div>
+    </div>`).join('');
+}
+
+/* LAST IMPORT BADGE */
+function updateLastImportBadge() {
+  const cd=localStorage.getItem('ac_import_clickdealer_ts');
+  const et=localStorage.getItem('ac_import_etrack_ts');
+  const ts=[cd,et].filter(Boolean).map(Number).sort((a,b)=>b-a)[0];
+  const badge=document.getElementById('lastImportBadge');
+  const span=document.getElementById('lastImportTime');
+  if(!ts||!badge||!span) return;
+  const age=(Date.now()-ts)/3600000;
+  const d=new Date(ts);
+  const label=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  span.textContent=label;
+  badge.className='last-import '+(age<24?'fresh':age>48?'stale':'');
+}
+
+/* INIT */
+renderStockHistory();
+renderEtrackHistory();
+updateLastImportBadge();
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('userBadge');if(b)b.textContent='AUTO CAPITAL';});
+function doLogout(){window.location.href='./login.html';}
+</script>
+
+<script>
+(function(){
+  try{
+    var cd=localStorage.getItem('ac_import_clickdealer_ts');
+    var et=localStorage.getItem('ac_import_etrack_ts');
+    var ts=[cd,et].filter(Boolean).map(Number).sort(function(a,b){return b-a;})[0];
+    var badge=document.getElementById('lastImportBadge');
+    var span=document.getElementById('lastImportTime');
+    if(!ts||!badge||!span)return;
+    var age=(Date.now()-ts)/3600000;
+    var d=new Date(ts);
+    var label=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    span.textContent=label;
+    badge.className='last-import '+(age<24?'fresh':age>48?'stale':'');
+  }catch(e){}
+})();
+</script>
+<script>
+// Last import badge
+(function(){
+  try {
+    var ts = Math.max(
+      parseInt(localStorage.getItem('ce_last_import_stock')||'0'),
+      parseInt(localStorage.getItem('ce_last_import_etrack')||'0')
+    );
+    var el = document.getElementById('lastImportBadge');
+    if (!el) return;
+    if (!ts) { el.textContent = 'No import yet'; return; }
+    var d = new Date(ts);
+    var ago = Math.floor((Date.now()-ts)/3600000);
+    var label = ago < 1 ? 'Imported < 1hr ago' : ago < 24 ? 'Imported '+ago+'hr ago' : 'Imported '+Math.floor(ago/24)+'d ago';
+    el.textContent = label;
+    el.className = 'nav-import ' + (ago < 24 ? 'fresh' : 'stale');
+  } catch(e) {}
+})();
+</script>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-hdr">
+    <span class="notif-title"><i class="fas fa-bell"></i> Notifications</span>
+    <button onclick="markAllRead();renderNotifPanel()" style="background:none;border:none;font-size:11px;color:var(--ink3);cursor:pointer;font-family:inherit;font-weight:600">Mark all read</button>
+    <button onclick="closeNotifPanel()" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--ink3);padding:2px 6px">&times;</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+<script>
+// ── NAV BELL ──────────────────────────────────────────────────────
+function updateBell() {
+  var count = getUnreadCount();
+  var badge = document.getElementById('bellBadge');
+  if (!badge) return;
+  if (count > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = count > 9 ? '9+' : count;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function openNotifPanel() {
+  document.getElementById('notifPanel').classList.add('open');
+  document.getElementById('notifOverlay').classList.add('open');
+  renderNotifPanel();
+  markAllRead();
+  setTimeout(updateBell, 300);
+}
+
+function closeNotifPanel() {
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('notifOverlay').classList.remove('open');
+}
+
+function renderNotifPanel() {
+  var notifs = getMyNotifications();
+  var list = document.getElementById('notifList');
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty"><i class="fas fa-bell-slash"></i>No notifications yet</div>';
+    return;
+  }
+  list.innerHTML = notifs.slice(0, 30).map(function(n) {
+    var ago = timeAgo(n.ts);
+    var typeLabel = { handover:'Handover', urgent:'Urgent', skip:'Skipped', sendback:'Sent Back', fault:'Fault' }[n.type] || n.type;
+    return '<div class="notif-item' + (n.read ? '' : ' unread') + '" onclick="window.location.href=\'' + (n.link||'workflow.html') + '\'">' +
+      '<div class="notif-item-hdr">' +
+      '<span class="notif-reg">' + n.reg + '</span>' +
+      '<span class="notif-type ' + n.type + '">' + typeLabel + '</span>' +
+      '</div>' +
+      '<div class="notif-body">' + n.vehicle + ' — ' + n.stage + (n.fromName ? ' · from ' + n.fromName : '') + '</div>' +
+      (n.note ? '<div class="notif-meta">"' + n.note.slice(0,60) + (n.note.length>60?'…':'') + '"</div>' : '') +
+      '<div class="notif-meta">' + ago + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function timeAgo(ts) {
+  var diff = Math.floor((Date.now() - ts) / 1000);
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'hr ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+
+// Poll for new notifications every 60s
+setInterval(updateBell, 60000);
+document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
+</script>
+<script src="mobile-menu.js?v=V2-Dec11a"></script>
+<script src="v2-test-banner.js"></script>
+</body>
+</html>

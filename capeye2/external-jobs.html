@@ -1,0 +1,716 @@
+<!-- 
+  CapEye Auto Capital | Version 1.2 | 24 August 2026 | Build v20260824
+-->
+<!DOCTYPE html><html lang="en"><head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CapEye V2-Dec11a — External Jobs</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js?v=V2-Dec11a"></script>
+<script src="ac-data.js?v=V2-Dec11a"></script>
+<script src="firebase-init.js?v=V2-Dec11a"></script>
+<script src="jobs-sync.js?v=V2-Dec11a"></script>
+<script>
+// ── SESSION CHECK ────────────────────────────────────────────
+(function() {
+  var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
+  var TTL = 12 * 60 * 60 * 1000; // 12 hours
+  if (!ts || (Date.now() - ts) > TTL) {
+    // Clear session and redirect to login
+    ['ce_user_id','ce_user_name','ce_user_dept','ce_user_email',
+     'ce_user_admin','ce_user_price','ce_user_mgr','ce_auth_ts'].forEach(function(k){
+      localStorage.removeItem(k);
+    });
+    window.location.replace('login.html');
+  }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="notifications.js?v=V2-Dec11a"></script>
+<script src="notifications-sync.js?v=V2-Dec11a"></script>
+<style>
+/* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
+.shell,.main{
+  margin-top:54px;
+  height:calc(100vh - 54px);
+  overflow-y:auto;
+  padding:24px 28px;
+  max-width:1600px;
+  margin-left:auto;
+  margin-right:auto;
+  box-sizing:border-box;
+}
+@media(min-width:1800px){.shell,.main{max-width:1800px;padding:28px 40px}}
+@media(max-width:1200px){.shell,.main{padding:16px 20px}}
+
+.nav{position:fixed;top:0;left:0;right:0;height:54px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;z-index:100;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.nav-mark{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:2px;text-transform:uppercase}
+.nav-div{width:1px;height:20px;background:var(--border);flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink3);text-decoration:none;white-space:nowrap;transition:all .15s}
+.nav-link:hover{background:var(--bg);color:var(--ink)}
+.nav-link.active{background:var(--red);color:#fff}
+.nav-link i{font-size:11px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-bell{position:relative;cursor:pointer;padding:6px 8px;border-radius:6px;color:var(--ink3);font-size:14px;transition:all .15s;flex-shrink:0}
+.nav-bell:hover{background:#f0f2f6;color:var(--text)}
+.bell-badge{position:absolute;top:2px;right:2px;background:#C8102E;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;font-family:"IBM Plex Mono",monospace}
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+.notif-panel{position:fixed;top:52px;right:12px;width:340px;max-height:500px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;color:var(--text);flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#f0f4ff}
+.notif-item.unread:hover{background:#e8eeff}
+.notif-item-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-reg{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-.notif-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+:root{--red:#C8102E;--navy:#003DA5;--ink:#111827;--ink2:#374151;--ink3:#6B7280;--bg:#F7F8FA;--border:#E5E7EB;--font:'IBM Plex Sans',sans-serif}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:13px;padding-top:54px}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,
+
+
+.nav-name{font-size:14px;font-weight:700;color:var(--ink)}
+
+
+
+
+
+
+
+.nav-user{font-size:12px;font-weight:600;color:var(--ink3);background:var(--bg);padding:5px 10px;border-radius:20px;border:1px solid var(--border)}
+.shell{margin-top:54px;height:calc(100vh - 54px);overflow-y:auto;padding:20px}
+.tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.tab-btn{padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--ink3);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.tab-btn.active,.tab-btn:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.tab-count{background:rgba(255,255,255,.25);padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700}
+.alert-list{display:flex;flex-direction:column;gap:8px}
+.alert-card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;transition:all .15s}
+.alert-card:hover{border-color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.alert-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.alert-content{flex:1}
+.alert-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.alert-desc{font-size:12px;color:var(--ink3);line-height:1.4}
+.alert-meta{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
+.alert-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase}
+
+/* ── NOTIFICATION BELL ── */
+
+
+
+/* ── NOTIFICATION PANEL ── */
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+.notif-panel{position:fixed;top:52px;right:12px;width:340px;max-height:500px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;color:var(--text);flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#f0f4ff}
+.notif-item.unread:hover{background:#e8eeff}
+.notif-item-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-reg{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-.notif-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+
+
+/* ═══════════════════════════════════════════════════════════
+   CAPEYE — GLOBAL TYPOGRAPHY & SPACING SYSTEM
+   All pages must use these values. Do not override.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Page title — the big heading at top of each page */
+.page-title, h1.page-title, h1 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: #111827 !important;
+  letter-spacing: -0.3px !important;
+  line-height: 1.2 !important;
+  margin-bottom: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+/* Red accent word in titles (e.g. "Key Dashboard", "Stock Analytics") */
+h1 .r, h1 span.r, .page-title .r { color: #C8102E !important; font-weight: 800 !important; }
+
+/* Page subtitle */
+.page-sub, h1 + p, h1 + div.page-sub {
+  font-size: 12px !important;
+  color: #6B7280 !important;
+  font-weight: 400 !important;
+  margin-top: 2px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Section headings inside cards */
+h2, .section-title, .card-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+/* Card header labels (ALL CAPS small) */
+.card-h, .card-hdr, [class*="card-h"] {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  color: #6B7280 !important;
+}
+
+/* Body text */
+body {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #374151 !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Table headers */
+th, .ac-table th, thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+}
+
+/* Table body cells */
+td, .ac-table td {
+  font-size: 12px !important;
+  color: #374151 !important;
+}
+
+/* KPI values */
+.kpi-v, .kpi-value, [class*="kpi-v"] {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* KPI labels */
+.kpi-l, .kpi-label, [class*="kpi-l"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+  margin-top: 4px !important;
+}
+
+/* Buttons — consistent sizing */
+.btn, button[class*="btn"], .tb-btn {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Badges / tags */
+.badge, [class*="-badge"], [class*="-tag"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+
+/* Form labels */
+.form-label, label[class*="form-label"] {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+}
+
+/* Form inputs */
+input, select, textarea {
+  font-size: 13px !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Nav links — keep compact */
+.nav-link {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+/* Registration plates — always mono */
+[class*="reg"], [class*="-plate"] {
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-weight: 700 !important;
+}
+
+</style>
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec11a">
+<style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
+.nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
+.nav-link{color:#cfced1 !important}
+.nav-link:hover{background:rgba(255,255,255,.1) !important;color:#fff !important}
+.nav-link.active{background:#e2231a !important;color:#fff !important}
+.nav-div{background:rgba(255,255,255,.15) !important}
+.nav-user{color:#fff !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important}
+.nav-bell{color:#cfced1 !important}.nav-bell:hover{background:rgba(255,255,255,.12) !important;color:#fff !important}
+.nav-import{color:#a3a2a6 !important}
+.nav-mark{background:#e2231a !important}
+.nav-signout{background:rgba(226,35,26,.2) !important;border-color:rgba(226,35,26,.4) !important;color:#ff9a93 !important}
+</style>
+</head><body>
+<nav class="nav">
+  <a class="nav-brand" href="index.html"><img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'"><span class="nav-mark" style="margin-left:4px">CE</span></a>
+  <div class="nav-div"></div>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html"><i class="fas fa-gauge-high"></i> Dashboard</a>
+    <a class="nav-link" href="workflow.html"><i class="fas fa-arrows-rotate"></i> Workflow</a>
+    <a class="nav-link" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
+    <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
+    <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
+    <a class="nav-link active" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
+    <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
+    <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
+    <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
+    <a class="nav-link" href="staff-jobs.html"><i class="fas fa-clipboard-list"></i> Staff Jobs</a>
+    <a class="nav-link" href="import.html"><i class="fas fa-file-import"></i> Import</a>
+    <a class="nav-link" href="audit.html"><i class="fas fa-list-check"></i> Audit</a>
+    <a class="nav-link" href="team.html"><i class="fas fa-users"></i> Team</a>
+    <a class="nav-link" href="admin.html"><i class="fas fa-cog"></i> Admin</a>
+  </div>
+  <div class="nav-bell" id="navBell" onclick="openNotifPanel()" title="Notifications">
+    <i class="fas fa-bell"></i>
+    <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-tools">
+      <a class="nav-tool" href="https://trade.hpi.co.uk/trade/preLogin.do" target="_blank">HPI</a>
+      <a class="nav-tool" href="https://www.autocapital.co.uk/" target="_blank">Website</a>
+      <a class="nav-tool" href="https://www.autocapital.co.uk/finance.php" target="_blank">Finance</a>
+      <a class="nav-tool" href="https://video.citnow.com/dashboard/overview/service" target="_blank">CitNow</a>
+    </div>
+    <span class="nav-import" id="lastImportBadge">—</span>
+    <button onclick="if(confirm('Sign out of CapEye?'))doLogout()" style="padding:5px 12px;background:rgba(200,16,46,.08);border:1px solid rgba(200,16,46,.2);border-radius:6px;color:#C8102E;font-size:11px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;white-space:nowrap"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    <span class="nav-user" id="nav-user">Keith Hardy</span>
+  </div>
+</nav>
+<div class="shell">
+  <!-- Header + New Job button -->
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:20px;font-weight:800;color:var(--ink)"><i class="fas fa-truck-fast" style="color:var(--navy)"></i> External Jobs</div>
+      <div style="font-size:12px;color:var(--ink3);margin-top:2px">Vehicles sent off-site — stays open on the requester <b>and</b> the driver until it's back and signed off.</div>
+    </div>
+    <button class="btn-primary" onclick="openNewJob()" style="margin-left:auto;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit"><i class="fas fa-plus"></i> New External Job</button>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="xj-tabs" id="xj-tabs" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap"></div>
+
+  <!-- Jobs list -->
+  <div id="xj-list"></div>
+</div>
+
+<!-- NEW / EDIT JOB MODAL -->
+<div class="modal-bg" id="xjModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px">
+  <div style="background:#fff;border-radius:14px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:16px;font-weight:800;color:var(--ink)"><i class="fas fa-truck-fast" style="color:var(--navy)"></i> <span id="xjModalTitle">New External Job</span></div>
+      <button onclick="closeJobModal()" style="background:none;border:none;font-size:20px;color:var(--ink3);cursor:pointer">&times;</button>
+    </div>
+    <div style="padding:20px">
+      <label class="xj-label">Vehicle (reg)</label>
+      <input list="xjRegList" id="xjReg" class="xj-input" placeholder="Start typing a registration..." autocomplete="off">
+      <datalist id="xjRegList"></datalist>
+
+      <label class="xj-label">Where is it going? (location)</label>
+      <input list="xjLocList" id="xjLocation" class="xj-input" placeholder="e.g. Dent Master, Bodyshop, MOT centre...">
+      <datalist id="xjLocList">
+        <option value="Bodyshop"></option>
+        <option value="Dent Master"></option>
+        <option value="Paint / Respray"></option>
+        <option value="MOT Centre"></option>
+        <option value="Mechanical (external)"></option>
+        <option value="Windscreen"></option>
+        <option value="Upholstery / Trim"></option>
+        <option value="Alloy Refurb"></option>
+      </datalist>
+
+      <label class="xj-label">Reason / work needed</label>
+      <input id="xjReason" class="xj-input" placeholder="e.g. N/S/R dent + respray rear bumper">
+
+      <label class="xj-label">Driver (who's taking it)</label>
+      <select id="xjDriver" class="xj-input"></select>
+
+      <label class="xj-label">Expected back (optional)</label>
+      <input type="date" id="xjDue" class="xj-input">
+
+      <div id="xjErr" style="color:#C8102E;font-size:12px;margin:6px 0;display:none"></div>
+    </div>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end">
+      <button onclick="closeJobModal()" style="background:#f1f3f7;border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">Cancel</button>
+      <button onclick="saveJob()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit"><i class="fas fa-paper-plane"></i> Send Off-site</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.xj-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:12px 0 4px}
+.xj-input{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box}
+.xj-input:focus{outline:none;border-color:var(--navy)}
+.xj-tab{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:7px 14px;font-size:12px;font-weight:700;color:var(--ink3);cursor:pointer;display:flex;align-items:center;gap:6px}
+.xj-tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.xj-tab .xj-count{background:rgba(0,0,0,.12);border-radius:10px;padding:0 7px;font-size:11px}
+.xj-tab.active .xj-count{background:rgba(255,255,255,.25)}
+.xj-card{background:#fff;border:1px solid var(--border);border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.xj-card.returned{border-left-color:#10b981;opacity:.75}
+.xj-card.overdue{border-left-color:#C8102E}
+.xj-reg{font-family:'IBM Plex Mono',monospace;font-weight:700;background:#f5c518;color:#000;padding:2px 8px;border-radius:4px;font-size:13px}
+.xj-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.xj-meta{font-size:12px;color:var(--ink3)}
+.xj-pill{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 8px;border-radius:12px}
+.xj-pill.open{background:#dbeafe;color:#1d4ed8}
+.xj-pill.returned{background:#d1fae5;color:#065f46}
+.xj-pill.overdue{background:#fee2e2;color:#991b1b}
+.xj-btn{border:none;border-radius:7px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.xj-btn.ret{background:#10b981;color:#fff}
+.xj-btn.del{background:#f1f3f7;color:#991b1b}
+</style>
+
+<script>
+document.getElementById('nav-user').textContent = getCurrentUser().name;
+
+// ── External jobs data layer ─────────────────────────────────────────
+// Stored in the 'external_jobs' collection → routed to v2_external_jobs by the
+// firebase-init wrapper, so live data is never touched. localStorage mirror
+// keeps it working offline and gives instant feedback.
+var XJ_KEY = 'ce_external_jobs';
+var XJ = [];           // local working copy
+var XJ_FILTER = 'open';
+
+function xjLoad(){ try { XJ = JSON.parse(localStorage.getItem(XJ_KEY)||'[]'); } catch(e){ XJ=[]; } }
+function xjSaveLocal(){ try { localStorage.setItem(XJ_KEY, JSON.stringify(XJ)); } catch(e){} }
+function xjPersist(job){
+  // Write to Firestore (external_jobs → v2_external_jobs). Best-effort.
+  try {
+    if (typeof FS!=='undefined' && FS) {
+      FS.collection('external_jobs').doc(job.id).set(job).catch(function(e){ console.warn('[CapEye] xj save', e); });
+    }
+  } catch(e){}
+}
+function xjDeletePersist(id){
+  try { if (typeof FS!=='undefined' && FS) FS.collection('external_jobs').doc(id).delete().catch(function(){}); } catch(e){}
+}
+
+// People list for the driver dropdown — everyone who can drive a van.
+function xjPeople(){
+  var names = [];
+  try {
+    if (typeof AC_DEPT_FLOW!=='undefined') AC_DEPT_FLOW.forEach(function(d){ (d.people||[]).forEach(function(p){ if(names.indexOf(p)<0) names.push(p); }); });
+  } catch(e){}
+  if (typeof AC_STAFF!=='undefined') { try { AC_STAFF.forEach(function(s){ var n=s.name||s; if(n&&names.indexOf(n)<0) names.push(n); }); } catch(e){} }
+  names.sort();
+  return names;
+}
+
+// ── Modal ────────────────────────────────────────────────────────────
+var xjEditId = null;
+function openNewJob(){
+  xjEditId = null;
+  document.getElementById('xjModalTitle').textContent = 'New External Job';
+  document.getElementById('xjReg').value = '';
+  document.getElementById('xjLocation').value = '';
+  document.getElementById('xjReason').value = '';
+  document.getElementById('xjDue').value = '';
+  document.getElementById('xjErr').style.display='none';
+  // Populate reg datalist from live stock
+  try {
+    var regs = (typeof ceLiveVehicles==='function'?ceLiveVehicles():[]).map(function(v){return v.registration;}).filter(Boolean);
+    document.getElementById('xjRegList').innerHTML = regs.map(function(r){return '<option value="'+r+'">';}).join('');
+  } catch(e){}
+  // Driver dropdown
+  var cur = getCurrentUser().name;
+  document.getElementById('xjDriver').innerHTML = xjPeople().map(function(p){
+    return '<option value="'+p+'"'+(p===cur?' selected':'')+'>'+p+'</option>';
+  }).join('');
+  document.getElementById('xjModal').style.display='flex';
+}
+function closeJobModal(){ document.getElementById('xjModal').style.display='none'; }
+
+function saveJob(){
+  var reg = (document.getElementById('xjReg').value||'').trim().toUpperCase();
+  var loc = (document.getElementById('xjLocation').value||'').trim();
+  var reason = (document.getElementById('xjReason').value||'').trim();
+  var driver = document.getElementById('xjDriver').value;
+  var due = document.getElementById('xjDue').value;
+  var err = document.getElementById('xjErr');
+  if (!reg || !loc || !driver){ err.textContent='Reg, location and driver are all required.'; err.style.display='block'; return; }
+  var me = getCurrentUser().name;
+  var veh = (typeof ceLiveVehicles==='function'?ceLiveVehicles():[]).find(function(v){return (v.registration||'').toUpperCase()===reg;});
+  var job = {
+    id: 'xj_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
+    reg: reg,
+    vehicle: veh ? ((veh.make||'')+' '+(veh.model||'')).trim() : '',
+    stockNo: veh ? (veh.stockNo||'') : '',
+    location: loc,
+    reason: reason,
+    driver: driver,            // job stays OPEN on the driver...
+    requester: me,             // ...AND on whoever raised it
+    status: 'open',
+    startedAt: new Date().toISOString(),
+    dueDate: due || '',
+    returnedAt: '',
+    returnedBy: ''
+  };
+  XJ.unshift(job);
+  xjSaveLocal();
+  xjPersist(job);
+  // Mark the vehicle off-site so the dashboard/workflow reflect it.
+  try {
+    if (veh){ veh.department = (typeof AC_DEPT_STATES!=='undefined'?AC_DEPT_STATES.OFFSITE:'Off-site'); veh.offsite=true; veh.offsiteLocation=loc;
+      if (typeof saveVehicleFS==='function') saveVehicleFS(veh, function(){}); }
+  } catch(e){}
+  // Audit + notify the driver and requester.
+  try { if (typeof writeAuditLog==='function') writeAuditLog('external', reg, 'Sent off-site → '+loc, reg+' '+job.vehicle+' · driver '+driver+' · raised by '+me+(reason?(' · '+reason):''), me, 'normal'); } catch(e){}
+  closeJobModal();
+  renderJobs();
+}
+
+function returnJob(id){
+  var job = XJ.find(function(j){return j.id===id;});
+  if (!job) return;
+  var me = getCurrentUser().name;
+  job.status = 'returned';
+  job.returnedAt = new Date().toISOString();
+  job.returnedBy = me;
+  xjSaveLocal();
+  xjPersist(job);
+  // Bring the vehicle back on-site (into Intake by default so it re-enters prep).
+  try {
+    var veh = (typeof ceLiveVehicles==='function'?ceLiveVehicles():[]).find(function(v){return (v.registration||'').toUpperCase()===job.reg;});
+    if (veh){ veh.offsite=false; veh.department='Intake'; veh.workflowStage='Intake'; veh.stageStarted=new Date().toISOString();
+      if (typeof saveVehicleFS==='function') saveVehicleFS(veh, function(){}); }
+  } catch(e){}
+  try { if (typeof writeAuditLog==='function') writeAuditLog('external', job.reg, 'Returned from '+job.location, job.reg+' back on-site · signed off by '+me, me, 'normal'); } catch(e){}
+  renderJobs();
+}
+
+function deleteJob(id){
+  if (!confirm('Delete this external job?')) return;
+  XJ = XJ.filter(function(j){return j.id!==id;});
+  xjSaveLocal();
+  xjDeletePersist(id);
+  renderJobs();
+}
+
+// ── Render ───────────────────────────────────────────────────────────
+function xjIsOverdue(job){
+  if (job.status!=='open' || !job.dueDate) return false;
+  return new Date(job.dueDate) < new Date(new Date().toDateString());
+}
+function daysSince(iso){ try { return Math.floor((Date.now()-new Date(iso).getTime())/86400000); } catch(e){ return 0; } }
+
+function renderTabs(){
+  var me = getCurrentUser().name;
+  var open = XJ.filter(function(j){return j.status==='open';});
+  var tabs = [
+    {id:'open', label:'Open', count:open.length},
+    {id:'mine', label:'My Jobs', count:XJ.filter(function(j){return j.status==='open' && (j.driver===me || j.requester===me);}).length},
+    {id:'overdue', label:'Overdue', count:open.filter(xjIsOverdue).length},
+    {id:'returned', label:'Returned', count:XJ.filter(function(j){return j.status==='returned';}).length},
+    {id:'all', label:'All', count:XJ.length}
+  ];
+  document.getElementById('xj-tabs').innerHTML = tabs.map(function(t){
+    return '<button class="xj-tab'+(XJ_FILTER===t.id?' active':'')+'" onclick="setXjFilter(\''+t.id+'\')">'+t.label+'<span class="xj-count">'+t.count+'</span></button>';
+  }).join('');
+}
+function setXjFilter(f){ XJ_FILTER=f; renderJobs(); }
+
+function renderJobs(){
+  renderTabs();
+  var me = getCurrentUser().name;
+  var list = XJ.slice();
+  if (XJ_FILTER==='open')      list = list.filter(function(j){return j.status==='open';});
+  else if (XJ_FILTER==='mine') list = list.filter(function(j){return j.status==='open' && (j.driver===me || j.requester===me);});
+  else if (XJ_FILTER==='overdue') list = list.filter(function(j){return j.status==='open' && xjIsOverdue(j);});
+  else if (XJ_FILTER==='returned') list = list.filter(function(j){return j.status==='returned';});
+  // open first, newest first
+  list.sort(function(a,b){ return new Date(b.startedAt)-new Date(a.startedAt); });
+
+  var el = document.getElementById('xj-list');
+  if (!list.length){ el.innerHTML = '<div style="text-align:center;padding:48px;color:var(--ink3)"><i class="fas fa-truck-fast" style="font-size:30px;opacity:.3;display:block;margin-bottom:10px"></i>No '+(XJ_FILTER==='all'?'':XJ_FILTER+' ')+'external jobs</div>'; return; }
+
+  el.innerHTML = list.map(function(j){
+    var overdue = xjIsOverdue(j);
+    var cls = j.status==='returned' ? 'returned' : (overdue ? 'overdue' : '');
+    var pill = j.status==='returned' ? '<span class="xj-pill returned">Returned</span>'
+             : overdue ? '<span class="xj-pill overdue">Overdue</span>'
+             : '<span class="xj-pill open">Off-site</span>';
+    var days = j.status==='returned'
+      ? ('Away '+Math.max(0,Math.floor((new Date(j.returnedAt)-new Date(j.startedAt))/86400000))+'d · back '+new Date(j.returnedAt).toLocaleDateString('en-GB'))
+      : (daysSince(j.startedAt)+'d away'+(j.dueDate?(' · due '+new Date(j.dueDate).toLocaleDateString('en-GB')):''));
+    return '<div class="xj-card '+cls+'">'+
+      '<div class="xj-row" style="justify-content:space-between">'+
+        '<div class="xj-row">'+
+          '<span class="xj-reg">'+j.reg+'</span>'+
+          '<span style="font-weight:700;color:var(--ink)">'+(j.vehicle||'')+'</span>'+
+          pill+
+        '</div>'+
+        (j.status==='open'
+          ? '<div class="xj-row"><button class="xj-btn ret" onclick="returnJob(\''+j.id+'\')"><i class="fas fa-rotate-left"></i> Mark Returned</button><button class="xj-btn del" onclick="deleteJob(\''+j.id+'\')">Delete</button></div>'
+          : '<button class="xj-btn del" onclick="deleteJob(\''+j.id+'\')">Delete</button>')+
+      '</div>'+
+      '<div class="xj-meta" style="margin-top:8px"><i class="fas fa-location-dot" style="color:#3b82f6"></i> '+j.location+(j.reason?(' — '+j.reason):'')+'</div>'+
+      '<div class="xj-meta" style="margin-top:4px"><i class="fas fa-user"></i> Driver: <b>'+j.driver+'</b> &nbsp;·&nbsp; <i class="fas fa-flag"></i> Raised by: <b>'+j.requester+'</b></div>'+
+      '<div class="xj-meta" style="margin-top:4px"><i class="fas fa-clock"></i> '+days+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+// ── Live sync: subscribe to external_jobs so jobs appear on every device ──
+function xjSubscribe(){
+  try {
+    if (typeof FS==='undefined' || !FS) return;
+    FS.collection('external_jobs').onSnapshot(function(snap){
+      var remote = [];
+      snap.forEach(function(d){ remote.push(d.data()); });
+      // Merge: remote is the source of truth for synced jobs; keep by id.
+      var byId = {};
+      remote.forEach(function(j){ if(j&&j.id) byId[j.id]=j; });
+      // keep any purely-local job not yet synced
+      XJ.forEach(function(j){ if(j&&j.id&&!byId[j.id]) byId[j.id]=j; });
+      XJ = Object.keys(byId).map(function(k){return byId[k];});
+      xjSaveLocal();
+      renderJobs();
+    }, function(err){ console.warn('[CapEye] external_jobs subscribe', err); });
+  } catch(e){}
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  xjLoad();
+  renderJobs();
+  xjSubscribe();
+});
+</script>
+<script>
+// Last import badge
+(function(){
+  try {
+    var ts = Math.max(
+      parseInt(localStorage.getItem('ce_last_import_stock')||'0'),
+      parseInt(localStorage.getItem('ce_last_import_etrack')||'0')
+    );
+    var el = document.getElementById('lastImportBadge');
+    if (!el) return;
+    if (!ts) { el.textContent = 'No import yet'; return; }
+    var ago = Math.floor((Date.now()-ts)/3600000);
+    el.textContent = ago < 1 ? 'Imported < 1hr ago' : ago < 24 ? 'Imported '+ago+'hr ago' : 'Imported '+Math.floor(ago/24)+'d ago';
+    el.className = 'nav-import ' + (ago < 24 ? 'fresh' : 'stale');
+  } catch(e) {}
+})();
+</script>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-hdr">
+    <span class="notif-title"><i class="fas fa-bell"></i> Notifications</span>
+    <button onclick="markAllRead();renderNotifPanel()" style="background:none;border:none;font-size:11px;color:var(--ink3);cursor:pointer;font-family:inherit;font-weight:600">Mark all read</button>
+    <button onclick="closeNotifPanel()" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--ink3);padding:2px 6px">&times;</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+<script>
+// ── NAV BELL ──────────────────────────────────────────────────────
+function updateBell() {
+  var count = getUnreadCount();
+  var badge = document.getElementById('bellBadge');
+  if (!badge) return;
+  if (count > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = count > 9 ? '9+' : count;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function openNotifPanel() {
+  document.getElementById('notifPanel').classList.add('open');
+  document.getElementById('notifOverlay').classList.add('open');
+  renderNotifPanel();
+  markAllRead();
+  setTimeout(updateBell, 300);
+}
+
+function closeNotifPanel() {
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('notifOverlay').classList.remove('open');
+}
+
+function renderNotifPanel() {
+  var notifs = getMyNotifications();
+  var list = document.getElementById('notifList');
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty"><i class="fas fa-bell-slash"></i>No notifications yet</div>';
+    return;
+  }
+  list.innerHTML = notifs.slice(0, 30).map(function(n) {
+    var ago = timeAgo(n.ts);
+    var typeLabel = { handover:'Handover', urgent:'Urgent', skip:'Skipped', sendback:'Sent Back', fault:'Fault' }[n.type] || n.type;
+    return '<div class="notif-item' + (n.read ? '' : ' unread') + '" onclick="window.location.href=\'' + (n.link||'workflow.html') + '\'">' +
+      '<div class="notif-item-hdr">' +
+      '<span class="notif-reg">' + n.reg + '</span>' +
+      '<span class="notif-type ' + n.type + '">' + typeLabel + '</span>' +
+      '</div>' +
+      '<div class="notif-body">' + n.vehicle + ' — ' + n.stage + (n.fromName ? ' · from ' + n.fromName : '') + '</div>' +
+      (n.note ? '<div class="notif-meta">"' + n.note.slice(0,60) + (n.note.length>60?'…':'') + '"</div>' : '') +
+      '<div class="notif-meta">' + ago + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function timeAgo(ts) {
+  var diff = Math.floor((Date.now() - ts) / 1000);
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'hr ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+
+// Poll for new notifications every 60s
+setInterval(updateBell, 60000);
+document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
+</script>
+<script src="mobile-menu.js?v=V2-Dec11a"></script>
+<script src="v2-test-banner.js"></script>
+</body>
+</html>

@@ -1,0 +1,2152 @@
+<!-- 
+  CapEye Auto Capital | Version 1.2 | 24 August 2026 | Build v20260824
+-->
+<!DOCTYPE html><html lang="en"><head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CapEye V2-Dec11a — Workflow</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js?v=V2-Dec11a"></script>
+<script src="ac-data.js?v=V2-Dec11a"></script>
+<script src="firebase-init.js?v=V2-Dec11a"></script>
+<script src="jobs-sync.js?v=V2-Dec11a"></script>
+<script src="live-sync.js?v=V2-Dec11a"></script>
+<script>
+// ── SESSION CHECK ────────────────────────────────────────────
+(function() {
+  var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
+  var TTL = 12 * 60 * 60 * 1000; // 12 hours
+  if (!ts || (Date.now() - ts) > TTL) {
+    // Clear session and redirect to login
+    ['ce_user_id','ce_user_name','ce_user_dept','ce_user_email',
+     'ce_user_admin','ce_user_price','ce_user_mgr','ce_auth_ts'].forEach(function(k){
+      localStorage.removeItem(k);
+    });
+    window.location.replace('login.html');
+  }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="notifications.js?v=V2-Dec11a"></script>
+<script src="notifications-sync.js?v=V2-Dec11a"></script>
+<style>
+/* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
+.shell,.main{
+  margin-top:54px;
+  height:calc(100vh - 54px);
+  overflow-y:auto;
+  padding:24px 28px;
+  max-width:1600px;
+  margin-left:auto;
+  margin-right:auto;
+  box-sizing:border-box;
+}
+@media(min-width:1800px){.shell,.main{max-width:1800px;padding:28px 40px}}
+@media(max-width:1200px){.shell,.main{padding:16px 20px}}
+
+.nav{position:fixed;top:0;left:0;right:0;height:54px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;z-index:100;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.nav-mark{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:2px;text-transform:uppercase}
+.nav-div{width:1px;height:20px;background:var(--border);flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink3);text-decoration:none;white-space:nowrap;transition:all .15s}
+.nav-link:hover{background:var(--bg);color:var(--ink)}
+.nav-link.active{background:var(--red);color:#fff}
+.nav-link i{font-size:11px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-bell{position:relative;cursor:pointer;padding:6px 8px;border-radius:6px;color:var(--ink3);font-size:14px;transition:all .15s;flex-shrink:0}
+.nav-bell:hover{background:#f0f2f6;color:var(--text)}
+.bell-badge{position:absolute;top:2px;right:2px;background:#C8102E;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;font-family:"IBM Plex Mono",monospace}
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+.notif-panel{position:fixed;top:52px;right:12px;width:340px;max-height:500px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;color:var(--text);flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#f0f4ff}
+.notif-item.unread:hover{background:#e8eeff}
+.notif-item-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-reg{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-.notif-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+:root{--red:#C8102E;--navy:#003DA5;--ink:#111827;--ink2:#374151;--ink3:#6B7280;--bg:#F7F8FA;--white:#fff;--border:#E5E7EB;--green:#10b981;--amber:#f59e0b;--font:'IBM Plex Sans',sans-serif}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh;padding-top:54px}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,/* NAV */
+
+
+
+.nav-name{font-size:14px;font-weight:700;color:var(--ink)}
+
+
+
+
+
+
+
+
+.nav-user{font-size:12px;font-weight:600;color:var(--ink3);background:var(--bg);padding:5px 10px;border-radius:20px;border:1px solid var(--border)}
+/* MAIN */
+/* KPI STRIP */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:20px}
+.kpi{background:#fff;border-radius:8px;padding:12px 14px;border:1px solid var(--border);border-top:3px solid var(--kc,var(--navy))}
+.kpi-v{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:700;color:var(--kc,var(--navy))}
+.kpi-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-top:3px}
+/* DEPT STRIP */
+.dept-strip{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+/* V2 big department tabs */
+.dept-tab{background:#fff;border:2px solid var(--border);border-radius:12px;padding:12px 16px;text-align:center;min-width:112px;cursor:pointer;flex:1 1 112px;transition:border-color .15s,box-shadow .15s,transform .1s;position:relative}
+.dept-tab:hover{border-color:var(--dept-col);transform:translateY(-1px)}
+.dept-tab.is-active{border-color:var(--dept-col);box-shadow:0 0 0 3px color-mix(in srgb,var(--dept-col) 22%,transparent);background:color-mix(in srgb,var(--dept-col) 7%,#fff)}
+.dept-tab.is-active::before{content:"";position:absolute;top:-2px;left:-2px;right:-2px;height:4px;border-radius:12px 12px 0 0;background:var(--dept-col)}
+.dept-tab-name{font-size:11px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.dept-tab-num{font-size:26px;font-weight:800;line-height:1;color:var(--dept-col)}
+.dept-tab-urgent{font-size:10px;color:#C8102E;font-weight:700;margin-top:4px}
+/* legacy box kept so any stray reference doesn't break */
+.dept-box{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px}
+.dept-box-name{font-size:9px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.dept-box-num{font-size:20px;font-weight:800;color:var(--navy)}
+.dept-box-avg{font-size:10px;color:var(--ink3);margin-top:2px}
+/* VEHICLE SELECTOR */
+.selector-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.selector-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.selector-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+.field-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:5px}
+.field-input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:var(--font);color:var(--ink);background:#fff}
+.field-input:focus{outline:none;border-color:var(--navy)}
+.btn{padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;font-family:var(--font);border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{opacity:.9}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{opacity:.9}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{opacity:.9}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--ink3)}.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+.btn-amber{background:var(--amber);color:#fff}
+/* VEHICLE INFO CARD */
+.vi-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:16px;display:none}
+.vi-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr;gap:16px;align-items:center}
+.reg-plate{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;background:#f5c518;color:#000;padding:4px 12px;border-radius:6px;letter-spacing:2px;display:inline-block}
+.vi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:2px}
+.vi-val{font-size:14px;font-weight:600;color:var(--ink)}
+/* STAGE PROGRESS BAR */
+.stage-prog-wrap{margin-top:14px;overflow-x:auto;padding-bottom:4px}
+.stage-labels{display:flex;gap:0;margin-bottom:4px}
+.stage-label{flex:1;font-size:9px;font-weight:700;text-align:center;color:var(--ink3);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;min-width:60px}
+.stage-bar{display:flex;gap:4px}
+.stage-dot{flex:1;height:12px;border-radius:4px;background:var(--bg);cursor:pointer;transition:all .15s;min-width:60px}
+.stage-dot.completed{background:var(--green)}
+.stage-dot.current{box-shadow:0 0 0 2px var(--navy)}
+.stage-dot:hover{opacity:.8}
+/* STAGE FORM */
+.stage-form-card{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden;display:none}
+.sfh{padding:16px 20px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sfh-left .stage-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.7}
+.sfh-left .stage-name{font-size:20px;font-weight:800;margin-top:2px}
+.sfh-right{display:flex;gap:8px;flex-wrap:wrap}
+.handover-banner{display:flex;align-items:center;gap:10px;padding:10px 20px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;font-size:12px;color:#065f46}
+.form-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-field{display:flex;flex-direction:column;gap:4px}
+.form-field.full{grid-column:1/-1}
+.form-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3)}
+.form-control{padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:var(--font);color:var(--ink);background:#fff;width:100%}
+.form-control:focus{outline:none;border-color:var(--navy)}
+.checkbox-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bg);font-size:12px;color:var(--ink2)}
+/* AA CHECKLIST */
+.checklist-section{margin-bottom:16px}
+.cs-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--navy);margin-bottom:8px;padding-bottom:4px;border-bottom:2px solid var(--navy)20}
+.ci-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--bg)}
+.ci-label{font-size:12px;color:var(--ink2);flex:1}
+.ci-btns{display:flex;gap:3px}
+.ci-btn{padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-size:10px;font-weight:700;cursor:pointer;background:#fff;color:var(--ink3);transition:all .1s}
+.ci-btn.g.active{background:#d1fae5;border-color:#10b981;color:#065f46}
+.ci-btn.a.active{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.ci-btn.r.active{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+/* MANAGER ACTIONS */
+.mgr-actions{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;background:#fff8f0;border-top:1px solid #fed7aa}
+.mgr-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--amber);margin-bottom:6px;width:100%}
+/* PIPELINE TABLE */
+.pipeline-card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.pipeline-hdr{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pipeline-hdr-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink3)}
+.search-input{padding:7px 12px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-family:var(--font);width:200px}
+.search-input:focus{outline:none;border-color:var(--navy)}
+.ac-table{width:100%;border-collapse:collapse;font-size:12px}
+.ac-table thead th{background:var(--bg);padding:9px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);border-bottom:1px solid var(--border);white-space:nowrap}
+.ac-table tbody tr{border-bottom:1px solid var(--bg);transition:background .1s}
+.ac-table tbody tr:hover{background:#f0f4ff}
+.ac-table tbody td{padding:9px 12px;color:var(--ink2);white-space:nowrap}
+.stage-pill{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.urgent-badge{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;text-transform:uppercase}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-hdr{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.modal-title{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;font-size:18px;color:var(--ink3);cursor:pointer;padding:4px}
+.modal-.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:#fff}
+.mf-row{margin-bottom:14px}
+.mf-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:5px;display:block}
+.mf-input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:var(--font);color:var(--ink)}
+.mf-textarea{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:var(--font);color:var(--ink);resize:vertical;min-height:70px}
+.warn-box{padding:10px 12px;background:#fff3cd;border-radius:8px;font-size:12px;color:#856404;margin-bottom:12px}
+
+/* ── NOTIFICATION BELL ── */
+
+
+
+/* ── NOTIFICATION PANEL ── */
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+.notif-panel{position:fixed;top:52px;right:12px;width:340px;max-height:500px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;color:var(--text);flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#f0f4ff}
+.notif-item.unread:hover{background:#e8eeff}
+.notif-item-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-reg{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-.notif-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+
+
+/* ── PHOTO UPLOAD GRID ── */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.photo-slot{position:relative;aspect-ratio:4/3;border:2px dashed var(--border);border-radius:10px;overflow:hidden;background:#fafbfc;cursor:pointer;transition:border-color .15s}
+.photo-slot:hover{border-color:var(--navy)}
+.photo-slot input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;z-index:2}
+.photo-slot .photo-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;pointer-events:none;z-index:1}
+.photo-slot .photo-placeholder i{font-size:22px;color:var(--ink3)}
+.photo-slot .photo-placeholder span{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px}
+.photo-slot img.photo-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3;display:none}
+.photo-slot .photo-clear{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(200,16,46,.9);color:#fff;border:none;cursor:pointer;font-size:11px;display:none;align-items:center;justify-content:center;z-index:4}
+.photo-slot.has-photo{border-color:var(--green);border-style:solid}
+.photo-slot.has-photo .photo-placeholder{display:none}
+.photo-slot.has-photo img.photo-preview{display:block}
+.photo-slot.has-photo .photo-clear{display:flex}
+
+
+/* ═══════════════════════════════════════════════════════════
+   CAPEYE — GLOBAL TYPOGRAPHY & SPACING SYSTEM
+   All pages must use these values. Do not override.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Page title — the big heading at top of each page */
+.page-title, h1.page-title, h1 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: #111827 !important;
+  letter-spacing: -0.3px !important;
+  line-height: 1.2 !important;
+  margin-bottom: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+/* Red accent word in titles (e.g. "Key Dashboard", "Stock Analytics") */
+h1 .r, h1 span.r, .page-title .r { color: #C8102E !important; font-weight: 800 !important; }
+
+/* Page subtitle */
+.page-sub, h1 + p, h1 + div.page-sub {
+  font-size: 12px !important;
+  color: #6B7280 !important;
+  font-weight: 400 !important;
+  margin-top: 2px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Section headings inside cards */
+h2, .section-title, .card-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+/* Card header labels (ALL CAPS small) */
+.card-h, .card-hdr, [class*="card-h"] {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  color: #6B7280 !important;
+}
+
+/* Body text */
+body {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #374151 !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Table headers */
+th, .ac-table th, thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+}
+
+/* Table body cells */
+td, .ac-table td {
+  font-size: 12px !important;
+  color: #374151 !important;
+}
+
+/* KPI values */
+.kpi-v, .kpi-value, [class*="kpi-v"] {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* KPI labels */
+.kpi-l, .kpi-label, [class*="kpi-l"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+  margin-top: 4px !important;
+}
+
+/* Buttons — consistent sizing */
+.btn, button[class*="btn"], .tb-btn {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Badges / tags */
+.badge, [class*="-badge"], [class*="-tag"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+
+/* Form labels */
+.form-label, label[class*="form-label"] {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+}
+
+/* Form inputs */
+input, select, textarea {
+  font-size: 13px !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Nav links — keep compact */
+.nav-link {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+/* Registration plates — always mono */
+[class*="reg"], [class*="-plate"] {
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-weight: 700 !important;
+}
+
+</style>
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec11a">
+<style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
+.nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
+.nav-link{color:#cfced1 !important}
+.nav-link:hover{background:rgba(255,255,255,.1) !important;color:#fff !important}
+.nav-link.active{background:#e2231a !important;color:#fff !important}
+.nav-div{background:rgba(255,255,255,.15) !important}
+.nav-user{color:#fff !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important}
+.nav-bell{color:#cfced1 !important}.nav-bell:hover{background:rgba(255,255,255,.12) !important;color:#fff !important}
+.nav-import{color:#a3a2a6 !important}
+.nav-mark{background:#e2231a !important}
+.nav-signout{background:rgba(226,35,26,.2) !important;border-color:rgba(226,35,26,.4) !important;color:#ff9a93 !important}
+</style>
+</head><body>
+
+<nav class="nav">
+  <a class="nav-brand" href="index.html"><img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'"><span class="nav-mark" style="margin-left:4px">CE</span></a>
+  <div class="nav-div"></div>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html"><i class="fas fa-gauge-high"></i> Dashboard</a>
+    <a class="nav-link active" href="workflow.html"><i class="fas fa-arrows-rotate"></i> Workflow</a>
+    <a class="nav-link" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
+    <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
+    <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
+    <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
+    <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
+    <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
+    <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
+    <a class="nav-link" href="staff-jobs.html"><i class="fas fa-clipboard-list"></i> Staff Jobs</a>
+    <a class="nav-link" href="import.html"><i class="fas fa-file-import"></i> Import</a>
+    <a class="nav-link" href="audit.html"><i class="fas fa-list-check"></i> Audit</a>
+    <a class="nav-link" href="team.html"><i class="fas fa-users"></i> Team</a>
+    <a class="nav-link" href="admin.html"><i class="fas fa-cog"></i> Admin</a>
+  </div>
+  <div class="nav-bell" id="navBell" onclick="openNotifPanel()" title="Notifications">
+    <i class="fas fa-bell"></i>
+    <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-tools">
+      <a class="nav-tool" href="https://trade.hpi.co.uk/trade/preLogin.do" target="_blank">HPI</a>
+      <a class="nav-tool" href="https://www.autocapital.co.uk/" target="_blank">Website</a>
+      <a class="nav-tool" href="https://www.autocapital.co.uk/finance.php" target="_blank">Finance</a>
+      <a class="nav-tool" href="https://video.citnow.com/dashboard/overview/service" target="_blank">CitNow</a>
+    </div>
+    <span class="nav-import" id="lastImportBadge">—</span>
+    <button onclick="if(confirm('Sign out of CapEye?'))doLogout()" style="padding:5px 12px;background:rgba(200,16,46,.08);border:1px solid rgba(200,16,46,.2);border-radius:6px;color:#C8102E;font-size:11px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;white-space:nowrap"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    <span class="nav-user" id="nav-user">Keith Hardy</span>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip" id="kpi-strip"></div>
+
+  <!-- DEPT STRIP -->
+  <div class="dept-strip" id="dept-strip"></div>
+
+  <!-- VEHICLE SELECTOR -->
+  <div class="selector-card">
+    <div class="selector-title"><i class="fas fa-search" style="color:var(--navy)"></i> Vehicle Inspection &amp; Handover</div>
+    <div class="selector-row">
+      <div>
+        <div class="field-label">Select from Stock</div>
+        <input type="text" class="field-input" id="regSearch" placeholder="Type reg or make to filter..." style="margin-bottom:6px" oninput="filterVehicleSelect(this.value)">
+        <select class="field-input" id="vehicleSelect" onchange="loadVehicle(this.value)">
+          <option value="">— Select vehicle from stock —</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Stock No</div>
+        <input class="field-input" id="stockNoInput" placeholder="e.g. R0461" onkeydown="if(event.key==='Enter')searchVehicle()">
+      </div>
+      <div>
+        <div class="field-label">Registration</div>
+        <input class="field-input" id="regInput" placeholder="e.g. RF66UBC" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')searchVehicle()">
+      </div>
+      <div>
+        <div class="field-label">&nbsp;</div>
+        <button class="btn btn-primary" onclick="searchVehicle()"><i class="fas fa-search"></i> Load</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VEHICLE INFO CARD -->
+  <div class="vi-card" id="vehicleInfo">
+    <div class="vi-grid">
+      <div><span class="reg-plate" id="viReg">—</span></div>
+      <div><div class="vi-label">Vehicle</div><div class="vi-val" id="viVehicle">—</div></div>
+      <div><div class="vi-label">Location</div><div class="vi-val" id="viLocation">—</div></div>
+      <div><div class="vi-label">Status</div><div class="vi-val" id="viStatus">—</div></div>
+      <div><div class="vi-label">Price</div><div class="vi-val" id="viPrice">—</div></div>
+    </div>
+    <div class="stage-prog-wrap">
+      <div class="stage-labels" id="stageLabels"></div>
+      <div class="stage-bar" id="stageDots"></div>
+    </div>
+  </div>
+
+  <!-- STAGE FORM -->
+  <div class="stage-form-card" id="stageForm">
+    <div class="sfh">
+      <div class="sfh-left">
+        <div class="stage-num" id="formStageNum">STAGE 1 OF 11</div>
+        <div class="stage-name" id="formStageName">Vehicle Intake</div>
+      </div>
+      <div class="sfh-right">
+        <button class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="prevStage()"><i class="fas fa-chevron-left"></i> Prev</button>
+        <button class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="nextStage()">Next <i class="fas fa-chevron-right"></i></button>
+        <button class="btn btn-amber" onclick="saveDraft()"><i class="fas fa-save"></i> Save Draft</button>
+        <button class="btn btn-green complete-stage-btn" id="completeStageBtn"><i class="fas fa-check-circle"></i> Complete Stage</button>
+      </div>
+    </div>
+    <div id="handoverBannerArea"></div>
+    <!-- Manager actions (skip/send-back/urgent) -->
+    <div class="mgr-actions" id="mgrActions" style="display:none">
+      <div class="mgr-label"><i class="fas fa-shield-halved"></i> Manager Actions</div>
+      <button class="btn btn-ghost" onclick="openSkipModal()"><i class="fas fa-forward"></i> Skip Stage</button>
+      <button class="btn btn-ghost" onclick="openSendBackModal()"><i class="fas fa-undo"></i> Send Back</button>
+      <button class="btn btn-amber" id="urgentBtn" onclick="toggleUrgent()"><i class="fas fa-fire"></i> Mark Urgent</button>
+      <button class="btn btn-ghost" onclick="location.href='vehicle-overview.html?reg='+currentVehicle?.registration"><i class="fas fa-eye"></i> Full History</button>
+    </div>
+    <div id="readySaleBar" style="display:none;margin:12px 0;padding:14px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;display:none;align-items:center;justify-content:space-between;gap:12px">
+      <div style="font-size:13px;font-weight:700;color:#065f46"><i class="fas fa-circle-check"></i> This vehicle is Ready for Sale.</div>
+      <button class="btn btn-green" onclick="openCompleteSale()"><i class="fas fa-file-signature"></i> Complete Sale</button>
+    </div>
+    <div class="form-body">
+      <div id="stageFormBody"></div>
+    </div>
+  </div>
+
+  <!-- PIPELINE TABLE -->
+  <div class="pipeline-card">
+    <div class="pipeline-hdr">
+      <span class="pipeline-hdr-title"><i class="fas fa-stream" style="color:var(--navy)"></i> All Vehicles in Pipeline</span>
+      <input class="search-input" id="pipeSearch" placeholder="Search by reg, stock no or make..." oninput="renderPipeline()">
+      <!-- V2: department tabs above handle filtering; stage dropdown hidden -->
+      <select class="search-input" id="pipeStageFilter" onchange="renderPipeline()" style="width:180px;display:none">
+        <option value="">All Departments</option>
+      </select>
+      <span style="font-size:11px;color:var(--ink3);margin-left:auto" id="pipe-count"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="ac-table">
+        <thead><tr>
+          <th>Stock No</th><th>Reg</th><th>Vehicle</th><th>Location</th><th>Price</th>
+          <th>Department</th><th>Move to</th><th>Days in Dept</th><th>Action</th>
+        </tr></thead>
+        <tbody id="pipelineBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- HANDOVER MODAL -->
+<div class="modal-bg" id="handoverModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-hdr" style="background:var(--navy);color:#fff;border-radius:14px 14px 0 0">
+      <div class="modal-title" style="color:#fff">Stage Handover</div>
+      <button class="modal-close" style="color:rgba(255,255,255,.7)" onclick="closeModal('handoverModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="hoVehicleStrip" style="padding:10px 14px;background:var(--bg);border-radius:8px;margin-bottom:14px"></div>
+      <div class="mf-row">
+        <label class="mf-label">Hand over to</label>
+        <select class="mf-input" id="hoTarget">
+          <option value="">— Select person or department —</option>
+        </select>
+      </div>
+      <div class="mf-row">
+        <label class="mf-label">Priority</label>
+        <select class="mf-input" id="hoPriority">
+          <option value="normal">Normal</option>
+          <option value="urgent">Urgent</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+      <div class="mf-row">
+        <label class="mf-label">Handover Note</label>
+        <textarea class="mf-textarea" id="hoNote" placeholder="Any notes for the next department..."></textarea>
+      </div>
+      <div id="hoHistorySummary" style="margin-top:12px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('handoverModal')">Cancel</button>
+      <button class="btn btn-green" onclick="confirmHandover()"><i class="fas fa-check"></i> Confirm Handover</button>
+    </div>
+  </div>
+</div>
+
+<!-- READY FOR SALE CONFIRMATION MODAL -->
+<div class="modal-bg" id="readyModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-body" style="text-align:center;padding:30px 24px">
+      <div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+        <i class="fas fa-check" style="font-size:28px;color:#16a34a"></i>
+      </div>
+      <div style="font-size:20px;font-weight:800;color:var(--navy);margin-bottom:6px">Ready for Sale</div>
+      <div id="readyModalReg" style="font-family:'IBM Plex Mono',monospace;font-weight:700;background:#f5c518;color:#000;display:inline-block;padding:3px 10px;border-radius:5px;margin-bottom:12px"></div>
+      <div style="font-size:14px;color:var(--ink3);line-height:1.5;margin-bottom:22px">Advertising is complete. This vehicle now shows in <b>Inventory</b> and on the <b>Dashboard</b>, and can be sold from the Sales app.</div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-ghost" onclick="closeModal('readyModal')">Stay here</button>
+        <button class="btn btn-navy" onclick="location.href='inventory.html?status=Ready%20for%20Sale'"><i class="fas fa-car"></i> See in Inventory</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SKIP MODAL -->
+<div class="modal-bg" id="skipModal">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title">Skip Stage</div><button class="modal-close" onclick="closeModal('skipModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="warn-box"><i class="fas fa-exclamation-triangle"></i> Skipping a stage requires sign-off and is permanently logged in the audit trail.</div>
+      <div class="mf-row"><label class="mf-label">Skip to Stage</label>
+        <select class="mf-input" id="skipTarget"></select></div>
+      <div class="mf-row"><label class="mf-label">Reason (Required)</label>
+        <textarea class="mf-textarea" id="skipReason" placeholder="Mandatory reason for skipping..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('skipModal')">Cancel</button>
+      <button class="btn btn-amber" onclick="confirmSkip()"><i class="fas fa-forward"></i> Skip Stage</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEND BACK MODAL -->
+<div class="modal-bg" id="sendBackModal">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title">Send Back</div><button class="modal-close" onclick="closeModal('sendBackModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="mf-row"><label class="mf-label">Send Back to Stage</label>
+        <select class="mf-input" id="sendBackTarget"></select></div>
+      <div class="mf-row"><label class="mf-label">Reason (Required)</label>
+        <textarea class="mf-textarea" id="sendBackReason" placeholder="Mandatory reason for sending back..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('sendBackModal')">Cancel</button>
+      <button class="btn btn-red" onclick="confirmSendBack()"><i class="fas fa-undo"></i> Send Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPLETE SALE — Customer Handover digital form -->
+<div class="modal-bg" id="completeSaleModal">
+  <div class="modal" style="max-width:640px;max-height:92vh;overflow-y:auto">
+    <div class="modal-hdr" style="background:var(--navy,#001a4d)">
+      <div class="modal-title" style="color:#fff">Complete Sale — Customer Handover</div>
+      <button class="modal-close" style="color:rgba(255,255,255,.8)" onclick="closeModal('completeSaleModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="completeSaleBody" style="max-height:72vh;overflow-y:auto"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('completeSaleModal')">Cancel</button>
+      <button class="btn btn-green" onclick="submitCompleteSale()"><i class="fas fa-check-circle"></i> Confirm & Complete Sale</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Read the FULL vehicle list — baked stock PLUS anything imported (ac_vehicles)
+// or added in-app (ce_vehicle_additions) — so the stock picker and pipeline
+// show imported vehicles, matching Inventory/Dashboard. Merged by stockNo/reg.
+function _wfAllVehicles(){
+  // Use the shared canonical base list (deduped, archived removed) so the
+  // workflow counts the SAME vehicles as the dashboard and analytics.
+  if (typeof ceLiveVehicles==='function') { try { return ceLiveVehicles(); } catch(e){} }
+  var base = [];
+  try { if (typeof getVehicles==='function') base = getVehicles(); } catch(e){}
+  if (!base || !base.length) { try { base = JSON.parse(JSON.stringify(AC_VEHICLES)); } catch(e){ base=[]; } }
+  else { base = JSON.parse(JSON.stringify(base)); }
+  try {
+    var seenReg = {}, seenStock = {};
+    base.forEach(function(v){ if(v.registration) seenReg[(v.registration||'').toUpperCase()]=1; if(v.stockNo) seenStock[v.stockNo]=1; });
+    var added = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
+    added.forEach(function(a){
+      var reg=(a.registration||a._id||'').toUpperCase(), st=a.stockNo;
+      if ((reg && seenReg[reg]) || (st && seenStock[st])) return;
+      base.push(a); if(reg) seenReg[reg]=1; if(st) seenStock[st]=1;
+    });
+  } catch(e){}
+  return base;
+}
+const vehicles = _wfAllVehicles();
+// Ready for Sale = "Prep for Sale" stage (id 7) completed, not yet Sold (id 8).
+function isReadyForSaleWF(stockNo){
+  try { var wf = getWorkflow(stockNo); return !!(wf[7] && wf[7].completed) && !(wf[8] && wf[8].completed); }
+  catch(e){ return false; }
+}
+let currentVehicle = null;
+let currentStageIdx = 0;
+
+/* ── INIT ── */
+// Overlay each vehicle's LIVE stage (set by the app/desktop) onto the static
+// list, so the pipeline, KPIs and dept strip show where vehicles actually are —
+// not the "Intake" they start at. Reads the per-vehicle workflow cache that
+// live-sync keeps current from Firestore.
+function _wfApplyLiveStages(){
+  var STAGE_NAMES = AC_WORKFLOW_STAGES.map(function(s){return s.name;});
+  vehicles.forEach(function(v){
+    try {
+      var wf = JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
+      // 1) explicit current stage wins (set on every advance)
+      if (wf.currentStage){ v.workflowStage = wf.currentStage; if(/ready for sale/i.test(wf.currentStage)) v.status='Ready for Sale'; return; }
+      // 2) otherwise derive from the highest completed stage + 1
+      var done = Object.keys(wf).map(Number).filter(function(n){ return wf[n]&&wf[n].completed; });
+      if (done.length){
+        var max=Math.max.apply(null,done);
+        var next=AC_WORKFLOW_STAGES.find(function(s){return s.id===max+1;});
+        if (next) v.workflowStage=next.name;
+        else { v.workflowStage='Ready for Sale'; v.status='Ready for Sale'; }
+      }
+    } catch(e){}
+  });
+}
+
+function init() {
+  _wfApplyLiveStages();
+  document.getElementById('nav-user').textContent = getCurrentUser().name;
+  // Populate vehicle selector
+  const sel = document.getElementById('vehicleSelect');
+  [...vehicles]
+    .filter(v=>v.status!=='Sold')
+    .sort((a,b)=> a.make.localeCompare(b.make) || a.model.localeCompare(b.model) || a.registration.localeCompare(b.registration))
+    .forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.stockNo;
+      o.textContent = v.make+' '+v.model+' — '+v.registration;
+      sel.appendChild(o);
+    });
+  // Populate pipeline stage filter
+  const sf = document.getElementById('pipeStageFilter');
+  AC_WORKFLOW_STAGES.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.name; o.textContent = (typeof ceStageLabel==='function')?ceStageLabel(s.name):s.name; sf.appendChild(o);
+  });
+  // Check URL param
+  const params = new URLSearchParams(window.location.search);
+  const stock = params.get('stock');
+  if (stock) { document.getElementById('stockNoInput').value = stock; searchVehicle(); }
+  buildKPIs();
+  buildDeptStrip();
+  buildMyQueue();
+  renderPipeline();
+  // Show manager actions if applicable
+  if (isManager()) document.getElementById('mgrActions').style.display = 'flex';
+}
+
+/* ── KPIs ── */
+function buildKPIs() {
+  const v = vehicles;
+  // Canonical buckets — same definition as the dashboard & analytics (ac-data.js).
+  const SC = (typeof ceStockCounts==='function') ? ceStockCounts(v) : null;
+  const kpis = [
+    {v:SC?SC.inStock:v.filter(x=>x.status==='In Stock').length, l:'In Stock', c:'#3b82f6', link:'inventory.html?filter=instock'},
+    {v:SC?SC.ready:v.filter(x=>isReadyForSaleWF(x.stockNo)).length, l:'Ready for Sale', c:'#0891b2', link:'inventory.html?filter=ready'},
+    {v:SC?SC.prep:v.filter(x=>x.workflowStage==='Prep for Sale').length, l:'Advertising', c:'#8b5cf6', link:'inventory.html?filter=prep'},
+    {v:SC?SC.sold:v.filter(x=>x.status==='Sold').length, l:'Sold', c:'#64748b', link:'inventory.html?filter=sold'},
+    {v:v.filter(x=>isOverdue(x)).length, l:'Overdue', c:'#ef4444', link:'inventory.html?filter=overdue'},
+    {v:v.filter(x=>x.urgent).length, l:'Urgent', c:'#C8102E', link:'inventory.html?filter=urgent'},
+  ];
+  document.getElementById('kpi-strip').innerHTML = kpis.map(k=>
+    `<div class="kpi" style="--kc:${k.c};cursor:pointer" onclick="location.href='${k.link}'"><div class="kpi-v">${k.v}</div><div class="kpi-l">${k.l}</div></div>`
+  ).join('');
+}
+
+/* ── DEPT STRIP ── */
+// V2: big DEPARTMENT TABS across the top (Ibrahim). Uses the department model
+// (AC_DEPT_FLOW + ceVehicleDept), not the old 11-stage model. Clicking a tab
+// filters the pipeline table below to that department. A tab is "active" when
+// it matches the current pipeline filter.
+var CE_ACTIVE_DEPT = '';   // '' = all departments
+function buildDeptStrip() {
+  var live = (typeof ceLiveVehicles==='function') ? ceLiveVehicles() : vehicles;
+  // Count vehicles currently in each of the 6 prep departments.
+  var counts = {}, urgent = {};
+  AC_DEPT_FLOW.forEach(function(dp){ counts[dp.key]=0; urgent[dp.key]=0; });
+  live.forEach(function(v){
+    var d = ceVehicleDept(v);
+    if (counts[d]===undefined) return;   // skip Ready / Sold / Off-site here
+    counts[d]++; if (v.urgent) urgent[d]++;
+  });
+  var html = '';
+  // "All" tab first
+  var allCount = AC_DEPT_FLOW.reduce(function(a,dp){ return a+counts[dp.key]; },0);
+  html += deptTabHtml('', 'All Departments', allCount, 0, '#003DA5');
+  AC_DEPT_FLOW.forEach(function(dp){
+    html += deptTabHtml(dp.key, dp.label, counts[dp.key], urgent[dp.key], dp.color);
+  });
+  var el = document.getElementById('dept-strip');
+  if (el) el.innerHTML = html;
+}
+function deptTabHtml(key, label, count, urgent, color){
+  var active = (CE_ACTIVE_DEPT===key);
+  return '<div class="dept-tab'+(active?' is-active':'')+'" '+
+    'style="--dept-col:'+color+'" onclick="selectDept(\''+key+'\')" '+
+    'title="Show '+label+'">'+
+    '<div class="dept-tab-name">'+label+'</div>'+
+    '<div class="dept-tab-num">'+count+'</div>'+
+    (urgent>0 ? '<div class="dept-tab-urgent">'+urgent+' urgent</div>' : '<div class="dept-tab-urgent" style="opacity:.4">—</div>')+
+  '</div>';
+}
+function selectDept(key){
+  CE_ACTIVE_DEPT = (CE_ACTIVE_DEPT===key && key!=='') ? '' : key;
+  buildDeptStrip();
+  if (typeof renderPipeline==='function') renderPipeline();
+}
+
+/* ── REG SEARCH FILTER ── */
+function filterVehicleSelect(query) {
+  var sel = document.getElementById('vehicleSelect');
+  var q = (query||'').trim().toLowerCase();
+  Array.from(sel.options).forEach(function(opt) {
+    if (!opt.value) return;
+    opt.style.display = !q || opt.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+  var visible = Array.from(sel.options).filter(function(o){ return o.value && o.style.display !== 'none'; });
+  if (visible.length === 1) { sel.value = visible[0].value; loadVehicle(visible[0].value); }
+}
+
+/* ── MY QUEUE ── */
+function buildMyQueue() {
+  const user = getCurrentUser();
+  const dept = user.dept;
+  const deptToStages = {
+    'Workshop':   [4,5],
+    'Checklist':  [4,5],
+    'Valeting':   [6],
+    'Advertising':[7],
+    'Sales':      [7,8],
+    'Bodyshop':   [1,2,3],
+    'Management': [],
+  };
+  const myStageIds = deptToStages[dept]||[];
+  if (!myStageIds.length && dept!=='Management') return;
+  const myVehicles = vehicles.filter(v => {
+    const stage = AC_WORKFLOW_STAGES.find(s=>s.name===v.workflowStage);
+    return stage && myStageIds.includes(stage.id);
+  });
+  const qEl = document.getElementById('myQueue');
+  const qList = document.getElementById('myQueueList');
+  if (!myVehicles.length) { qEl.style.display='none'; return; }
+  qEl.style.display='block';
+  qList.innerHTML = myVehicles.slice(0,12).map(v =>
+    `<div onclick="loadVehicle('${v.stockNo}')" style="background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;min-width:160px;transition:border-color .15s" onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px;display:inline-block;margin-bottom:4px">${v.registration}</div>
+      <div style="font-size:12px;font-weight:600;color:var(--ink)">${v.make} ${v.model}</div>
+      <div style="font-size:11px;color:var(--ink3)">${(typeof ceStageLabel==='function')?ceStageLabel(v.workflowStage):v.workflowStage}</div>
+      ${v.urgent?'<div style="font-size:10px;font-weight:700;color:var(--red);margin-top:2px">🔥 URGENT</div>':''}
+    </div>`
+  ).join('');
+}
+
+/* ── VEHICLE SEARCH / LOAD ── */
+function searchVehicle() {
+  const stock = document.getElementById('stockNoInput').value.trim().toUpperCase();
+  const reg   = document.getElementById('regInput').value.trim().toUpperCase().replace(/\s+/g,'');
+  const sel   = document.getElementById('vehicleSelect').value;
+  var norm = function(s){ return String(s||'').toUpperCase().replace(/\s+/g,''); };
+  let v = stock ? vehicles.find(x=>norm(x.stockNo)===norm(stock))
+        : reg   ? vehicles.find(x=>norm(x.registration)===reg)
+        : sel   ? vehicles.find(x=>x.stockNo===sel) : null;
+  if (v) loadVehicle(v.stockNo);
+  else showToast('Vehicle not found — check stock number or registration','error');
+}
+
+function loadVehicle(stockNo) {
+  currentVehicle = vehicles.find(v=>v.stockNo===stockNo);
+  if (!currentVehicle) return;
+  document.getElementById('vehicleSelect').value = stockNo;
+  document.getElementById('vehicleInfo').style.display = 'block';
+  document.getElementById('viReg').textContent      = currentVehicle.registration;
+  document.getElementById('viVehicle').textContent  = currentVehicle.make+' '+currentVehicle.model+' '+(currentVehicle.variant||'');
+  document.getElementById('viLocation').textContent = currentVehicle.location||'—';
+  document.getElementById('viStatus').textContent   = currentVehicle.status||'—';
+  document.getElementById('viPrice').textContent    = currentVehicle.price ? formatGBP(currentVehicle.price) : 'No price';
+  // Update urgent button
+  if (isManager()) {
+    document.getElementById('urgentBtn').textContent = currentVehicle.urgent ? '🔥 Remove Urgent' : '🔥 Mark Urgent';
+  }
+  const wf = getWorkflow(stockNo);
+  const done = Object.keys(wf).map(Number).filter(n=>wf[n]&&wf[n].completed);
+  const next = done.length ? Math.max(...done)+1 : 1;
+  currentStageIdx = Math.min(next-1, AC_WORKFLOW_STAGES.length-1);
+  if (!wf[currentStageIdx+1]) { wf[currentStageIdx+1]={startedAt:new Date().toISOString()}; saveWorkflow(stockNo,wf); }
+  renderStageDots(done);
+  showStageForm(currentStageIdx);
+  // Ready-for-Sale quick action: show a Complete Sale button without needing to
+  // navigate to the Sold stage. Visible to Sales/Management.
+  try {
+    var bar = document.getElementById('readySaleBar');
+    if (bar) {
+      var isReady = isReadyForSaleWF(stockNo);
+      var u = getCurrentUser(); var canSell = u.dept==='Sales'||u.dept==='Management'||u.admin;
+      bar.style.display = (isReady && canSell) ? 'flex' : 'none';
+    }
+  } catch(e){}
+  document.getElementById('vehicleInfo').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function updateCompleteBtn(stageId) {
+  var btn = document.getElementById('completeStageBtn');
+  if (!btn) return;
+  // Prep for Sale (7) and Sold (8) do NOT hand over to a person — they just
+  // get ticked. Completing Prep for Sale makes the vehicle Ready for Sale;
+  // the final Sold tick closes it out. Every earlier stage hands over.
+  var stageObj = AC_WORKFLOW_STAGES.find(function(s){ return s.id === stageId; });
+  var isPrep = stageObj && stageObj.name === 'Prep for Sale';
+  var lastId = AC_WORKFLOW_STAGES[AC_WORKFLOW_STAGES.length-1].id;
+  if (isPrep) {
+    btn.outerHTML = '<button class="btn btn-green complete-stage-btn" id="completeStageBtn" onclick="completeJobOnly()"><i class="fas fa-check-circle"></i> Complete — Mark Ready for Sale</button>';
+  } else if (stageId >= lastId) {
+    btn.outerHTML = '<button class="btn btn-green complete-stage-btn" id="completeStageBtn" onclick="completeJobOnly()"><i class="fas fa-check-circle"></i> Mark Complete</button>';
+  } else {
+    btn.outerHTML = '<button class="btn btn-green complete-stage-btn" id="completeStageBtn" onclick="openHandoverModal()"><i class="fas fa-arrow-right"></i> Complete Stage & Handover</button>';
+  }
+}
+
+// Clear a saved-draft job for a stock/stage once the stage is completed/handed over.
+function _clearDraftJob(stockNo, sid){
+  if (typeof CE_JOBS==='undefined') return;
+  try { CE_JOBS.complete('draft_' + stockNo + '_' + sid, getCurrentUser().name); } catch(e){}
+}
+
+function completeJobOnly() {
+  if (!currentVehicle) return;
+  const stage = AC_WORKFLOW_STAGES[currentStageIdx];
+  const wf = getWorkflow(currentVehicle.stockNo);
+  const sid = stage.id;
+  wf[sid] = {...wf[sid],...collectForm(),completed:true,completedAt:new Date().toISOString(),completedBy:getCurrentUser().name};
+  saveWorkflow(currentVehicle.stockNo, wf);
+  _clearDraftJob(currentVehicle.stockNo, sid);
+
+  if (stage.name === 'Prep for Sale') {
+    // No handover — the vehicle is now READY FOR SALE. Persist that status so
+    // Inventory, Dashboard and the phone app all see it (keyed by registration).
+    var nowIso = new Date().toISOString();
+    currentVehicle.workflowStage = 'Ready for Sale';
+    if (currentVehicle.status !== 'Sold') currentVehicle.status = 'Ready for Sale';
+    currentVehicle.readyForSaleAt = nowIso;              // date it became Ready for Sale
+    // Also stamp it into the workflow record so the phone app can show the date.
+    wf[sid].readyForSaleAt = nowIso;
+    saveWorkflow(currentVehicle.stockNo, wf);
+    if (typeof saveVehicleFS === 'function') { try { saveVehicleFS(currentVehicle, function(){}); } catch(e){} }
+    writeAuditLog('complete', currentVehicle.registration, 'Prep for Sale complete — Ready for Sale', currentVehicle.registration+' '+currentVehicle.make+' '+currentVehicle.model, getCurrentUser().name, 'normal');
+    renderPipeline(); buildKPIs(); buildDeptStrip();
+    // Clear confirmation — no handover popup, no silent drop back into the pipeline.
+    var rm = document.getElementById('readyModalReg'); if (rm) rm.textContent = currentVehicle.registration;
+    document.getElementById('readyModal').classList.add('open');
+    return;
+  }
+
+  // Final "Sold" stage: mark the vehicle Sold so it filters in inventory.
+  if (stage.name === 'Sold') {
+    currentVehicle.status = 'Sold';
+    currentVehicle.workflowStage = 'Sold';
+    currentVehicle.soldAt = new Date().toISOString();
+    currentVehicle.soldBy = getCurrentUser().name;
+    if (typeof saveVehicleFS === 'function') { try { saveVehicleFS(currentVehicle, function(){}); } catch(e){} }
+  }
+  writeAuditLog('complete', currentVehicle.registration, stage.name+' — Complete', currentVehicle.registration+' '+currentVehicle.make+' '+currentVehicle.model, getCurrentUser().name, 'normal');
+  showToast(stage.name+' marked complete ✓', 'success');
+  if (currentStageIdx < AC_WORKFLOW_STAGES.length-1) { currentStageIdx++; loadVehicle(currentVehicle.stockNo); }
+  renderPipeline(); buildKPIs(); buildDeptStrip();
+}
+
+// ══ COMPLETE SALE — Customer Handover digital form ════════════════════
+function openCompleteSale() {
+  if (!currentVehicle) return;
+  var v = currentVehicle;
+  function row(label, inner){ return '<div class="mf-row" style="margin-bottom:12px"><label class="mf-label" style="display:block;margin-bottom:4px">'+label+'</label>'+inner+'</div>'; }
+  function yesno(id){ return '<select class="mf-input" id="'+id+'"><option value="Yes">Yes</option><option value="No">No</option><option value="N/A">N/A</option></select>'; }
+  function photo(id,label){ return '<div class="mf-row" style="margin-bottom:10px"><label class="mf-label" style="display:block;margin-bottom:4px">'+label+'</label>'+
+    '<input type="file" accept="image/*" capture="environment" id="'+id+'" style="font-size:13px"></div>'; }
+
+  var checklist = [
+    ['cs_breakdown','Breakdown cover provided?'],
+    ['cs_breakdown_setup','Customer set up breakdown cover?'],
+    ['cs_roadtax','Customer set up road tax?'],
+    ['cs_insurance','Customer set up insurance?'],
+    ['cs_bluetooth','Help set up Bluetooth?'],
+    ['cs_howto','Explained how to use / drive vehicle?'],
+    ['cs_adblue','Explained AdBlue (if applicable)?'],
+    ['cs_gearbox','Explained manual / automatic gearbox?'],
+    ['cs_spare','Shown spare wheel (if applicable)?'],
+    ['cs_tools','Shown vehicle tools?'],
+  ];
+
+  var html = '';
+  html += '<div style="font-size:13px;font-weight:700;color:var(--navy,#001a4d);margin-bottom:10px">'+v.registration+' · '+v.make+' '+v.model+'</div>';
+
+  // Collection or delivery
+  html += row('Collection or Delivery?', '<select class="mf-input" id="cs_method" onchange="document.getElementById(\'cs_addr_wrap\').style.display=this.value===\'Delivery\'?\'block\':\'none\'"><option value="Collection">Collection</option><option value="Delivery">Delivery</option></select>');
+  html += '<div id="cs_addr_wrap" style="display:none">'+row('Delivery Address', '<textarea class="mf-textarea" id="cs_address" placeholder="Full delivery address..."></textarea>')+'</div>';
+
+  // Handover checklist
+  html += '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin:14px 0 8px">Handover Checklist</div>';
+  checklist.forEach(function(c){ html += row(c[1], yesno(c[0])); });
+  html += row('Vehicle fuel range / level', '<input class="mf-input" id="cs_fuel" placeholder="e.g. 25% / 180 miles">');
+
+  // Photos / video
+  html += '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin:14px 0 8px">Photos & Video</div>';
+  html += photo('cs_warn','Any warning lights — take image');
+  html += photo('cs_acc','Any accessories fitted — take image');
+  html += photo('cs_keys','Photo of the keys');
+  html += photo('cs_side1','Photo — Front');
+  html += photo('cs_side2','Photo — Rear');
+  html += photo('cs_side3','Photo — Driver side');
+  html += photo('cs_side4','Photo — Passenger side');
+  html += '<div class="mf-row" style="margin-bottom:10px"><label class="mf-label" style="display:block;margin-bottom:4px">Walkaround video (up to 60 sec)</label>'+
+    '<input type="file" accept="video/*" capture="environment" id="cs_video" style="font-size:13px"><div style="font-size:11px;color:var(--ink3);margin-top:3px">Recorded on the device; full upload is wired once Storage is enabled.</div></div>';
+
+  // Warranty dates
+  html += '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin:14px 0 8px">Warranty</div>';
+  html += row('3-month dealer warranty start date', '<input class="mf-input" type="date" id="cs_warr_start" value="'+new Date().toISOString().split('T')[0]+'">');
+  html += row('RAC warranty start date (if purchased)', '<input class="mf-input" type="date" id="cs_rac_start">');
+
+  // Signature + confirmation
+  html += row('Customer name', '<input class="mf-input" id="cs_custname" placeholder="Customer full name">');
+  html += row('Customer signature', '<canvas id="cs_sig" width="560" height="120" style="border:1px dashed var(--border);border-radius:8px;width:100%;touch-action:none;background:#fff"></canvas><button type="button" class="btn btn-ghost" style="margin-top:6px;font-size:12px" onclick="clearSaleSig()">Clear signature</button>');
+  html += row('Confirmation note', '<textarea class="mf-textarea" id="cs_confirm" placeholder="Information the customer is agreeing to...">Thank you for your purchase from Auto Capital.</textarea>');
+
+  document.getElementById('completeSaleBody').innerHTML = html;
+  document.getElementById('completeSaleModal').classList.add('open');
+  setTimeout(initSaleSig, 100);
+}
+
+var _saleSig=null,_saleSigDrawing=false;
+function initSaleSig(){
+  var c=document.getElementById('cs_sig'); if(!c)return; var ctx=c.getContext('2d'); ctx.strokeStyle='#001a4d'; ctx.lineWidth=2; ctx.lineCap='round';
+  function pos(e){ var r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)}; }
+  function start(e){ _saleSigDrawing=true; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); e.preventDefault(); }
+  function move(e){ if(!_saleSigDrawing)return; var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); e.preventDefault(); }
+  function end(){ _saleSigDrawing=false; }
+  c.onmousedown=start; c.onmousemove=move; c.onmouseup=end; c.onmouseleave=end;
+  c.ontouchstart=start; c.ontouchmove=move; c.ontouchend=end;
+  _saleSig=c;
+}
+function clearSaleSig(){ if(_saleSig){ _saleSig.getContext('2d').clearRect(0,0,_saleSig.width,_saleSig.height); } }
+
+function submitCompleteSale(){
+  if (!currentVehicle) return;
+  var get=function(id){ var el=document.getElementById(id); return el?el.value:''; };
+  var sale = {
+    reg: currentVehicle.registration,
+    stockNo: currentVehicle.stockNo,
+    vehicle: currentVehicle.make+' '+currentVehicle.model,
+    method: get('cs_method'),
+    deliveryAddress: get('cs_method')==='Delivery'?get('cs_address'):'',
+    checklist: {
+      breakdown:get('cs_breakdown'), breakdownSetup:get('cs_breakdown_setup'), roadtax:get('cs_roadtax'),
+      insurance:get('cs_insurance'), bluetooth:get('cs_bluetooth'), howto:get('cs_howto'),
+      adblue:get('cs_adblue'), gearbox:get('cs_gearbox'), spare:get('cs_spare'), tools:get('cs_tools')
+    },
+    fuel: get('cs_fuel'),
+    warrantyStart: get('cs_warr_start'),
+    racStart: get('cs_rac_start'),
+    customerName: get('cs_custname'),
+    confirmation: get('cs_confirm'),
+    signature: (_saleSig ? _saleSig.toDataURL() : ''),
+    completedBy: getCurrentUser().name,
+    completedAt: new Date().toISOString(),
+  };
+  // Persist on the workflow record and mark the vehicle Sold.
+  var wf = getWorkflow(currentVehicle.stockNo);
+  var sid = AC_WORKFLOW_STAGES[currentStageIdx].id;
+  wf[sid] = Object.assign({}, wf[sid], { completed:true, completedAt:sale.completedAt, completedBy:sale.completedBy, saleForm: sale });
+  saveWorkflow(currentVehicle.stockNo, wf);
+  currentVehicle.status='Sold'; currentVehicle.workflowStage='Sold'; currentVehicle.soldAt=sale.completedAt; currentVehicle.soldBy=sale.completedBy;
+  if (typeof saveVehicleFS==='function'){ try{ saveVehicleFS(currentVehicle,function(){}); }catch(e){} }
+  // Save the sale record to its own Firestore collection for the Sold section.
+  // Keyed by REGISTRATION (the unique id across all sections).
+  if (typeof FS!=='undefined' && FS){ try{ FS.collection('sales').doc(String(currentVehicle.registration)).set(sale); }catch(e){} }
+  writeAuditLog('complete', currentVehicle.registration, 'Sale completed — Customer Handover', currentVehicle.registration+' · '+sale.method+' · by '+sale.completedBy, sale.completedBy, 'normal');
+  closeModal('completeSaleModal');
+  showToast('Sale completed & handover saved ✓','success');
+  renderPipeline(); buildKPIs(); buildDeptStrip();
+}
+
+function notifySalesTeam() {
+  if (!currentVehicle) return;
+  const stage = AC_WORKFLOW_STAGES[currentStageIdx];
+  const wf = getWorkflow(currentVehicle.stockNo);
+  const sid = stage.id;
+  wf[sid] = {...wf[sid],...collectForm(),completed:true,completedAt:new Date().toISOString(),completedBy:getCurrentUser().name};
+  saveWorkflow(currentVehicle.stockNo, wf);
+  // Notify all sales staff
+  const salesPeople = AC_STAFF.filter(s=>s.dept==='Sales'||s.dept==='Management');
+  salesPeople.forEach(function(sp) {
+    sendNotification('handover', {
+      toName: sp.name,
+      reg: currentVehicle.registration,
+      vehicle: currentVehicle.make+' '+currentVehicle.model,
+      stage: 'Advertising Complete',
+      fromName: getCurrentUser().name,
+      note: 'Photos and advertising complete. Vehicle ready for Legal & Docs.',
+      priority: 'Normal',
+      link: 'https://www.capeye.co.uk/workflow.html?stock='+currentVehicle.stockNo,
+    });
+  });
+  writeAuditLog('handover', currentVehicle.registration, 'Advertising complete — Sales notified', currentVehicle.registration+' '+currentVehicle.make+' '+currentVehicle.model+' — photos done, ready for docs', getCurrentUser().name, 'normal');
+  showToast('Sales team notified — vehicle ready for Legal & Docs ✓', 'success');
+  if (currentStageIdx < AC_WORKFLOW_STAGES.length-1) { currentStageIdx++; loadVehicle(currentVehicle.stockNo); }
+  renderPipeline(); buildKPIs(); buildDeptStrip();
+}
+
+function renderStageDots(done) {
+  document.getElementById('stageLabels').innerHTML = AC_WORKFLOW_STAGES.map(s=>
+    `<div class="stage-label">${s.name}</div>`).join('');
+  document.getElementById('stageDots').innerHTML = AC_WORKFLOW_STAGES.map((s,i)=>{
+    // Match completion by the stage's real id, and highlight the stage the
+    // user is actually on (currentStageIdx) — not the one after it.
+    const isDone = done.includes(s.id), isCurrent = i===currentStageIdx;
+    return `<div class="stage-dot ${isDone?'completed':''} ${isCurrent?'current':''}"
+      style="background:${isDone?s.color:isCurrent?s.color:'var(--border)'};${isCurrent?'box-shadow:0 0 0 3px '+s.color+'44;':''}"
+      title="Stage ${s.id}: ${s.name}" onclick="jumpToStage(${i})"></div>`;
+  }).join('');
+}
+
+function jumpToStage(idx) { currentStageIdx=idx; const wf=getWorkflow(currentVehicle.stockNo); renderStageDots(Object.keys(wf).map(Number).filter(n=>wf[n]&&wf[n].completed)); showStageForm(idx); }
+function prevStage(){ if(currentStageIdx>0){currentStageIdx--;jumpToStage(currentStageIdx);} }
+function nextStage(){ if(currentStageIdx<AC_WORKFLOW_STAGES.length-1){currentStageIdx++;jumpToStage(currentStageIdx);} }
+
+/* ── SHOW STAGE FORM ── */
+function showStageForm(idx) {
+  const stage = AC_WORKFLOW_STAGES[idx];
+  document.getElementById('stageForm').style.display = 'block';
+  document.getElementById('formStageNum').textContent = 'STAGE '+(idx+1)+' OF '+AC_WORKFLOW_STAGES.length+' — '+stage.dept.toUpperCase();
+  document.getElementById('formStageName').textContent = ((typeof ceStageLabel==='function')?ceStageLabel(stage.name):stage.name)+(stage.optional?' (Optional)':'');
+  const wf   = getWorkflow(currentVehicle.stockNo);
+  const data = wf[stage.id]||{};
+  document.getElementById('stageFormBody').innerHTML = buildForm(stage, data);
+  initPhotoSlots();
+  loadSavedPhotos(data);
+  // Handover banner
+  const ho  = getHandover(currentVehicle.stockNo, stage.id);
+  const area = document.getElementById('handoverBannerArea');
+  if (ho && data.completed) {
+    area.innerHTML = `<div class="handover-banner"><i class="fas fa-check-circle"></i>
+      <span><strong>Stage complete</strong> · Handed to <strong>${ho.toName}</strong>
+      ${ho.note?`· <em>${ho.note}</em>`:''}</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--ink3)">${new Date(ho.ts).toLocaleString('en-GB')}</span>
+    </div>`;
+  } else { area.innerHTML=''; }
+
+  // Update complete button — direct outerHTML replacement, no cloning
+  const stageId = stage.id;
+  updateCompleteBtn(stageId);
+}
+
+/* ── FORM BUILDER ── */
+function buildForm(stage, ex) {
+  const v = k => ex[k]||'';
+  const ck = k => ex[k]?'checked':'';
+  const staffOpts = AC_STAFF.map(s=>`<option value="${s.name}" ${v('f_assignedTo')===s.name?'selected':''}>${s.name} (${s.role})</option>`).join('');
+  let f = '<div class="form-grid">';
+
+  if (stage.id===1) { // INTAKE
+    const todayDate = new Date().toISOString().split('T')[0];
+    const nowTime = new Date().toTimeString().slice(0,5);
+    // Any trained staff member can receive a vehicle (so if Stash is off, a
+    // relevant person can still take it in).
+    const intakeStaff = AC_STAFF.filter(s=>s.role!=='Test User'&&s.id!=='master');
+    f+=`
+    <div class="form-field full" style="grid-column:1/-1">
+      <div style="background:linear-gradient(135deg,#001a4d,#003DA5);border-radius:10px;padding:14px 18px;color:#fff;margin-bottom:4px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;opacity:.6;margin-bottom:6px">Vehicle Arrival</div>
+        <div style="font-size:13px;font-weight:600;opacity:.9">Complete this section when the vehicle physically arrives on site</div>
+      </div>
+    </div>
+    <div class="form-field"><div class="form-label">Date Arrived</div><input class="form-control" type="date" id="f_dateIn" value="${v('f_dateIn')||todayDate}"></div>
+    <div class="form-field"><div class="form-label">Time Arrived</div><input class="form-control" type="time" id="f_timeIn" value="${v('f_timeIn')||nowTime}"></div>
+    <div class="form-field"><div class="form-label">Received By</div><select class="form-control" id="f_receivedBy">${intakeStaff.map(s=>`<option ${v('f_receivedBy')===s.name?'selected':''}>${s.name}</option>`).join('')}</select></div>
+    <div class="form-field"><div class="form-label">Arrived From</div><input class="form-control" type="text" id="f_arrivedFrom" value="${v('f_arrivedFrom')}" placeholder="e.g. Auction, Private, Part Exchange..."></div>
+    <div class="form-field full"><div class="form-label">Condition on Arrival</div><textarea class="form-control" id="f_notes" rows="3" placeholder="General condition, mileage check, any issues noticed on arrival, fuel level...">${v('f_notes')}</textarea></div>
+    <div class="form-field"><div class="form-label">Keys Received</div><select class="form-control" id="f_keysReceived"><option value="1" ${v('f_keysReceived')==='1'?'selected':''}>1 Key</option><option value="2" ${v('f_keysReceived')==='2'?'selected':''}>2 Keys</option><option value="0" ${v('f_keysReceived')==='0'?'selected':''}>No Keys</option></select></div>
+    <div class="form-field"><div class="form-label">V5 Present?</div><select class="form-control" id="f_v5"><option value="yes" ${v('f_v5')==='yes'?'selected':''}>Yes</option><option value="no" ${v('f_v5')==='no'?'selected':''}>No</option><option value="applied" ${v('f_v5')==='applied'?'selected':''}>Applied For</option></select></div>
+    <div class="form-field full"><div class="form-label">Arrival Photo</div>
+      <div class="photo-grid" style="grid-template-columns:repeat(2,1fr);max-width:280px">
+        <div class="photo-slot" id="slot_s1_arrival">
+          <input type="file" id="s1_arrival" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder"><i class="fas fa-camera" style="color:var(--navy)"></i><span>Arrival</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-field full"><div class="form-label">Vehicle Photos (6-sided)</div>
+    <div class="form-field full"><div class="form-label">Vehicle Photos (tap to capture or upload)</div><div class="photo-grid"><div class="photo-slot" id="slot_s1_front">
+          <input type="file" id="s1_front" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--navy)"></i>
+            <span>Front</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s1_rear">
+          <input type="file" id="s1_rear" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--navy)"></i>
+            <span>Rear</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s1_offside">
+          <input type="file" id="s1_offside" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--navy)"></i>
+            <span>Offside</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s1_nearside">
+          <input type="file" id="s1_nearside" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--navy)"></i>
+            <span>Nearside</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s1_interior">
+          <input type="file" id="s1_interior" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--navy)"></i>
+            <span>Interior</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s1_dash">
+          <input type="file" id="s1_dash" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--navy)"></i>
+            <span>Dashboard</span>
+          </div>
+        </div></div></div>
+    <div class="form-field"><div class="form-label">Dent Repair Required?</div><select class="form-control" id="f_dentRepair"><option value="no">No</option><option value="yes">Yes — assign to Jay (Dentmaster)</option></select></div>`;
+
+  } else if (stage.id===2) { // BODYWORK
+    f+=`<div class="form-field full"><div class="form-label">Imperfections Found</div><textarea class="form-control" id="f_imperfections" rows="3" placeholder="Describe all bodywork issues, dents, scratches...">${v('f_imperfections')}</textarea></div>
+    <div class="form-field"><div class="form-label">Predicted Repair Cost (£)</div><input class="form-control" type="number" id="f_repairCost" placeholder="e.g. 450" value="${v('f_repairCost')}"></div>
+    <div class="form-field"><div class="form-label">Assigned To</div><select class="form-control" id="f_assignedTo">${AC_STAFF.filter(s=>s.dept==='Bodyshop'||s.dept==='Intake').map(s=>`<option>${s.name}</option>`).join('')}</select></div>
+    <div class="form-field full"><div class="form-label">Imperfection Photos (tap to capture or upload)</div><div class="photo-grid"><div class="photo-slot" id="slot_s2_p1">
+          <input type="file" id="s2_p1" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--amber)"></i>
+            <span>Photo 1</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s2_p2">
+          <input type="file" id="s2_p2" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--amber)"></i>
+            <span>Photo 2</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s2_p3">
+          <input type="file" id="s2_p3" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--amber)"></i>
+            <span>Photo 3</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s2_p4">
+          <input type="file" id="s2_p4" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--amber)"></i>
+            <span>Photo 4</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s2_p5">
+          <input type="file" id="s2_p5" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--amber)"></i>
+            <span>Photo 5</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s2_p6">
+          <input type="file" id="s2_p6" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:var(--amber)"></i>
+            <span>Photo 6</span>
+          </div>
+        </div></div></div>`;
+
+  } else if (stage.id===3) { // DENT REPAIR
+    f+=`<div class="form-field full"><div class="form-label" style="color:var(--amber)"><i class="fas fa-circle-info"></i> Optional stage — only required when triggered from Bodywork</div></div>
+    <div class="form-field full"><div class="form-label">Dents Identified</div><textarea class="form-control" id="f_dents" rows="3" placeholder="Describe each dent location and size...">${v('f_dents')}</textarea></div>
+    <div class="form-field"><div class="form-label">PDR Viable?</div><select class="form-control" id="f_pdr"><option>Yes — PDR viable</option><option>No — conventional repair needed</option><option>Partial</option></select></div>
+    <div class="form-field"><div class="form-label">Cost (£)</div><input class="form-control" type="number" id="f_dentCost" value="${v('f_dentCost')}" placeholder="e.g. 180"></div>`;
+
+  } else if (stage.id===4) { // MECHANICAL — AA CHECKLIST
+    // ── JOB CARD ──
+    const mechJobCard = ex.f_jobCard ? JSON.parse(ex.f_jobCard) : {};
+    const jobItems = ['Service','Oil & Filter Change','Tyre Replacement','Brake Pads / Discs','MOT Preparation','DPF Clean','Fault Code Diagnosis','Battery Replacement','Clutch','Gearbox','Suspension','Exhaust','Cooling System','Air Con Regas','Bodywork Repair','Electrical','Other (see notes)'];
+    f += `<div class="form-field full" style="grid-column:1/-1">
+      <div style="background:#001a4d;border-radius:10px;padding:16px 18px;margin-bottom:4px">
+        <div style="font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#aabbcc;margin-bottom:10px">📋 Mechanic Job Card — ${currentVehicle.registration}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">
+          ${jobItems.map(job => {
+            const jk = 'jc_'+job.replace(/[^a-z0-9]/gi,'_');
+            return '<label style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:6px;padding:7px 10px;cursor:pointer;color:#fff;font-size:12px;font-weight:500"><input type="checkbox" id="'+jk+'" '+(ex[jk]?'checked':'')+' style="width:14px;height:14px;accent-color:#C8102E"> '+job+'</label>';
+          }).join('')}
+        </div>
+        <div style="margin-top:10px"><div style="font-size:11px;font-weight:700;color:#aabbcc;margin-bottom:4px">PARTS STATUS</div>
+          <div style="display:flex;gap:8px">
+            <label style="display:flex;align-items:center;gap:6px;color:#fff;font-size:12px"><input type="radio" name="partsStatus" id="ps_available" value="available" ${(ex.f_partsStatus||'')==='available'?'checked':''} style="accent-color:#10b981"> Parts Available</label>
+            <label style="display:flex;align-items:center;gap:6px;color:#fff;font-size:12px"><input type="radio" name="partsStatus" id="ps_ordered" value="ordered" ${(ex.f_partsStatus||'')==='ordered'?'checked':''} style="accent-color:#f59e0b"> Parts On Order</label>
+            <label style="display:flex;align-items:center;gap:6px;color:#fff;font-size:12px"><input type="radio" name="partsStatus" id="ps_waiting" value="waiting" ${(ex.f_partsStatus||'')==='waiting'?'checked':''} style="accent-color:#C8102E"> Waiting for Parts</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-field"><div class="form-label">Assigned Mechanic</div><select class="form-control" id="f_mechanic">${AC_STAFF.filter(s=>s.dept==='Workshop').map(s=>`<option ${v('f_mechanic')===s.name?'selected':''}>${s.name}</option>`).join('')}</select></div>
+    <div class="form-field"><div class="form-label">Estimated Cost (£)</div><input class="form-control" type="number" id="f_cost" value="${v('f_cost')}"></div>
+    <div class="form-field"><div class="form-label">Door / Tailgate Style</div><input class="form-control" type="text" id="f_doorStyle" value="${v('f_doorStyle')}" placeholder="e.g. Twin Rear Doors, Sliding Side + Tailgate..."></div>
+    <div class="form-field"><div class="form-label">Windscreen</div><select class="form-control" id="f_windscreen"><option value="ok" ${v('f_windscreen')==='ok'?'selected':''}>✓ No Issues</option><option value="chip" ${v('f_windscreen')==='chip'?'selected':''}>⚠ Chip — Monitor</option><option value="crack" ${v('f_windscreen')==='crack'?'selected':''}>✗ Crack — Replace</option><option value="replaced" ${v('f_windscreen')==='replaced'?'selected':''}>Replaced</option></select></div>
+    <div class="form-field full"><div class="form-label">Tyre Tread Depth (mm)</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px">
+        ${[['f_tyreFR','Front Right'],['f_tyreFL','Front Left'],['f_tyreRR','Rear Right'],['f_tyreRL','Rear Left'],['f_tyreSpare','Spare']].map(([id,label])=>
+          '<div style="text-align:center"><div style="font-size:10px;font-weight:700;color:var(--ink3);margin-bottom:4px">'+label+'</div><input class="form-control" type="number" id="'+id+'" value="'+(ex[id]||'')+'" placeholder="mm" min="0" max="10" step="0.5" style="text-align:center;font-size:16px;font-weight:700"></div>'
+        ).join('')}
+      </div>
+      ${ex.mm_sixwheel ? '<div style="margin-top:8px"><div style="font-size:10px;font-weight:700;color:var(--red);margin-bottom:4px">6-WHEEL — TWIN REAR (mm)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+
+        [['mm_tread_rl_outer','RL Outer'],['mm_tread_rl_inner','RL Inner'],['mm_tread_rr_outer','RR Outer'],['mm_tread_rr_inner','RR Inner']].map(function(a){
+          return '<div style="text-align:center"><div style="font-size:10px;font-weight:700;color:var(--ink3);margin-bottom:4px">'+a[1]+'</div><input class="form-control" type="number" id="'+a[0]+'" value="'+(ex[a[0]]||'')+'" placeholder="mm" min="0" max="10" step="0.5" style="text-align:center;font-size:16px;font-weight:700"></div>';
+        }).join('')+'</div></div>' : ''}
+    </div>
+    <div class="form-field full"><div class="form-label">Fault Codes</div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start">
+        <textarea class="form-control" id="f_faultCodes" rows="2" placeholder="List any fault codes found e.g. P0401, U0100...">${v('f_faultCodes')}</textarea>
+        <div class="photo-slot" style="width:80px;height:70px;min-height:unset;border-radius:8px" id="slot_s4_fault">
+          <input type="file" id="s4_fault" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove">×</button>
+          <div class="photo-placeholder"><i class="fas fa-camera" style="color:var(--red);font-size:16px"></i><span style="font-size:9px">Scan</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-field full"><div class="form-label">MOT Advisory Items</div><textarea class="form-control" id="f_motAdvisory" rows="2" placeholder="List any MOT advisories...">${v('f_motAdvisory')}</textarea></div>
+    <div class="form-field full"><div class="form-label">Parts Required</div><textarea class="form-control" id="f_parts" rows="2" placeholder="List all parts needed with part numbers if known...">${v('f_parts')}</textarea></div>
+    <div class="form-field full"><div class="form-label">Overall Workshop Notes</div><textarea class="form-control" id="f_notes" rows="2">${v('f_notes')}</textarea></div>
+    </div>`;
+    // ── AA CHECKLIST with per-section notes ──
+    f += '<div style="margin-top:4px">';
+    Object.entries(AA_INSPECTION_CHECKLIST).forEach(([section, items]) => {
+      const secKey = 'sec_notes_'+section.replace(/[^a-z0-9]/gi,'_');
+      f += `<div class="checklist-section"><div class="cs-title">${section}</div>`;
+      items.forEach(item => {
+        const key = 'ci_'+item.replace(/[^a-z0-9]/gi,'_');
+        const val = ex[key]||'';
+        f += `<div class="ci-row"><span class="ci-label">${item}</span><div class="ci-btns">
+          <button class="ci-btn g${val==='g'?' active':''}" onclick="setCi(this,'g','${key}')">✓</button>
+          <button class="ci-btn a${val==='a'?' active':''}" onclick="setCi(this,'a','${key}')">⚠</button>
+          <button class="ci-btn r${val==='r'?' active':''}" onclick="setCi(this,'r','${key}')">✗</button>
+        </div></div>`;
+      });
+      f += `<div style="padding:8px 0 4px"><textarea class="form-control" id="${secKey}" rows="2" placeholder="Notes for ${section}..." style="font-size:12px">${ex[secKey]||''}</textarea></div>`;
+      f += '</div>';
+    });
+    f += '</div><div class="form-grid">';
+
+  } else if (stage.id===5) { // EXTERNAL WORK
+    f+=`<div class="form-field"><div class="form-label">External Supplier</div><input class="form-control" type="text" id="f_supplier" value="${v('f_supplier')}" placeholder="e.g. BPS Motors, BMW Main Dealer..."></div>
+    <div class="form-field"><div class="form-label">Reason for External Work</div><input class="form-control" type="text" id="f_extReason" value="${v('f_extReason')}" placeholder="e.g. DPF clean, gearbox repair..."></div>
+    <div class="form-field"><div class="form-label">Predicted Return Date</div><input class="form-control" type="date" id="f_returnPred" value="${v('f_returnPred')}"></div>
+    <div class="form-field"><div class="form-label">Confirmed Return Date</div><input class="form-control" type="date" id="f_returnConf" value="${v('f_returnConf')}"></div>
+    <div class="form-field full"><div class="form-label">Notes</div><textarea class="form-control" id="f_notes" rows="2">${v('f_notes')}</textarea></div>
+    <div class="form-field full"><div style="padding:10px;background:#fff3cd;border-radius:8px;font-size:12px;color:#856404"><i class="fas fa-info-circle"></i> <strong>Keith Hardy authorisation required</strong> for all off-site movements.</div></div>`;
+
+  } else if (stage.id===6) { // VALETING
+    f+=`<div class="form-field"><div class="form-label">Assigned Valeter</div><select class="form-control" id="f_valeter">${AC_STAFF.filter(s=>s.dept==='Valeting').map(s=>`<option ${v('f_valeter')===s.name?'selected':''}>${s.name}</option>`).join('')}</select></div>
+    <div class="form-field"><div class="form-label">All Valeting Complete?</div><select class="form-control" id="f_valetDone"><option value="no">In Progress</option><option value="yes">Yes — Complete</option></select></div>
+    <div class="form-field full"><div class="form-label">Before Photos (tap to capture or upload)</div><div class="photo-grid"><div class="photo-slot" id="slot_s6_b1">
+          <input type="file" id="s6_b1" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#f59e0b"></i>
+            <span>Before 1</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_b2">
+          <input type="file" id="s6_b2" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#f59e0b"></i>
+            <span>Before 2</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_b3">
+          <input type="file" id="s6_b3" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#f59e0b"></i>
+            <span>Before 3</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_b4">
+          <input type="file" id="s6_b4" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#f59e0b"></i>
+            <span>Before 4</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_b5">
+          <input type="file" id="s6_b5" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#f59e0b"></i>
+            <span>Before 5</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_b6">
+          <input type="file" id="s6_b6" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#f59e0b"></i>
+            <span>Before 6</span>
+          </div>
+        </div></div></div>
+    <div class="form-field full"><div class="form-label">After Photos (tap to capture or upload)</div><div class="photo-grid"><div class="photo-slot" id="slot_s6_a1">
+          <input type="file" id="s6_a1" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#10b981"></i>
+            <span>After 1</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_a2">
+          <input type="file" id="s6_a2" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#10b981"></i>
+            <span>After 2</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_a3">
+          <input type="file" id="s6_a3" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#10b981"></i>
+            <span>After 3</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_a4">
+          <input type="file" id="s6_a4" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#10b981"></i>
+            <span>After 4</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_a5">
+          <input type="file" id="s6_a5" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#10b981"></i>
+            <span>After 5</span>
+          </div>
+        </div>
+<div class="photo-slot" id="slot_s6_a6">
+          <input type="file" id="s6_a6" accept="image/*" capture="environment">
+          <img class="photo-preview" src="" alt="">
+          <button class="photo-clear" title="Remove photo">×</button>
+          <div class="photo-placeholder">
+            <i class="fas fa-camera" style="color:#10b981"></i>
+            <span>After 6</span>
+          </div>
+        </div></div></div>`;
+
+  } else if (stage.id===7) { // PREP FOR SALE (Advertising + Legal & Docs combined)
+    f+=`<div class="form-field"><div class="form-label">Assigned To</div><select class="form-control" id="f_assignedTo">${AC_STAFF.filter(s=>s.dept==='Advertising'||s.dept==='Sales').map(s=>`<option>${s.name}</option>`).join('')}</select></div>
+    <div class="form-field"><div class="form-label">Confirmed Live Online?</div><select class="form-control" id="f_confirmedLive"><option value="no">Pending</option><option value="yes">✓ Confirmed Live</option></select></div>
+    <div class="form-field full"><div class="form-label">Advertising Checklist</div>
+    ${[['f_turntable','Turntable Video ✓'],['f_walkaround','Walk-around Video ✓'],['f_images','Images ✓'],['f_touchups','Touch-ups ✓']].map(([id,label])=>`
+      <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer">
+        <input type="checkbox" id="${id}" ${ck(id)} style="width:16px;height:16px;accent-color:var(--red)">
+        <span style="font-size:13px;font-weight:500">${label}</span>
+      </label>`).join('')}
+    </div>
+    <div class="form-field full"><div class="form-label">Documents Checklist (Legal & Docs)</div>
+    ${[['doc_v5','V5 Logbook'],['doc_sh','Service History'],['doc_key','Spare Key'],['doc_mot','MOT Certificate'],['doc_hpi','HPI Clear']].map(([id,label])=>`
+      <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer">
+        <input type="checkbox" id="${id}" ${ck(id)} style="width:16px;height:16px;accent-color:var(--green)">
+        <span style="font-size:13px;font-weight:500">${label}</span>
+      </label>`).join('')}
+    </div>
+    <div style="font-size:12px;color:var(--ink3);padding:8px 10px;background:var(--blue-light,#eef3ff);border-radius:8px;margin-bottom:8px"><i class="fas fa-info-circle"></i> When both advertising and documents are complete, this vehicle becomes <b>Ready for Sale</b> and appears in Inventory and on the Dashboard.</div>
+    <div class="form-field full"><div class="form-label">Notes</div><textarea class="form-control" id="f_notes" rows="2">${v('f_notes')}</textarea></div>`;
+
+  } else if (stage.id===8) { // SOLD — tick + Complete Sale digital form
+    var canSell = (function(){ var u=getCurrentUser(); return u.dept==='Sales'||u.dept==='Management'||u.admin; })();
+    f+=`<div class="form-field full">
+      <div class="form-label">Sale Date</div>
+      <input class="form-control" type="date" id="f_saleDate" value="${v('f_saleDate')||new Date().toISOString().split('T')[0]}">
+    </div>
+    <div class="form-field full"><div class="form-label">Sold By</div>
+      <input class="form-control" type="text" id="f_soldBy" value="${v('f_soldBy')||getCurrentUser().name}" readonly style="background:var(--bg)"></div>
+    <div class="form-field full">
+      ${canSell
+        ? '<button type="button" class="btn btn-navy" style="width:100%;justify-content:center" onclick="openCompleteSale()"><i class="fas fa-file-signature"></i> Complete Sale — Customer Handover Form</button>'
+        : '<div style="font-size:12px;color:var(--ink3);padding:8px;background:var(--bg);border-radius:8px">The Complete Sale handover form is available to Sales and Management.</div>'}
+    </div>
+    <div class="form-field full"><div class="form-label">Sale Notes</div><textarea class="form-control" id="f_notes" rows="2">${v('f_notes')}</textarea></div>`;
+
+  } else {
+    f+=`<div class="form-field"><div class="form-label">Assigned To</div><select class="form-control" id="f_assignedTo"><option value="">— Select —</option>${staffOpts}</select></div>
+    <div class="form-field full"><div class="form-label">Notes</div><textarea class="form-control" id="f_notes" rows="3">${v('f_notes')}</textarea></div>`;
+  }
+  // Show any photos a technician uploaded from the app for this stage.
+  var _ph = [].concat(ex.photosBefore||[], ex.photosWork||[], ex.photosAfter||[]);
+  if (_ph.length){
+    var lbl = function(arr,name){ return (arr&&arr.length)?('<div style="font-size:11px;font-weight:700;color:var(--ink3);margin:6px 0 4px">'+name+'</div>'+arr.map(function(u){return '<img src="'+u+'" style="width:84px;height:84px;object-fit:cover;border-radius:6px;border:1px solid var(--border);margin:0 6px 6px 0;cursor:pointer" onclick="window.open(this.src)">';}).join('')):''; };
+    f += '<div class="form-field full"><div class="form-label">Photos from the team (app)</div>'+
+      lbl(ex.photosBefore,'Before')+lbl(ex.photosWork,'Work done')+lbl(ex.photosAfter,'After')+'</div>';
+  }
+  return f+'</div>';
+}
+
+function setCi(btn, state, key) {
+  const parent = btn.closest('.ci-btns');
+  parent.querySelectorAll('.ci-btn').forEach(b=>{ b.classList.remove('active'); });
+  btn.classList.add('active');
+  // store in a hidden input for collectForm
+  let hidden = document.getElementById('hidden_'+key);
+  if (!hidden) { hidden=document.createElement('input'); hidden.type='hidden'; hidden.id='hidden_'+key; hidden.name=key; btn.closest('.ci-row').appendChild(hidden); }
+  hidden.value = state;
+}
+
+/* ── COLLECT FORM DATA ── */
+function collectForm() {
+  const data = {};
+  // Also collect any dynamically added hidden inputs (e.g. setCi inputs)
+  document.querySelectorAll('#stageFormBody input[type="hidden"]').forEach(el => {
+    if (el.id && el.value) { const d={}; d[el.id]=el.value; Object.assign(window._ciCache=window._ciCache||{}, d); }
+  });
+  document.querySelectorAll('#stageFormBody [id^="f_"],[id^="doc_"],[id^="rfs_"],[id^="ci_"],[id^="hidden_"],[id^="td_"],[id^="ch_"],[id^="v_"],[id^="sec_notes_"],[id^="jc_"],[id^="ps_"]').forEach(el => {
+    if (el.type==='checkbox') data[el.id]=el.checked;
+    else if (el.tagName==='SELECT'&&el.multiple) data[el.id]=[...el.selectedOptions].map(o=>o.value);
+    else data[el.id]=el.value;
+  });
+  return data;
+}
+
+/* ── SAVE DRAFT ── */
+function saveDraft() {
+  if (!currentVehicle) return;
+  const wf = getWorkflow(currentVehicle.stockNo);
+  const stage = AC_WORKFLOW_STAGES[currentStageIdx];
+  const id = stage.id;
+  wf[id] = {...wf[id],...collectForm(),completed:false,draftBy:getCurrentUser().name,draftAt:new Date().toISOString()};
+  saveWorkflow(currentVehicle.stockNo, wf);
+  // Keep the draft under this person's name in their app until they complete it.
+  // A deterministic id means repeated saves update the SAME job (no duplicates),
+  // and completing the stage clears it.
+  if (typeof CE_JOBS !== 'undefined') {
+    try { CE_JOBS.upsert({
+      id: 'draft_' + currentVehicle.stockNo + '_' + id,
+      stockNo: currentVehicle.stockNo,
+      reg: currentVehicle.registration,
+      stageId: id,
+      stageName: stage.name,
+      title: stage.name + ' (draft) — ' + currentVehicle.registration,
+      note: 'Draft in progress — finish and complete this stage.',
+      workRequired: (typeof _collectWorkRequired==='function') ? _collectWorkRequired(wf, id) : '',
+      assignedTo: getCurrentUser().name,
+      assignedBy: getCurrentUser().name,
+      priority: 'Normal',
+      status: 'pending',
+      vehicle: currentVehicle.registration + ' ' + currentVehicle.make + ' ' + currentVehicle.model,
+      isDraft: true,
+      createdAt: Date.now(), assignedAt: Date.now()
+    }); } catch(e){}
+  }
+  showToast('Draft saved — it will stay in your app until completed','success');
+}
+
+/* ── HANDOVER MODAL ── */
+function openHandoverModal() {
+  if (!currentVehicle) { showToast('Select a vehicle first','error'); return; }
+  const stage = AC_WORKFLOW_STAGES[currentStageIdx];
+  const nextStage = AC_WORKFLOW_STAGES[currentStageIdx+1];
+  // Vehicle strip
+  document.getElementById('hoVehicleStrip').innerHTML =
+    `<div style="display:flex;align-items:center;gap:12px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-weight:700;background:#f5c518;color:#000;padding:2px 10px;border-radius:4px">${currentVehicle.registration}</span>
+      <div><div style="font-weight:700;font-size:13px">${currentVehicle.make} ${currentVehicle.model}</div>
+      <div style="font-size:11px;color:var(--ink3)">${stage.name} → ${nextStage?nextStage.name:'Final Stage'}</div></div>
+    </div>`;
+  // Populate handover target — any PERSON or any DEPARTMENT, all stages.
+  const hoSel = document.getElementById('hoTarget');
+  hoSel.innerHTML = '<option value="">— Select person or department —</option>';
+  // 1) Departments group (hand a job to a whole team)
+  const depts = (typeof AC_DEPARTMENTS !== 'undefined' && AC_DEPARTMENTS.length)
+    ? AC_DEPARTMENTS.map(d => (typeof d === 'string' ? d : d.name))
+    : Array.from(new Set(AC_STAFF.map(s => s.dept)));
+  const dgroup = document.createElement('optgroup');
+  dgroup.label = 'Departments';
+  depts.filter(Boolean).forEach(d => {
+    const o = document.createElement('option');
+    o.value = 'dept:' + d;              // "dept:" prefix marks a department target
+    o.textContent = d + ' (whole team)';
+    dgroup.appendChild(o);
+  });
+  hoSel.appendChild(dgroup);
+  // 2) People, grouped by department
+  depts.filter(Boolean).forEach(d => {
+    const people = AC_STAFF.filter(s => s.dept === d && s.role !== 'Test User' && s.id !== 'master');
+    if (!people.length) return;
+    const g = document.createElement('optgroup');
+    g.label = d;
+    people.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.name;
+      o.textContent = s.name + ' — ' + s.role;
+      g.appendChild(o);
+    });
+    hoSel.appendChild(g);
+  });
+  // History
+  const wf = getWorkflow(currentVehicle.stockNo);
+  const done = Object.keys(wf).map(Number).filter(n=>wf[n]&&wf[n].completed).sort((a,b)=>a-b);
+  document.getElementById('hoHistorySummary').innerHTML = done.length ?
+    '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-bottom:6px">Previous Stages</div>'+
+    done.map(sid=>{
+      const s=AC_WORKFLOW_STAGES.find(x=>x.id===sid); const ho=getHandover(currentVehicle.stockNo,sid);
+      return `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px">
+        <span style="background:${s?.color||'#888'}22;color:${s?.color||'#888'};font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px">S${sid}</span>
+        <span style="font-weight:600">${s?.name||'Stage '+sid}</span>
+        ${ho?`<span style="color:var(--ink3)">→ ${ho.toName}</span>`:''}
+        <span style="margin-left:auto;color:var(--ink3);font-size:10px">${ho?new Date(ho.ts).toLocaleDateString('en-GB'):''}</span>
+      </div>`;
+    }).join('') : '<div style="font-size:12px;color:var(--ink3);font-style:italic">No previous stages completed.</div>';
+  document.getElementById('handoverModal').classList.add('open');
+}
+
+
+// ── LOCAL AUDIT LOG (for audit.html) ─────────────────────────────
+function writeAuditLog(type, reg, title, desc, staff, priority) {
+  try {
+    var key = 'ac_audit_log';
+    var log = JSON.parse(localStorage.getItem(key) || '[]');
+    log.unshift({
+      type: type,
+      ts: Date.now(),
+      reg: reg || '',
+      title: title || '',
+      desc: desc || '',
+      staff: staff || getCurrentUser().name,
+      priority: priority || 'normal',
+    });
+    // Keep last 200 entries
+    localStorage.setItem(key, JSON.stringify(log.slice(0, 200)));
+  } catch(e) {}
+}
+// Gather the work the inspector flagged from completed stages, so the next
+// person's job card tells them exactly what to do on this vehicle.
+function _collectWorkRequired(wf, uptoStageId){
+  var out = [];
+  try {
+    // Intake condition notes
+    if (wf[1] && wf[1].f_notes) out.push('Intake notes: ' + wf[1].f_notes);
+    // Mechanical parts required / notes
+    if (wf[4]) {
+      if (wf[4].f_parts) out.push('Parts required: ' + wf[4].f_parts);
+      if (wf[4].f_notes) out.push('Workshop notes: ' + wf[4].f_notes);
+      // AA inspection items flagged as faults (value 'fault' / 'attention')
+      Object.keys(wf[4]).forEach(function(k){
+        if (/^aa_/.test(k) && (wf[4][k]==='fault' || wf[4][k]==='attention' || wf[4][k]==='no')) {
+          out.push('Check: ' + k.replace(/^aa_/,'').replace(/_/g,' '));
+        }
+      });
+    }
+    // Bodywork notes
+    if (wf[2] && wf[2].f_notes) out.push('Bodywork notes: ' + wf[2].f_notes);
+  } catch(e){}
+  return out.join('\n');
+}
+
+function confirmHandover() {
+  const rawTarget = document.getElementById('hoTarget').value;
+  const priority = document.getElementById('hoPriority').value;
+  const note = document.getElementById('hoNote').value.trim();
+  if (!rawTarget) { showToast('Select who to hand over to','error'); return; }
+  // Resolve a department target ("dept:Valeting") to a readable label.
+  const isDept = rawTarget.indexOf('dept:') === 0;
+  const toName = isDept ? (rawTarget.slice(5) + ' Team') : rawTarget;
+  const toDept = isDept ? rawTarget.slice(5) : '';
+  const stage = AC_WORKFLOW_STAGES[currentStageIdx];
+  window._lastHandoverStageId = stage.id;
+  const wf = getWorkflow(currentVehicle.stockNo);
+  const sid = stage.id;
+  wf[sid] = {...wf[sid],...collectForm(),completed:true,completedAt:new Date().toISOString()};
+  _clearDraftJob(currentVehicle.stockNo, sid);
+  if (sid < AC_WORKFLOW_STAGES.length) { if(!wf[sid+1])wf[sid+1]={}; wf[sid+1].startedAt=new Date().toISOString(); }
+  // Advance the vehicle's displayed stage to the next one (fixes pipeline/bar
+  // still showing the old stage after a handover).
+  var nextStageObj = AC_WORKFLOW_STAGES[currentStageIdx+1];
+  if (nextStageObj) {
+    currentVehicle.workflowStage = nextStageObj.name;
+    currentVehicle.stageStarted = new Date().toLocaleDateString('en-GB');
+    if (typeof saveVehicleFS==='function'){ try{ saveVehicleFS(currentVehicle,function(){}); }catch(e){} }
+  }
+  // Completing "Prep for Sale" (advertising + docs) auto-sets Ready for Sale.
+  if (stage.name === 'Prep for Sale') {
+    currentVehicle.readyForSale = true;
+    currentVehicle.advertised = true;
+    currentVehicle.status = 'Ready for Sale';
+    if (typeof saveVehicleFS === 'function') { try { saveVehicleFS(currentVehicle, function(){}); } catch(e){} }
+  }
+  saveWorkflow(currentVehicle.stockNo, wf);
+  saveHandover(currentVehicle.stockNo, sid, {toName, priority, note, fromStage:stage.name});
+  // Create a SHARED job so the assignee sees it live on their own login / phone.
+  if (typeof CE_JOBS !== 'undefined') {
+    // The job is for the DESTINATION stage (where it's handed TO), so the
+    // assignee's app opens THAT stage's checklist — e.g. hand to Valeting →
+    // the job is a Valeting job, not the stage just completed.
+    var destStage = nextStageObj || stage;
+    // Carry forward the work the inspector flagged, so the next person sees the
+    // required tasks on their job card.
+    var workRequired = _collectWorkRequired(wf, sid);
+    CE_JOBS.assignFromHandover({
+      stockNo: currentVehicle.stockNo,
+      reg: currentVehicle.registration,
+      stageId: destStage.id,
+      stageName: destStage.name,
+      assignedTo: toName,
+      assignedToDept: toDept,   // set when handed to a whole department
+      assignedBy: getCurrentUser().name,
+      note: note,
+      workRequired: workRequired,   // inspector's flagged tasks for this vehicle
+      priority: priority,
+      vehicle: currentVehicle.registration + ' ' + currentVehicle.make + ' ' + currentVehicle.model
+    });
+  }
+  logWorkflowEvent(currentVehicle.registration, 'HANDOVER', `Stage ${stage.name} complete → ${toName}. ${note}`, getCurrentUser().name);
+  writeAuditLog('handover', currentVehicle.registration, `Stage ${stage.name} complete → ${toName}`, `${currentVehicle.registration} ${currentVehicle.make} ${currentVehicle.model} · Note: ${note}`, getCurrentUser().name, priority.toLowerCase());
+  // Send notification to recipient
+  sendNotification('handover', {
+    toName:   toName,
+    reg:      currentVehicle.registration,
+    vehicle:  currentVehicle.make + ' ' + currentVehicle.model,
+    stage:    stage.name,
+    fromName: getCurrentUser().name,
+    note:     note,
+    priority: priority,
+    link:     'https://www.capeye.co.uk/workflow.html?stock=' + currentVehicle.stockNo,
+  });
+  closeModal('handoverModal');
+  showToast('Stage '+sid+' complete · Handed to '+toName, 'success');
+  if (currentStageIdx < AC_WORKFLOW_STAGES.length-1) { currentStageIdx++; loadVehicle(currentVehicle.stockNo); }
+  renderPipeline(); buildKPIs(); buildDeptStrip();
+}
+
+/* ── SKIP / SEND BACK ── */
+function toggleUrgent() {
+  if (!currentVehicle) return;
+  currentVehicle.urgent = !currentVehicle.urgent;
+  logWorkflowEvent(currentVehicle.registration, 'URGENT_TOGGLE', 'Urgent: '+currentVehicle.urgent, getCurrentUser().name);
+  if (currentVehicle.urgent) { writeAuditLog('urgent', currentVehicle.registration, 'Marked URGENT', `${currentVehicle.registration} ${currentVehicle.make} ${currentVehicle.model} flagged as urgent`, getCurrentUser().name, 'urgent'); }
+  if (currentVehicle.urgent) {
+    sendNotification('urgent', {
+      toName:   currentVehicle.workflowStage ? (AC_WORKFLOW_STAGES.find(s=>s.name===currentVehicle.workflowStage)||{}).assignedTo || 'Management' : 'Management',
+      reg:      currentVehicle.registration,
+      vehicle:  currentVehicle.make + ' ' + currentVehicle.model,
+      stage:    currentVehicle.workflowStage || '—',
+      fromName: getCurrentUser().name,
+      note:     'Vehicle marked as URGENT — please prioritise',
+      priority: 'Urgent',
+      link:     'https://www.capeye.co.uk/workflow.html?stock=' + currentVehicle.stockNo,
+    });
+  }
+  document.getElementById('urgentBtn').innerHTML = currentVehicle.urgent ? '<i class="fas fa-fire"></i> Remove Urgent' : '<i class="fas fa-fire"></i> Mark Urgent';
+  showToast(currentVehicle.registration+(currentVehicle.urgent?' marked URGENT':' urgent removed'), 'warning');
+}
+
+function openSkipModal() {
+  if (!currentVehicle) return;
+  const skipSel = document.getElementById('skipTarget');
+  skipSel.innerHTML = '';
+  // Allow skipping to any later stage (e.g. Intake straight to Valeting).
+  AC_WORKFLOW_STAGES.slice(currentStageIdx+1).forEach(s => {
+    const o=document.createElement('option'); o.value=s.id; o.textContent='Stage '+s.id+': '+s.name; skipSel.appendChild(o);
+  });
+  document.getElementById('skipReason').value='';
+  document.getElementById('skipModal').classList.add('open');
+}
+
+function confirmSkip() {
+  const targetId = parseInt(document.getElementById('skipTarget').value);
+  const reason = document.getElementById('skipReason').value.trim();
+  if (!reason) { showToast('Reason is required to skip a stage','error'); return; }
+  const targetIdx = AC_WORKFLOW_STAGES.findIndex(s=>s.id===targetId);
+  const wf = getWorkflow(currentVehicle.stockNo);
+  // Mark EVERY stage before the target as complete (so the target becomes
+  // the current stage). Stages the van hadn't reached yet are flagged skipped.
+  for (let i=0; i<targetIdx; i++) {
+    const st = AC_WORKFLOW_STAGES[i];
+    if (!wf[st.id] || !wf[st.id].completed) {
+      wf[st.id] = Object.assign({}, wf[st.id], {completed:true,skipped:(i>currentStageIdx),completedAt:new Date().toISOString(),skipReason:reason,completedBy:getCurrentUser().name});
+    }
+  }
+  // Start the target stage and update the vehicle's displayed stage.
+  if(!wf[AC_WORKFLOW_STAGES[targetIdx].id]) wf[AC_WORKFLOW_STAGES[targetIdx].id]={};
+  wf[AC_WORKFLOW_STAGES[targetIdx].id].startedAt = new Date().toISOString();
+  currentVehicle.workflowStage = AC_WORKFLOW_STAGES[targetIdx].name;
+  if (typeof saveVehicleFS==='function'){ try{ saveVehicleFS(currentVehicle,function(){}); }catch(e){} }
+  saveWorkflow(currentVehicle.stockNo, wf);
+  logWorkflowEvent(currentVehicle.registration, 'STAGE_SKIP', `Skipped to ${AC_WORKFLOW_STAGES[targetIdx].name}. Reason: ${reason}`, getCurrentUser().name);
+  writeAuditLog('skip', currentVehicle.registration, `Stage skipped → ${AC_WORKFLOW_STAGES[targetIdx].name}`, `${currentVehicle.registration} ${currentVehicle.make} ${currentVehicle.model} · Reason: ${reason}`, getCurrentUser().name, 'normal');
+  sendNotification('skip', {
+    toName:   AC_WORKFLOW_STAGES[targetIdx].assignedTo || 'Management',
+    reg:      currentVehicle.registration,
+    vehicle:  currentVehicle.make + ' ' + currentVehicle.model,
+    stage:    AC_WORKFLOW_STAGES[targetIdx].name,
+    fromName: getCurrentUser().name,
+    note:     'Stage skipped. Reason: ' + reason,
+    priority: 'Normal',
+    link:     'https://www.capeye.co.uk/workflow.html?stock=' + currentVehicle.stockNo,
+  });
+  closeModal('skipModal');
+  showToast('Skipped to '+AC_WORKFLOW_STAGES[targetIdx].name+' — logged in audit','warning');
+  currentStageIdx = targetIdx;
+  loadVehicle(currentVehicle.stockNo);
+}
+
+function openSendBackModal() {
+  if (!currentVehicle) return;
+  const sbSel = document.getElementById('sendBackTarget');
+  sbSel.innerHTML = '';
+  AC_WORKFLOW_STAGES.slice(0, currentStageIdx).forEach(s => {
+    const o=document.createElement('option'); o.value=s.id; o.textContent='Stage '+s.id+': '+s.name; sbSel.appendChild(o);
+  });
+  document.getElementById('sendBackReason').value='';
+  document.getElementById('sendBackModal').classList.add('open');
+}
+
+function confirmSendBack() {
+  const targetId = parseInt(document.getElementById('sendBackTarget').value);
+  const reason = document.getElementById('sendBackReason').value.trim();
+  if (!reason) { showToast('Reason is required to send back','error'); return; }
+  const targetIdx = AC_WORKFLOW_STAGES.findIndex(s=>s.id===targetId);
+  const wf = getWorkflow(currentVehicle.stockNo);
+  // Un-complete the stages being sent back through
+  for (let i=targetIdx; i<=currentStageIdx; i++) {
+    if (wf[AC_WORKFLOW_STAGES[i].id]) wf[AC_WORKFLOW_STAGES[i].id].completed = false;
+  }
+  wf[targetId] = {...(wf[targetId]||{}), completed:false, startedAt:new Date().toISOString()};
+  saveWorkflow(currentVehicle.stockNo, wf);
+  logWorkflowEvent(currentVehicle.registration, 'SEND_BACK', `Sent back to ${AC_WORKFLOW_STAGES[targetIdx].name}. Reason: ${reason}`, getCurrentUser().name);
+  writeAuditLog('sendback', currentVehicle.registration, `Sent back → ${AC_WORKFLOW_STAGES[targetIdx].name}`, `${currentVehicle.registration} ${currentVehicle.make} ${currentVehicle.model} · Reason: ${reason}`, getCurrentUser().name, 'normal');
+  sendNotification('sendback', {
+    toName:   AC_WORKFLOW_STAGES[targetIdx].assignedTo || 'Management',
+    reg:      currentVehicle.registration,
+    vehicle:  currentVehicle.make + ' ' + currentVehicle.model,
+    stage:    AC_WORKFLOW_STAGES[targetIdx].name,
+    fromName: getCurrentUser().name,
+    note:     'Vehicle sent back. Reason: ' + reason,
+    priority: 'Normal',
+    link:     'https://www.capeye.co.uk/workflow.html?stock=' + currentVehicle.stockNo,
+  });
+  closeModal('sendBackModal');
+  showToast('Sent back to '+AC_WORKFLOW_STAGES[targetIdx].name,'warning');
+  currentStageIdx = targetIdx;
+  loadVehicle(currentVehicle.stockNo);
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ── PIPELINE TABLE ── */
+function renderPipeline() {
+  const search = (document.getElementById('pipeSearch').value||'').toLowerCase();
+  const fStageEl = document.getElementById('pipeStageFilter');
+  const fStage = fStageEl ? fStageEl.value : '';
+  const base = (typeof ceLiveVehicles==='function') ? ceLiveVehicles() : vehicles;
+  const rows = base.filter(v => {
+    if (search && ![v.stockNo,v.registration,v.make,v.model].some(f=>f&&f.toLowerCase().includes(search))) return false;
+    if (fStage && v.workflowStage!==fStage) return false;
+    // V2: department tab filter (CE_ACTIVE_DEPT; '' = all)
+    if (CE_ACTIVE_DEPT && ceVehicleDept(v)!==CE_ACTIVE_DEPT) return false;
+    return true;
+  });
+  document.getElementById('pipe-count').textContent = rows.length+' vehicles';
+  document.getElementById('pipelineBody').innerHTML = rows.map(v => {
+    const dept = ceVehicleDept(v);
+    const color = ceDeptColor(dept);
+    const days = getDaysInStage(v.stageStarted);
+    const daysCls = days<=1?'#d1fae5':days<=3?'#fef3c7':'#fee2e2';
+    const daysText = days<=1?'#065f46':days<=3?'#92400e':'#991b1b';
+    // V2: one reg + a department dropdown to move it (manual move, desktop).
+    var opts = AC_DEPT_FLOW.map(function(dp){
+      return '<option value="'+dp.key+'"'+(dp.key===dept?' selected':'')+'>'+dp.label+'</option>';
+    }).join('');
+    // allow moving to the terminal states too
+    opts += '<option value="'+AC_DEPT_STATES.READY+'"'+(dept===AC_DEPT_STATES.READY?' selected':'')+'>Ready for Sale</option>';
+    opts += '<option value="'+AC_DEPT_STATES.OFFSITE+'"'+(dept===AC_DEPT_STATES.OFFSITE?' selected':'')+'>Off-site</option>';
+    opts += '<option value="'+AC_DEPT_STATES.SOLD+'"'+(dept===AC_DEPT_STATES.SOLD?' selected':'')+'>Sold</option>';
+    return `<tr>
+      <td style="font-weight:700;color:var(--navy)">${v.stockNo}</td>
+      <td><span style="font-family:'IBM Plex Mono',monospace;font-weight:700;background:#f5c518;color:#000;padding:1px 7px;border-radius:3px;font-size:12px">${v.registration}</span>${v.urgent?'<span class="urgent-badge" style="margin-left:4px">URGENT</span>':''}</td>
+      <td>${v.make} ${v.model}</td>
+      <td style="color:var(--ink3)">${v.location||'—'}</td>
+      <td>${v.price?formatGBP(v.price):'<span style="color:var(--ink3)">—</span>'}</td>
+      <td><span class="stage-pill" style="background:${color}22;color:${color}">${ceDeptLabel(dept)}</span></td>
+      <td><select class="dept-move-sel" data-stock="${v.stockNo}" onchange="moveVehicleDept('${v.stockNo}',this.value)" onclick="event.stopPropagation()" style="font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:6px;max-width:130px">${opts}</select></td>
+      <td><span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:${daysCls};color:${daysText}">${days}d</span></td>
+      <td><button class="btn btn-ghost" style="padding:4px 12px;font-size:11px" onclick="loadVehicle('${v.stockNo}');window.scrollTo({top:0,behavior:'smooth'})">Open →</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--ink3);padding:20px">No vehicles found</td></tr>';
+}
+
+// V2: manual department move (desktop). Writes department + a workflowStage
+// that maps back onto the stage engine so the rest of the app stays coherent,
+// logs it to the audit trail, and persists to Firestore via the resilient
+// write queue. This is the "manual move" Ibrahim asked for.
+function moveVehicleDept(stockNo, destDept){
+  var v = (typeof ceLiveVehicles==='function' ? ceLiveVehicles() : vehicles)
+            .find(function(x){ return x.stockNo===stockNo; });
+  if (!v) return;
+  var fromDept = ceVehicleDept(v);
+  if (fromDept===destDept){ renderPipeline(); return; }
+  var user = (typeof getCurrentUser==='function') ? (getCurrentUser().name||'Someone') : 'Someone';
+  // Map the destination department back to a representative workflowStage so
+  // the stage-based screens still work. Terminal states set status directly.
+  v.department = destDept;
+  if (destDept===AC_DEPT_STATES.SOLD)       { v.status='Sold'; v.workflowStage='Sold'; }
+  else if (destDept===AC_DEPT_STATES.READY) { v.status='In Stock'; v.workflowStage='Ready for Sale'; v.offsite=false; }
+  else if (destDept===AC_DEPT_STATES.OFFSITE){ v.offsite=true; }
+  else {
+    v.offsite=false;
+    var rep = (typeof ceDeptToStage==='function') ? ceDeptToStage(destDept) : null;
+    if (rep) v.workflowStage = rep;
+  }
+  v.stageStarted = new Date().toISOString();
+  // Persist the whole vehicle doc (saveVehicleFS keys by registration and the
+  // v2_ wrapper routes it to v2_vehicles — live data stays untouched).
+  if (typeof saveVehicleFS==='function'){ try{ saveVehicleFS(v, function(){}); }catch(e){ console.warn('[CapEye] move write failed', e); } }
+  // Audit trail — shows in the Today view and audit log.
+  if (typeof writeAuditLog==='function'){
+    try {
+      writeAuditLog('moved', v.registration,
+        'Moved '+ceDeptLabel(fromDept)+' → '+ceDeptLabel(destDept),
+        v.registration+' '+(v.make||'')+' '+(v.model||'')+' moved by '+user,
+        user, 'normal');
+    } catch(e){}
+  }
+  buildDeptStrip();
+  renderPipeline();
+}
+
+
+/* ── PHOTO UPLOAD HANDLER ── */
+function initPhotoSlots() {
+  document.querySelectorAll('.photo-slot input[type=file]').forEach(function(input) {
+    input.addEventListener('change', function() {
+      var file = this.files[0];
+      if (!file) return;
+      var slot = this.closest('.photo-slot');
+      var preview = slot.querySelector('img.photo-preview');
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var dataUrl = e.target.result;
+        preview.src = dataUrl;
+        slot.classList.add('has-photo');
+        var key = input.id;
+        if (currentVehicle) {
+          // Try to upload to Firebase Storage, fall back to base64
+          if (typeof uploadPhotoFS === 'function') {
+            uploadPhotoFS(currentVehicle.stockNo, key, dataUrl, function(url) {
+              var wf = getWorkflow(currentVehicle.stockNo);
+              var sid = AC_WORKFLOW_STAGES[currentStageIdx].id;
+              if (!wf[sid]) wf[sid] = {};
+              wf[sid][key] = url;
+              saveWorkflow(currentVehicle.stockNo, wf);
+            });
+          } else {
+            var wf = getWorkflow(currentVehicle.stockNo);
+            var sid = AC_WORKFLOW_STAGES[currentStageIdx].id;
+            if (!wf[sid]) wf[sid] = {};
+            wf[sid][key] = dataUrl;
+            saveWorkflow(currentVehicle.stockNo, wf);
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+  document.querySelectorAll('.photo-clear').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault(); e.stopPropagation();
+      var slot = this.closest('.photo-slot');
+      var preview = slot.querySelector('img.photo-preview');
+      var input = slot.querySelector('input[type=file]');
+      preview.src = '';
+      slot.classList.remove('has-photo');
+      input.value = '';
+      var key = input.id;
+      if (currentVehicle) {
+        var wf = getWorkflow(currentVehicle.stockNo);
+        var sid = AC_WORKFLOW_STAGES[currentStageIdx].id;
+        if (wf[sid]) { delete wf[sid][key]; saveWorkflow(currentVehicle.stockNo, wf); }
+      }
+    });
+  });
+}
+
+function loadSavedPhotos(stageData) {
+  document.querySelectorAll('.photo-slot input[type=file]').forEach(function(input) {
+    var key = input.id;
+    if (stageData && stageData[key]) {
+      var slot = input.closest('.photo-slot');
+      var preview = slot.querySelector('img.photo-preview');
+      preview.src = stageData[key];
+      slot.classList.add('has-photo');
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  // Warn if a job write doesn't reach the server (so a handover that didn't
+  // sync is obvious instead of silently local-only).
+  try { if (typeof CE_JOBS!=='undefined' && CE_JOBS.onWrite) CE_JOBS.onWrite(function(ok, code){
+    if (!ok) showToast('⚠ Job saved locally but did NOT sync to server ('+(code||'error')+'). Check connection.', 'error');
+  }); } catch(e){}
+  // Resolve live Firestore data into cache FIRST, then render, then go live.
+  CE_LIVE.bootstrap(vehicles).then(function() {
+    init();
+    // Re-paint everything whenever any user changes a vehicle or workflow.
+    CE_LIVE.attachListeners(vehicles, function() {
+      _wfApplyLiveStages();   // refresh live stages before repainting
+      buildKPIs();
+      buildDeptStrip();
+      buildMyQueue();
+      renderPipeline();
+      // If a vehicle is open, refresh its stage view too
+      if (currentVehicle) {
+        var wf = getWorkflow(currentVehicle.stockNo);
+        var done = Object.keys(wf).map(Number).filter(function(n){ return wf[n] && wf[n].completed; });
+        renderStageDots(done);
+      }
+    });
+  });
+});
+</script>
+<script>
+// Last import badge
+(function(){
+  try {
+    var ts = Math.max(
+      parseInt(localStorage.getItem('ce_last_import_stock')||'0'),
+      parseInt(localStorage.getItem('ce_last_import_etrack')||'0')
+    );
+    var el = document.getElementById('lastImportBadge');
+    if (!el) return;
+    if (!ts) { el.textContent = 'No import yet'; return; }
+    var ago = Math.floor((Date.now()-ts)/3600000);
+    el.textContent = ago < 1 ? 'Imported < 1hr ago' : ago < 24 ? 'Imported '+ago+'hr ago' : 'Imported '+Math.floor(ago/24)+'d ago';
+    el.className = 'nav-import ' + (ago < 24 ? 'fresh' : 'stale');
+  } catch(e) {}
+})();
+</script>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-hdr">
+    <span class="notif-title"><i class="fas fa-bell"></i> Notifications</span>
+    <button onclick="markAllRead();renderNotifPanel()" style="background:none;border:none;font-size:11px;color:var(--ink3);cursor:pointer;font-family:inherit;font-weight:600">Mark all read</button>
+    <button onclick="closeNotifPanel()" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--ink3);padding:2px 6px">&times;</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+<script>
+// ── NAV BELL ──────────────────────────────────────────────────────
+function updateBell() {
+  var count = getUnreadCount();
+  var badge = document.getElementById('bellBadge');
+  if (!badge) return;
+  if (count > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = count > 9 ? '9+' : count;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function openNotifPanel() {
+  document.getElementById('notifPanel').classList.add('open');
+  document.getElementById('notifOverlay').classList.add('open');
+  renderNotifPanel();
+  markAllRead();
+  setTimeout(updateBell, 300);
+}
+
+function closeNotifPanel() {
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('notifOverlay').classList.remove('open');
+}
+
+function renderNotifPanel() {
+  var notifs = getMyNotifications();
+  var list = document.getElementById('notifList');
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty"><i class="fas fa-bell-slash"></i>No notifications yet</div>';
+    return;
+  }
+  list.innerHTML = notifs.slice(0, 30).map(function(n) {
+    var ago = timeAgo(n.ts);
+    var typeLabel = { handover:'Handover', urgent:'Urgent', skip:'Skipped', sendback:'Sent Back', fault:'Fault' }[n.type] || n.type;
+    return '<div class="notif-item' + (n.read ? '' : ' unread') + '" onclick="window.location.href=\'' + (n.link||'workflow.html') + '\'">' +
+      '<div class="notif-item-hdr">' +
+      '<span class="notif-reg">' + n.reg + '</span>' +
+      '<span class="notif-type ' + n.type + '">' + typeLabel + '</span>' +
+      '</div>' +
+      '<div class="notif-body">' + n.vehicle + ' — ' + n.stage + (n.fromName ? ' · from ' + n.fromName : '') + '</div>' +
+      (n.note ? '<div class="notif-meta">"' + n.note.slice(0,60) + (n.note.length>60?'…':'') + '"</div>' : '') +
+      '<div class="notif-meta">' + ago + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function timeAgo(ts) {
+  var diff = Math.floor((Date.now() - ts) / 1000);
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'hr ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+
+// Poll for new notifications every 60s
+setInterval(updateBell, 60000);
+document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
+</script>
+<script src="mobile-menu.js?v=V2-Dec11a"></script>
+  <script src="ace-widget.js?v=V2-Dec11a"></script>
+<script src="v2-test-banner.js"></script>
+</body>
+</html>
