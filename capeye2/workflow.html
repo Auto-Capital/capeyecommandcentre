@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye V2-Dec11a — Workflow</title>
+<title>CapEye V2-Dec15a — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec11a"></script>
-<script src="ac-data.js?v=V2-Dec11a"></script>
-<script src="firebase-init.js?v=V2-Dec11a"></script>
-<script src="jobs-sync.js?v=V2-Dec11a"></script>
-<script src="live-sync.js?v=V2-Dec11a"></script>
+<script src="firebase-config.js?v=V2-Dec15a"></script>
+<script src="ac-data.js?v=V2-Dec15a"></script>
+<script src="firebase-init.js?v=V2-Dec15a"></script>
+<script src="jobs-sync.js?v=V2-Dec15a"></script>
+<script src="live-sync.js?v=V2-Dec15a"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec11a"></script>
-<script src="notifications-sync.js?v=V2-Dec11a"></script>
+<script src="notifications.js?v=V2-Dec15a"></script>
+<script src="notifications-sync.js?v=V2-Dec15a"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -237,6 +237,9 @@ html,/* NAV */
 
 
 /* ── PHOTO UPLOAD GRID ── */
+/* V2: images are captured on the APP only, never the desktop workflow page.
+   Hide every photo capture control here (Ibrahim). */
+.photo-grid,.photo-slot{display:none!important}
 .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
 .photo-slot{position:relative;aspect-ratio:4/3;border:2px dashed var(--border);border-radius:10px;overflow:hidden;background:#fafbfc;cursor:pointer;transition:border-color .15s}
 .photo-slot:hover{border-color:var(--navy)}
@@ -379,7 +382,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec11a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec15a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -404,6 +407,7 @@ input, select, textarea {
     <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
     <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
     <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="daily-report.html"><i class="fas fa-clipboard-list"></i> Daily Report</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
     <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
@@ -474,6 +478,7 @@ input, select, textarea {
       <div><div class="vi-label">Location</div><div class="vi-val" id="viLocation">—</div></div>
       <div><div class="vi-label">Status</div><div class="vi-val" id="viStatus">—</div></div>
       <div><div class="vi-label">Price</div><div class="vi-val" id="viPrice">—</div></div>
+      <div style="display:flex;align-items:center"><button class="btn btn-ghost" onclick="openWfEdit()" style="font-size:12px;padding:6px 12px"><i class="fas fa-pen"></i> Edit vehicle</button></div>
     </div>
     <div class="stage-prog-wrap">
       <div class="stage-labels" id="stageLabels"></div>
@@ -1089,15 +1094,20 @@ function notifySalesTeam() {
 }
 
 function renderStageDots(done) {
-  document.getElementById('stageLabels').innerHTML = AC_WORKFLOW_STAGES.map(s=>
-    `<div class="stage-label">${s.name}</div>`).join('');
-  document.getElementById('stageDots').innerHTML = AC_WORKFLOW_STAGES.map((s,i)=>{
-    // Match completion by the stage's real id, and highlight the stage the
-    // user is actually on (currentStageIdx) — not the one after it.
-    const isDone = done.includes(s.id), isCurrent = i===currentStageIdx;
-    return `<div class="stage-dot ${isDone?'completed':''} ${isCurrent?'current':''}"
-      style="background:${isDone?s.color:isCurrent?s.color:'var(--border)'};${isCurrent?'box-shadow:0 0 0 3px '+s.color+'44;':''}"
-      title="Stage ${s.id}: ${s.name}" onclick="jumpToStage(${i})"></div>`;
+  // V2: show the 6 DEPARTMENTS as the progress bar (Ibrahim), not the 11 stages.
+  // The department of the vehicle's current stage is highlighted; departments
+  // earlier in the flow than the current one are marked done.
+  var curStage = AC_WORKFLOW_STAGES[currentStageIdx];
+  var curDept = curStage ? (typeof ceStageToDept==='function'?ceStageToDept(curStage.name):'Intake') : 'Intake';
+  var curOrder = (typeof ceDeptOrder==='function') ? ceDeptOrder(curDept) : 99;
+  var labelEl=document.getElementById('stageLabels'), dotEl=document.getElementById('stageDots');
+  if (labelEl) labelEl.innerHTML = AC_DEPT_FLOW.map(function(d){ return '<div class="stage-label">'+d.label+'</div>'; }).join('');
+  if (dotEl) dotEl.innerHTML = AC_DEPT_FLOW.map(function(d){
+    var isCurrent = (d.key===curDept);
+    var isDone = (d.order < curOrder);
+    return '<div class="stage-dot '+(isDone?'completed':'')+' '+(isCurrent?'current':'')+'" '+
+      'style="background:'+((isDone||isCurrent)?d.color:'var(--border)')+';'+(isCurrent?'box-shadow:0 0 0 3px '+d.color+'44;':'')+'" '+
+      'title="'+d.label+'"></div>';
   }).join('');
 }
 
@@ -1109,7 +1119,9 @@ function nextStage(){ if(currentStageIdx<AC_WORKFLOW_STAGES.length-1){currentSta
 function showStageForm(idx) {
   const stage = AC_WORKFLOW_STAGES[idx];
   document.getElementById('stageForm').style.display = 'block';
-  document.getElementById('formStageNum').textContent = 'STAGE '+(idx+1)+' OF '+AC_WORKFLOW_STAGES.length+' — '+stage.dept.toUpperCase();
+  var _dp = (typeof ceStageToDept==='function') ? ceStageToDept(stage.name) : stage.dept;
+  var _dpLbl = (typeof ceDeptLabel==='function') ? ceDeptLabel(_dp) : _dp;
+  document.getElementById('formStageNum').textContent = String(_dpLbl).toUpperCase()+' DEPARTMENT';
   document.getElementById('formStageName').textContent = ((typeof ceStageLabel==='function')?ceStageLabel(stage.name):stage.name)+(stage.optional?' (Optional)':'');
   const wf   = getWorkflow(currentVehicle.stockNo);
   const data = wf[stage.id]||{};
@@ -2144,9 +2156,77 @@ function timeAgo(ts) {
 // Poll for new notifications every 60s
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
+// ── V2: Edit vehicle directly from the Workflow page (Ibrahim) ──────────
+function openWfEdit(){
+  if(!currentVehicle){ if(typeof showToast==='function') showToast('Open a vehicle first','warning'); return; }
+  var v=currentVehicle;
+  var curDept=(typeof ceVehicleDept==='function')?ceVehicleDept(v):(v.department||'Intake');
+  var opts=(typeof AC_DEPT_FLOW!=='undefined'?AC_DEPT_FLOW.map(function(d){return d.key;}):['Intake','PDI','Workshop','Valeting','Advertising','Sales'])
+    .concat([AC_DEPT_STATES.READY,AC_DEPT_STATES.OFFSITE,AC_DEPT_STATES.SOLD]);
+  document.getElementById('wfe-head').textContent=v.registration+' · '+(v.make||'')+' '+(v.model||'');
+  document.getElementById('wfe-dept').innerHTML=opts.map(function(s){return '<option'+(s===curDept?' selected':'')+'>'+s+'</option>';}).join('');
+  var loc=document.getElementById('wfe-loc');
+  loc.value=''; if(v.location && !loc.querySelector('option[value="'+v.location+'"]')){var o=document.createElement('option');o.value=v.location;o.textContent=v.location;loc.appendChild(o);} loc.value=v.location||'';
+  // staff
+  var people=[]; try{ if(typeof AC_DEPT_FLOW!=='undefined')AC_DEPT_FLOW.forEach(function(d){(d.people||[]).forEach(function(p){if(people.indexOf(p)<0)people.push(p);});});}catch(e){}
+  try{ if(typeof AC_STAFF!=='undefined')AC_STAFF.forEach(function(s){var n=s.name||s;if(n&&people.indexOf(n)<0)people.push(n);});}catch(e){}
+  people.sort();
+  document.getElementById('wfe-staff').innerHTML='<option value="">— Unassigned —</option>'+people.map(function(p){return '<option'+(p===v.assignedTo?' selected':'')+'>'+p+'</option>';}).join('');
+  document.getElementById('wfe-price').value=v.price||'';
+  document.getElementById('wfeModal').style.display='flex';
+}
+function closeWfEdit(){ document.getElementById('wfeModal').style.display='none'; }
+function saveWfEdit(){
+  if(!currentVehicle) return;
+  var v=currentVehicle;
+  var dept=document.getElementById('wfe-dept').value;
+  var location=document.getElementById('wfe-loc').value;
+  var assignedTo=document.getElementById('wfe-staff').value;
+  var price=parseFloat(document.getElementById('wfe-price').value)||0;
+  var by=(typeof getCurrentUser==='function')?(getCurrentUser().name||'Someone'):'Someone';
+  var fromDept=(typeof ceVehicleDept==='function')?ceVehicleDept(v):(v.department||'Intake');
+  // reuse the move logic for the department part
+  v.location=location; v.assignedTo=assignedTo; v.price=price;
+  if(dept!==fromDept && typeof moveVehicleDept==='function'){ moveVehicleDept(v.stockNo, dept); }
+  else {
+    v.department=dept;
+    if(typeof saveVehicleFS==='function'){ try{ saveVehicleFS(v,function(){}); }catch(e){} }
+  }
+  // persist the non-department fields too
+  if(typeof saveVehicleFS==='function'){ try{ saveVehicleFS(v,function(){}); }catch(e){} }
+  try{ if(typeof writeAuditLog==='function') writeAuditLog('edit', v.registration, 'Edited on workflow', v.registration+' → '+dept+(assignedTo?(' · '+assignedTo):''), by, 'normal'); }catch(e){}
+  closeWfEdit();
+  loadVehicle(v.stockNo);
+  buildDeptStrip(); renderPipeline();
+}
 </script>
-<script src="mobile-menu.js?v=V2-Dec11a"></script>
-  <script src="ace-widget.js?v=V2-Dec11a"></script>
+<!-- V2 Edit Vehicle modal (Workflow) -->
+<div id="wfeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:400;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px">
+  <div style="background:#fff;border-radius:14px;max-width:460px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:16px;font-weight:800"><i class="fas fa-pen" style="color:var(--navy)"></i> Edit — <span id="wfe-head"></span></div>
+      <button onclick="closeWfEdit()" style="background:none;border:none;font-size:20px;color:var(--ink3);cursor:pointer">&times;</button>
+    </div>
+    <div style="padding:20px">
+      <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:10px 0 4px">Department</label>
+      <select id="wfe-dept" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box"></select>
+      <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:12px 0 4px">Location</label>
+      <select id="wfe-loc" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box">
+        <option value="">— Select —</option><option>Showroom</option><option>Bodywork</option><option>MOT Station</option><option>Back Yard</option>
+      </select>
+      <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:12px 0 4px">Assigned to (staff)</label>
+      <select id="wfe-staff" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box"></select>
+      <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:12px 0 4px">Price (£)</label>
+      <input id="wfe-price" type="number" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box" placeholder="e.g. 10999">
+    </div>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end">
+      <button onclick="closeWfEdit()" style="background:#f1f3f7;border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">Cancel</button>
+      <button onclick="saveWfEdit()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+<script src="mobile-menu.js?v=V2-Dec15a"></script>
+  <script src="ace-widget.js?v=V2-Dec15a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>

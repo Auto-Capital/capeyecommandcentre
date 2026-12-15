@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye V2-Dec11a — External Jobs</title>
+<title>CapEye V2-Dec15a — External Jobs</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,10 +14,10 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec11a"></script>
-<script src="ac-data.js?v=V2-Dec11a"></script>
-<script src="firebase-init.js?v=V2-Dec11a"></script>
-<script src="jobs-sync.js?v=V2-Dec11a"></script>
+<script src="firebase-config.js?v=V2-Dec15a"></script>
+<script src="ac-data.js?v=V2-Dec15a"></script>
+<script src="firebase-init.js?v=V2-Dec15a"></script>
+<script src="jobs-sync.js?v=V2-Dec15a"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -34,8 +34,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec11a"></script>
-<script src="notifications-sync.js?v=V2-Dec11a"></script>
+<script src="notifications.js?v=V2-Dec15a"></script>
+<script src="notifications-sync.js?v=V2-Dec15a"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -272,7 +272,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec11a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec15a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -296,6 +296,7 @@ input, select, textarea {
     <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
     <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
     <a class="nav-link active" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="daily-report.html"><i class="fas fa-clipboard-list"></i> Daily Report</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
     <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
@@ -371,8 +372,16 @@ input, select, textarea {
       <label class="xj-label">Driver (who's taking it)</label>
       <select id="xjDriver" class="xj-input"></select>
 
-      <label class="xj-label">Expected back (optional)</label>
-      <input type="date" id="xjDue" class="xj-input">
+      <div style="display:flex;gap:12px">
+        <div style="flex:1">
+          <label class="xj-label">Date going out</label>
+          <input type="date" id="xjOut" class="xj-input">
+        </div>
+        <div style="flex:1">
+          <label class="xj-label">Expected back</label>
+          <input type="date" id="xjDue" class="xj-input">
+        </div>
+      </div>
 
       <div id="xjErr" style="color:#C8102E;font-size:12px;margin:6px 0;display:none"></div>
     </div>
@@ -451,6 +460,8 @@ function openNewJob(){
   document.getElementById('xjLocation').value = '';
   document.getElementById('xjReason').value = '';
   document.getElementById('xjDue').value = '';
+  // Default "date going out" to today so planning is quick.
+  try { document.getElementById('xjOut').value = new Date().toISOString().slice(0,10); } catch(e){}
   document.getElementById('xjErr').style.display='none';
   // Populate reg datalist from live stock
   try {
@@ -472,6 +483,7 @@ function saveJob(){
   var reason = (document.getElementById('xjReason').value||'').trim();
   var driver = document.getElementById('xjDriver').value;
   var due = document.getElementById('xjDue').value;
+  var outDate = document.getElementById('xjOut').value;
   var err = document.getElementById('xjErr');
   if (!reg || !loc || !driver){ err.textContent='Reg, location and driver are all required.'; err.style.display='block'; return; }
   var me = getCurrentUser().name;
@@ -487,6 +499,7 @@ function saveJob(){
     requester: me,             // ...AND on whoever raised it
     status: 'open',
     startedAt: new Date().toISOString(),
+    outDate: outDate || new Date().toISOString().slice(0,10),   // planned date out
     dueDate: due || '',
     returnedAt: '',
     returnedBy: ''
@@ -591,6 +604,7 @@ function renderJobs(){
       '</div>'+
       '<div class="xj-meta" style="margin-top:8px"><i class="fas fa-location-dot" style="color:#3b82f6"></i> '+j.location+(j.reason?(' — '+j.reason):'')+'</div>'+
       '<div class="xj-meta" style="margin-top:4px"><i class="fas fa-user"></i> Driver: <b>'+j.driver+'</b> &nbsp;·&nbsp; <i class="fas fa-flag"></i> Raised by: <b>'+j.requester+'</b></div>'+
+      (j.outDate?'<div class="xj-meta" style="margin-top:4px"><i class="fas fa-calendar-day"></i> Going out: <b>'+new Date(j.outDate).toLocaleDateString('en-GB')+'</b></div>':'')+
       '<div class="xj-meta" style="margin-top:4px"><i class="fas fa-clock"></i> '+days+'</div>'+
     '</div>';
   }).join('');
@@ -710,7 +724,7 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=V2-Dec11a"></script>
+<script src="mobile-menu.js?v=V2-Dec15a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>

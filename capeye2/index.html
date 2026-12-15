@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEYE V2-Dec11a — Dashboard</title>
+<title>CapEYE V2-Dec15a — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -30,11 +30,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec11a"></script>
-<script src="ac-data.js?v=V2-Dec11a"></script>
-<script src="firebase-init.js?v=V2-Dec11a"></script>
-<script src="jobs-sync.js?v=V2-Dec11a"></script>
-<script src="live-sync.js?v=V2-Dec11a"></script>
+<script src="firebase-config.js?v=V2-Dec15a"></script>
+<script src="ac-data.js?v=V2-Dec15a"></script>
+<script src="firebase-init.js?v=V2-Dec15a"></script>
+<script src="jobs-sync.js?v=V2-Dec15a"></script>
+<script src="live-sync.js?v=V2-Dec15a"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -47,8 +47,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec11a"></script>
-<script src="notifications-sync.js?v=V2-Dec11a"></script>
+<script src="notifications.js?v=V2-Dec15a"></script>
+<script src="notifications-sync.js?v=V2-Dec15a"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -113,7 +113,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   /* Van photo behind the text, with a dark scrim on top so text stays legible */
   background:
     linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
-    url('banner-vans.png?v=V2-Dec11a');
+    url('banner-vans.png?v=V2-Dec15a');
   background-size:cover;
   background-position:center 35%;
   background-repeat:no-repeat;
@@ -262,7 +262,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec11a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec15a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -292,6 +292,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
     <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
     <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
     <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="daily-report.html"><i class="fas fa-clipboard-list"></i> Daily Report</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
     <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
@@ -884,10 +885,8 @@ function closeSaleEmail(){ document.getElementById('saleEmailModal').classList.r
 // Dashboard list of vehicles that have finished Prep for Sale.
 function buildReadyForSale() {
   var el = document.getElementById('rfs-list'); if (!el) return;
-  var list = getLiveVehicles().filter(function(v){
-    try { var wf = JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
-      return !!(wf[7] && wf[7].completed) && !(wf[8] && wf[8].completed); } catch(e){ return false; }
-  });
+  // V2: use the SAME department definition as the KPI tab so the count agrees.
+  var list = getLiveVehicles().filter(function(v){ return ceVehicleDept(v)===AC_DEPT_STATES.READY; });
   var cnt = document.getElementById('rfs-count'); if (cnt) cnt.textContent = list.length + ' vehicle' + (list.length===1?'':'s');
   if (!list.length) { el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--ink3);font-size:13px"><i class="fas fa-circle-check" style="font-size:22px;opacity:.2;display:block;margin-bottom:8px"></i>No vehicles ready for sale yet</div>'; return; }
   el.innerHTML = list.map(function(v){
@@ -962,11 +961,13 @@ function buildKPIs() {
   ];
   // The 6 departments in flow order.
   AC_DEPT_FLOW.forEach(function(d){
-    tabs.push({v:inDept(d.key), l:d.label, c:d.color, link:'workflow.html?dept='+encodeURIComponent(d.key)});
+    // Sales department tab reads "Sales Documents" on the dashboard (Ibrahim).
+    var lbl = (d.key==='Sales') ? 'Sales Documents' : d.label;
+    tabs.push({v:inDept(d.key), l:lbl, c:d.color, link:'inventory.html?dept='+encodeURIComponent(d.key)});
   });
   tabs.push({v:ready,   l:'Ready for Sale', c:'#0891b2', link:'inventory.html?filter=ready'});
   tabs.push({v:sold,    l:'Sold',           c:'#64748b', link:'inventory.html?filter=sold'});
-  tabs.push({v:offsite, l:'Off-site',       c:'#d97706', link:'workflow.html?dept=Off-site'});
+  tabs.push({v:offsite, l:'Off-site',       c:'#d97706', link:'inventory.html?dept='+encodeURIComponent(AC_DEPT_STATES.OFFSITE)});
   tabs.push({v:motAlert,l:'MOT Alert',      c:'#dc2626', link:'inventory.html?filter=mot'});
 
   var row = document.getElementById('kpi-row');
@@ -1089,40 +1090,27 @@ function buildAgeChart() {
 // Each location bucket carries a plain-English explanation shown on hover
 // (both on the pie slice and the legend row). "Reserved" is driven off status
 // rather than a physical location — a van due in stock but not here yet.
+// V2: four physical locations only (Ibrahim) — Showroom, Bodywork, MOT Station,
+// Back Yard. Stanmore 1 & 2 dropped. "Other" catches anything not yet set.
 var CE_LOCATION_BUCKETS = [
-  { key:'Reserved',        color:'#0ea5e9', match:null,
-    why:'Reserved — a vehicle due into stock but not physically here yet.' },
-  { key:'Stanmore Retail', color:'#003DA5', match:/stanmore retail|retail/i,
-    why:'Our main Stanmore retail site where ready vehicles are displayed.' },
-  { key:'Stanmore 2',      color:'#2563eb', match:/stanmore 2|stanmore two/i,
-    why:'The second Stanmore site — overflow and additional stock.' },
-  { key:'PDI / Prep',      color:'#f59e0b', match:/pdi|prep/i,
-    why:'Pre-delivery inspection & prep — being made ready for sale.' },
-  { key:'Workshop',        color:'#6d3cff', match:/workshop|bay/i,
-    why:'In the workshop for mechanical work, service or MOT.' },
-  { key:'Bodywork',        color:'#f97316', match:/bodywork|bodyshop|paint|dent/i,
-    why:'Having bodywork, paint or dent repairs done.' },
-  { key:'Valeting',        color:'#0d9488', match:/valet/i,
-    why:'Being cleaned and valeted before going on sale.' },
-  { key:'Main Yard',       color:'#64748b', match:/yard|main yard/i,
-    why:'Parked in the yard — on site but not yet allocated.' },
-  { key:'Showroom',        color:'#C8102E', match:/showroom/i,
+  { key:'Showroom',    color:'#C8102E', match:/showroom|retail|display/i,
     why:'On display in the showroom.' },
-  { key:'External',        color:'#b45309', match:/external|off.?site|bps|garage/i,
-    why:'Off-site at an external supplier or garage for specialist work.' },
-  { key:'MOT Centre',      color:'#16a34a', match:/mot/i,
-    why:'At the MOT centre being tested.' },
-  { key:'Other',           color:'#94a3b8', match:/.*/,
+  { key:'Bodywork',    color:'#f97316', match:/bodywork|bodyshop|paint|dent/i,
+    why:'Having bodywork, paint or dent repairs done.' },
+  { key:'MOT Station', color:'#16a34a', match:/mot/i,
+    why:'At the MOT station being tested.' },
+  { key:'Back Yard',   color:'#64748b', match:/back ?yard|yard/i,
+    why:'Parked in the back yard — on site, awaiting its next step.' },
+  { key:'Other',       color:'#94a3b8', match:/.*/,
     why:'Location not recorded or not matching a known site.' }
 ];
 function _ceLocBucket(v){
-  var status=(v.status||'')+'' , loc=(v.location||'')+'';
-  if (/reserved/i.test(status) || /reserved/i.test(loc)) return 'Reserved';
-  for (var i=1;i<CE_LOCATION_BUCKETS.length;i++){
+  var loc=(v.location||'')+'';
+  for (var i=0;i<CE_LOCATION_BUCKETS.length;i++){
     var b=CE_LOCATION_BUCKETS[i];
     if (b.match && b.match.source!=='.*' && b.match.test(loc)) return b.key;
   }
-  return loc.trim()? 'Other' : 'Other';
+  return 'Other';
 }
 function buildLocationChart(){
   var el=document.getElementById('location-chart'); if(!el) return;
@@ -1362,7 +1350,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=V2-Dec11a"></script>
+<script src="mobile-menu.js?v=V2-Dec15a"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1419,7 +1407,7 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=V2-Dec11a"></script>
+  <script src="ace-widget.js?v=V2-Dec15a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>

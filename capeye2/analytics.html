@@ -9,20 +9,20 @@
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CapEye V2-Dec11a — Analytics</title>
+<title>CapEye V2-Dec15a — Analytics</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script src="chart-lib.js?v=V2-Dec11a"></script>
+<script src="chart-lib.js?v=V2-Dec15a"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./ac-data.js?v=V2-Dec11a"></script>
-<script src="firebase-init.js?v=V2-Dec11a"></script>
-<script src="live-sync.js?v=V2-Dec11a"></script>
-<script src="jobs-sync.js?v=V2-Dec11a"></script>
+<script src="./ac-data.js?v=V2-Dec15a"></script>
+<script src="firebase-init.js?v=V2-Dec15a"></script>
+<script src="live-sync.js?v=V2-Dec15a"></script>
+<script src="jobs-sync.js?v=V2-Dec15a"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -39,8 +39,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec11a"></script>
-<script src="notifications-sync.js?v=V2-Dec11a"></script>
+<script src="notifications.js?v=V2-Dec15a"></script>
+<script src="notifications-sync.js?v=V2-Dec15a"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -330,7 +330,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec11a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec15a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -355,6 +355,7 @@ input, select, textarea {
     <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
     <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
     <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="daily-report.html"><i class="fas fa-clipboard-list"></i> Daily Report</a>
     <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
     <a class="nav-link active" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
@@ -396,7 +397,6 @@ input, select, textarea {
   <div class="kpi-row">
     <div class="kpi" style="--kc:var(--blue);cursor:pointer" onclick="location.href='inventory.html'"><i class="fas fa-car bi"></i><div class="kpi-label">Total Stock</div><div class="kpi-val" id="kTotal">—</div><div class="kpi-sub" id="kTotalSub">—</div></div>
     <div class="kpi" style="--kc:var(--green);cursor:pointer" onclick="location.href='inventory.html?status=In%20Stock'"><i class="fas fa-check-circle bi"></i><div class="kpi-label">In Stock</div><div class="kpi-val" id="kIn">—</div><div class="kpi-sub">Ready to sell</div></div>
-    <div class="kpi" style="--kc:var(--red);cursor:pointer" onclick="location.href='inventory.html'"><i class="fas fa-pound-sign bi"></i><div class="kpi-label">Total Value</div><div class="kpi-val" id="kVal">—</div><div class="kpi-sub" id="kAvgSub">Avg per vehicle</div></div>
     <div class="kpi" style="--kc:var(--orange);cursor:pointer" onclick="location.href='inventory.html'"><i class="fas fa-hourglass-half bi"></i><div class="kpi-label">Avg Days Stock</div><div class="kpi-val" id="kAvgDays">—</div><div class="kpi-sub" id="kMaxDays">Max —</div></div>
     <div class="kpi" style="--kc:var(--gold);cursor:pointer" onclick="location.href='alerts.html'"><i class="fas fa-calendar bi"></i><div class="kpi-label">MOT Alerts</div><div class="kpi-val" id="kMot">—</div><div class="kpi-sub">Expiring 60 days</div></div>
   </div>
@@ -408,7 +408,7 @@ input, select, textarea {
       <div class="card-body"><div class="ch-md"><canvas id="cAge"></canvas></div></div></div>
     <div class="card"><div class="card-hdr"><span class="card-title"><i class="fas fa-list-ol"></i> Oldest Stock — Vehicles by Days In</span></div>
       <div style="overflow-x:auto;max-height:280px;overflow-y:auto">
-        <table class="ac-table"><thead><tr><th>Reg</th><th>Make / Model</th><th>Days In</th><th>Stage</th><th>Price</th></tr></thead>
+        <table class="ac-table"><thead><tr><th>Reg</th><th>Make / Model</th><th>Days In</th><th>Department</th></tr></thead>
         <tbody id="oldestBody"></tbody></table>
       </div>
     </div>
@@ -437,28 +437,14 @@ input, select, textarea {
   <div class="sec"><i class="fas fa-car" style="color:var(--blue)"></i> Make Analysis</div>
   <div class="g2">
     <div class="card"><div class="card-hdr"><span class="card-title"><i class="fas fa-chart-bar"></i> Top Makes by Volume</span></div><div class="card-body"><div class="ch-md"><canvas id="cMakes"></canvas></div></div></div>
-    <div class="card"><div class="card-hdr"><span class="card-title"><i class="fas fa-pound-sign"></i> Top Makes by Total Value</span></div><div class="card-body"><div class="ch-md"><canvas id="cMakeVal"></canvas></div></div></div>
-  </div>
-
-  <!-- PRICE + MILEAGE -->
-  <div class="sec"><i class="fas fa-filter" style="color:var(--blue)"></i> Price & Mileage Distribution</div>
-  <div class="g2">
-    <div class="card"><div class="card-hdr"><span class="card-title"><i class="fas fa-chart-area"></i> Stock by Price Band</span></div><div class="card-body"><div class="ch-md"><canvas id="cPrice"></canvas></div></div></div>
     <div class="card"><div class="card-hdr"><span class="card-title"><i class="fas fa-tachometer-alt"></i> Stock by Mileage Band</span></div><div class="card-body"><div class="ch-md"><canvas id="cMile"></canvas></div></div></div>
   </div>
 
   <!-- MOT TABLE -->
   <div class="sec"><i class="fas fa-exclamation-circle" style="color:var(--red)"></i> MOT Expiry — Next 60 Days</div>
   <div class="card">
-    <table class="ac-table"><thead><tr><th>Reg</th><th>Make / Model</th><th>MOT Date</th><th>Days Left</th><th>Location</th><th>Stage</th><th>Price</th></tr></thead>
+    <table class="ac-table"><thead><tr><th>Reg</th><th>Make / Model</th><th>MOT Date</th><th>Days Left</th><th>Location</th><th>Department</th></tr></thead>
     <tbody id="motBody"></tbody></table>
-  </div>
-
-  <!-- NO PRICE -->
-  <div class="sec"><i class="fas fa-tag" style="color:var(--orange)"></i> Vehicles Without a Price</div>
-  <div class="card">
-    <table class="ac-table"><thead><tr><th>Reg</th><th>Make / Model</th><th>Status</th><th>Stage</th><th>Days In Stock</th><th>Location</th><th>Fuel</th></tr></thead>
-    <tbody id="noPriceBody"></tbody></table>
   </div>
 </div>
 
@@ -498,14 +484,12 @@ function buildAll(){
 
   // Total Stock = live vehicles excluding sold (matches dashboard "active + reserved")
   document.getElementById("kTotal").textContent=(SC.total - SC.sold);
-  document.getElementById("kTotalSub").textContent=priced.length+" priced";
+  var _kts=document.getElementById("kTotalSub"); if(_kts) _kts.textContent=V.length+" vehicles";
   document.getElementById("kIn").textContent=SC.inStock;
-  document.getElementById("kVal").textContent="£"+Math.round(tv/1000)+"k";
-  document.getElementById("kAvgSub").textContent=priced.length?"Avg "+fgbp(tv/priced.length):"—";
   document.getElementById("kAvgDays").textContent=avgDays+"d";
   document.getElementById("kMaxDays").textContent="Oldest: "+maxDays+"d";
   document.getElementById("kMot").textContent=motSoon.length;
-  document.getElementById("dataLine").textContent=V.length+" vehicles · £"+Math.round(tv/1000)+"k total value · Avg "+avgDays+" days in stock";
+  document.getElementById("dataLine").textContent=V.length+" vehicles · Avg "+avgDays+" days in stock";
 
   // STOCK AGE distribution
   const ageBands=["0–14d","15–30d","31–60d","61–90d","90d+"];
@@ -515,7 +499,7 @@ function buildAll(){
 
   // OLDEST stock table
   const oldest=V.filter(x=>x.daysInStock>0).sort((a,b)=>b.daysInStock-a.daysInStock).slice(0,15);
-  document.getElementById("oldestBody").innerHTML=oldest.map(x=>`<tr style="cursor:pointer" onclick="location.href='vehicle-overview.html?reg=${encodeURIComponent(x.registration)}'"><td><span class=rp>${x.registration}</span></td><td><strong>${x.make}</strong> ${x.model}</td><td><strong style="color:${dc(x.daysInStock)}">${x.daysInStock}d</strong></td><td><span class="badge b-blue" style="font-size:10px">${x.workflowStage}</span></td><td>${fgbp(x.price)}</td></tr>`).join("");
+  document.getElementById("oldestBody").innerHTML=oldest.map(x=>{var _dp=(typeof ceVehicleDept==='function')?ceVehicleDept(x):(x.workflowStage||'');return `<tr style="cursor:pointer" onclick="location.href='vehicle-overview.html?reg=${encodeURIComponent(x.registration)}'"><td><span class=rp>${x.registration}</span></td><td><strong>${x.make}</strong> ${x.model}</td><td><strong style="color:${dc(x.daysInStock)}">${x.daysInStock}d</strong></td><td><span class="badge b-blue" style="font-size:10px">${_dp}</span></td></tr>`;}).join("");
 
   // DEPT dwell time
   const deptMap={};V.forEach(x=>{const d=x.workflowDept||"Unknown";if(!deptMap[d])deptMap[d]=[];deptMap[d].push(x.daysInStage||0);});
@@ -564,15 +548,7 @@ function buildAll(){
   const tm=Object.entries(mc).sort((a,b)=>b[1]-a[1]).slice(0,10);
   bar("cMakes",tm.map(m=>m[0]),tm.map(m=>m[1]),BLUE);
 
-  const mv={};V.forEach(x=>{if(x.make&&x.price>0)mv[x.make]=(mv[x.make]||0)+x.price;});
-  const tv2=Object.entries(mv).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  bar("cMakeVal",tv2.map(m=>m[0]),tv2.map(m=>m[1]),RED,{scales:{x:{ticks:{color:"#7a8fa6",font:{size:11}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:"#7a8fa6",callback:v=>"£"+Math.round(v/1000)+"k"},grid:{color:"rgba(200,16,46,.05)"}}}});
-
-  // PRICE BANDS
-  const pb=["<£5k","£5-10k","£10-15k","£15-20k","£20-25k","£25k+"];
-  const pbc=[0,0,0,0,0,0];
-  V.filter(x=>x.price>0).forEach(x=>{const p=x.price;if(p<5000)pbc[0]++;else if(p<10000)pbc[1]++;else if(p<15000)pbc[2]++;else if(p<20000)pbc[3]++;else if(p<25000)pbc[4]++;else pbc[5]++;});
-  bar("cPrice",pb,pbc,[GREEN,GREEN,GOLD,GOLD,ORANGE,RED]);
+  // (V2: price/value charts removed — prices are no longer tracked.)
 
   // MILEAGE
   const mb=["0-10k","10-30k","30-50k","50-75k","75-100k","100k+"];
@@ -584,13 +560,9 @@ function buildAll(){
   const ml=V.filter(x=>{const d=motDays(x.mot);return d!==null&&d<=60;}).map(x=>({...x,days:motDays(x.mot)})).sort((a,b)=>a.days-b.days);
   document.getElementById("motBody").innerHTML=ml.map(x=>{
     const [col,lbl]=x.days<0?[RED,"EXPIRED"]:x.days<30?[ORANGE,x.days+"d"]:[GOLD,x.days+"d"];
-    return `<tr style="cursor:pointer" onclick="location.href='vehicle-overview.html?reg=${encodeURIComponent(x.registration||'')}'"><td><span class=rp>${x.registration||"—"}</span></td><td><strong>${x.make||""}</strong> ${x.model||""}</td><td>${x.mot||"—"}</td><td><strong style="color:${col}">${lbl}</strong></td><td>${x.location||"—"}</td><td><span class="badge b-blue" style="font-size:10px">${x.workflowStage||"—"}</span></td><td>${fgbp(x.price)}</td></tr>`;
-  }).join("")||"<tr><td colspan=7 style='text-align:center;padding:24px;color:var(--muted)'>No MOT alerts in next 60 days</td></tr>";
-
-  // NO PRICE TABLE
-  document.getElementById("noPriceBody").innerHTML=noPrice.slice(0,30).map(x=>
-    `<tr style="cursor:pointer" onclick="location.href='vehicle-overview.html?reg=${encodeURIComponent(x.registration||'')}'"><td><span class=rp>${x.registration||"—"}</span></td><td><strong>${x.make||""}</strong> ${x.model||""}</td><td><span class="badge b-blue" style="font-size:10px">${x.status||"—"}</span></td><td><span class="badge b-grey" style="font-size:10px">${x.workflowStage||"—"}</span></td><td style="color:${dc(x.daysInStock)};font-weight:600">${x.daysInStock||"—"}d</td><td>${x.location||"—"}</td><td>${x.fuel||"—"}</td></tr>`
-  ).join("")||"<tr><td colspan=7 style='text-align:center;padding:24px;color:var(--muted)'>All vehicles priced</td></tr>";
+    var _dp=(typeof ceVehicleDept==='function')?ceVehicleDept(x):(x.workflowStage||'—');
+    return `<tr style="cursor:pointer" onclick="location.href='vehicle-overview.html?reg=${encodeURIComponent(x.registration||'')}'"><td><span class=rp>${x.registration||"—"}</span></td><td><strong>${x.make||""}</strong> ${x.model||""}</td><td>${x.mot||"—"}</td><td><strong style="color:${col}">${lbl}</strong></td><td>${x.location||"—"}</td><td><span class="badge b-blue" style="font-size:10px">${_dp}</span></td></tr>`;
+  }).join("")||"<tr><td colspan=6 style='text-align:center;padding:24px;color:var(--muted)'>No MOT alerts in next 60 days</td></tr>";
 }
 buildAll();
 </script>
@@ -708,8 +680,8 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=V2-Dec11a"></script>
-  <script src="ace-widget.js?v=V2-Dec11a"></script>
+<script src="mobile-menu.js?v=V2-Dec15a"></script>
+  <script src="ace-widget.js?v=V2-Dec15a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>

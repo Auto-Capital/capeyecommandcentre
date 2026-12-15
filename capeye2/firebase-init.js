@@ -7,6 +7,16 @@
 
 var _firebaseApp, DB, AUTH, STORE, FS;
 
+// V2 one-time stock reset — clear any cached vehicle additions from an earlier
+// V2 load so CapEYE stock genuinely starts at 0 for manual entry. Runs once per
+// browser (guarded by a flag) so it never wipes vehicles Ibrahim adds later.
+try {
+  if (localStorage.getItem('ce_v2_stock_reset') !== 'Dec15a') {
+    localStorage.removeItem('ce_vehicle_additions');
+    localStorage.setItem('ce_v2_stock_reset', 'Dec15a');
+  }
+} catch(e){}
+
 // IMPORTANT: each Firebase service is initialised INDEPENDENTLY and guarded.
 // The staff app does NOT load the Realtime Database SDK, so firebase.database()
 // throws there — previously that crashed the whole init and left FS undefined
