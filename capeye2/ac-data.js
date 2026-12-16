@@ -377,3 +377,44 @@ function ceDeptToStage(dept){
     default: return null;
   }
 }
+
+// ── DEPARTMENT JOB SYNC (V2) ──────────────────────────────────────────
+// When a vehicle is placed in a department, make sure that department's team
+// sees it in their app. Creates ONE shared job per vehicle+department (keyed
+// deterministically so moving the same van doesn't spawn duplicates). Moving
+// the van to a new department supersedes the old job on the next render.
+function ceAssignDeptJob(v, dept){
+  try {
+    if (!v || !dept || typeof CE_JOBS==='undefined' || !CE_JOBS.upsert) return;
+    // Terminal states don't need a working job card.
+    if (dept===AC_DEPT_STATES.SOLD || dept===AC_DEPT_STATES.READY) return;
+    var reg = v.registration || '';
+    var stock = v.stockNo || reg;
+    if (!stock) return;
+    var id = 'dept_' + String(stock).replace(/[^a-z0-9]+/gi,'') + '_' + String(dept).toLowerCase().replace(/[^a-z0-9]+/g,'');
+    // Don't clobber a job the team has already started or completed.
+    try {
+      var existing = (CE_JOBS.all ? CE_JOBS.all() : []).find(function(j){ return j.id===id; });
+      if (existing && (existing.startedAt || existing.status==='done')) return;
+    } catch(e){}
+    CE_JOBS.upsert({
+      id: id,
+      stockNo: stock,
+      reg: reg,
+      stageName: dept,
+      title: dept + ' — ' + (reg || stock),
+      note: '',
+      jobType: 'dept',
+      assignedTo: v.assignedTo || '',       // a specific person if one was set…
+      assignedToDept: dept,                  // …otherwise the whole department sees it
+      assignedBy: (typeof getCurrentUser==='function' ? (getCurrentUser().name||'') : ''),
+      priority: v.urgent ? 'Urgent' : 'Normal',
+      status: 'pending',
+      vehicle: ((v.make||'')+' '+(v.model||'')).trim(),
+      startedAt: null,
+      assignedAt: Date.now(),
+      completedAt: null,
+      createdAt: Date.now()
+    });
+  } catch(e){ /* best-effort */ }
+}

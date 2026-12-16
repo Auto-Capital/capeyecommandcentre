@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye V2-Dec16a — Inventory</title>
+<title>CapEye V2-Dec16b — Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec16a"></script>
-<script src="ac-data.js?v=V2-Dec16a"></script>
-<script src="firebase-init.js?v=V2-Dec16a"></script>
-<script src="live-sync.js?v=V2-Dec16a"></script>
-<script src="jobs-sync.js?v=V2-Dec16a"></script>
+<script src="firebase-config.js?v=V2-Dec16b"></script>
+<script src="ac-data.js?v=V2-Dec16b"></script>
+<script src="firebase-init.js?v=V2-Dec16b"></script>
+<script src="live-sync.js?v=V2-Dec16b"></script>
+<script src="jobs-sync.js?v=V2-Dec16b"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec16a"></script>
-<script src="notifications-sync.js?v=V2-Dec16a"></script>
+<script src="notifications.js?v=V2-Dec16b"></script>
+<script src="notifications-sync.js?v=V2-Dec16b"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -298,7 +298,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec16a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec16b">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -323,7 +323,7 @@ input, select, textarea {
     <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
     <a class="nav-link" href="daily-report.html"><i class="fas fa-clipboard-list"></i> Daily Report</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
-    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Management Report</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
     <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
     <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
@@ -357,7 +357,7 @@ input, select, textarea {
     <button onclick="location.href='inventory.html'" style="background:none;border:none;color:#C8102E;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Clear filter</button>
   </div>
   <div class="toolbar">
-    <input type="text" class="tb-input" id="search" placeholder="Search reg, make, model..." oninput="renderTable()">
+    <input type="search" class="tb-input" id="search" name="ce-inv-search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="search" placeholder="Search reg, make, model..." oninput="renderTable()">
     <select class="tb-select" id="f-stage" onchange="renderTable()">
       <option value="">All Departments</option>
       <!-- V2: the 6 departments + terminal states are added by renderTable() -->
@@ -365,6 +365,7 @@ input, select, textarea {
     <select class="tb-select" id="f-status" onchange="renderTable()">
       <option value="">All Status</option>
       <option value="In Stock">In Stock</option>
+      <option value="Reserved">Reserved</option>
       <option value="Ready for Sale">Ready for Sale</option>
       <option value="Off-site">Off-site</option>
       <option value="Sold">Sold</option>
@@ -375,12 +376,13 @@ input, select, textarea {
       <option value="Bodywork">Bodywork</option>
       <option value="MOT Station">MOT Station</option>
       <option value="Back Yard">Back Yard</option>
+      <option value="Auction">Auction</option>
     </select>
-    <select class="tb-select" id="f-no-price" onchange="renderTable()">
+    <!-- V2: price filter + price drop removed (no prices in inventory) -->
+    <select class="tb-select" id="f-no-price" onchange="renderTable()" style="display:none">
       <option value="">All</option>
-      <option value="1">No Price Only</option>
     </select>
-    <button class="tb-btn btn-price-drop" onclick="openPriceDrop()"><i class="fas fa-tag"></i> Price Drop</button>
+    <button class="tb-btn" onclick="ceRefreshAllMOTs()" title="Refresh MOT expiry for every vehicle from DVLA" style="border:1px solid #16a34a;background:#f0fdf4;color:#15803d"><i class="fas fa-rotate"></i> Refresh MOTs</button>
     <button class="tb-btn btn-navy" onclick="openAddVehicle()"><i class="fas fa-plus"></i> Add Vehicle</button>
     <span style="font-size:11px;color:var(--ink3);margin-left:auto" id="row-count"></span>
   </div>
@@ -389,7 +391,7 @@ input, select, textarea {
       <thead>
         <tr>
           <th>QR</th><th>Reg</th><th>Make / Model</th><th>Colour</th><th>Mileage</th><th>MOT</th>
-          <th>Stage</th><th>Days in Stage</th><th>Price</th><th id="pp-header" style="display:none">Purchase Price</th><th>Status</th><th>Ready Date</th><th>Action</th>
+          <th>Department</th><th>Days in Dept</th><th>Status</th><th>Ready Date</th><th>Action</th>
         </tr>
       </thead>
       <tbody id="inv-tbody"></tbody>
@@ -413,11 +415,11 @@ input, select, textarea {
       <div class="form-row"><label class="form-label">Colour</label><input type="text" class="form-input" id="av-colour" placeholder="e.g. White"></div>
       <div class="form-row"><label class="form-label">Mileage</label><input type="number" class="form-input" id="av-mileage" placeholder="e.g. 45000"></div>
       <div class="form-row"><label class="form-label">MOT expiry</label><input type="text" class="form-input" id="av-mot" placeholder="e.g. 30/07/2027"></div>
-      <div class="form-row"><label class="form-label">Price (£)</label><input type="number" class="form-input" id="av-price" placeholder="e.g. 10999"></div>
+      <input type="hidden" id="av-price" value="0">
       <div class="form-row"><label class="form-label">Location</label>
         <select class="form-input" id="av-location">
           <option value="">— Select —</option>
-          <option>Showroom</option><option>Bodywork</option><option>MOT Station</option><option>Back Yard</option>
+          <option>Showroom</option><option>Bodywork</option><option>MOT Station</option><option>Back Yard</option><option>Auction</option>
         </select>
       </div>
       <div class="form-row"><label class="form-label">Assigned to (staff)</label>
@@ -471,20 +473,20 @@ input, select, textarea {
       </div>
       <div class="form-row"><label class="form-label">Status</label>
         <select class="form-input" id="ev-status">
-          <option>In Stock</option><option>Reserved</option><option>Sold</option>
+          <option>In Stock</option><option>Reserved</option><option>With Supplier</option><option>Sold</option>
           <option>Off-site</option><option>In Transit</option><option>Returned to Supplier</option>
         </select>
       </div>
       <div class="form-row"><label class="form-label">Location</label>
         <select class="form-input" id="ev-location">
           <option value="">— Select —</option>
-          <option>Showroom</option><option>Bodywork</option><option>MOT Station</option><option>Back Yard</option>
+          <option>Showroom</option><option>Bodywork</option><option>MOT Station</option><option>Back Yard</option><option>Auction</option>
         </select>
       </div>
       <div class="form-row"><label class="form-label">Assigned to (member of staff)</label>
         <select class="form-input" id="ev-assigned"><option value="">— Unassigned —</option></select>
       </div>
-      <div class="form-row"><label class="form-label">Price (£)</label><input type="number" class="form-input" id="ev-price" placeholder="e.g. 10999"></div>
+      <input type="hidden" id="ev-price" value="0">
       <div style="padding:10px;background:#eff4ff;border-radius:8px;font-size:12px;color:#1e3a8a"><i class="fas fa-circle-info"></i> Setting status to <b>Sold</b> also moves the stage to Sold. Setting it back to <b>In Stock</b> returns the van to the stage you choose above — so you can “un-sell”.</div>
       <div id="ev-err" style="display:none;color:#C8102E;font-size:13px;font-weight:600;padding:6px 0"></div>
     </div>
@@ -579,12 +581,15 @@ function saveEditVehicle(){
   // 1) Update the in-memory + local vehicle record (department is authoritative).
   v.department = dept; v.workflowStage = stage; v.status = status; v.location = location; v.price = price; v.assignedTo = assignedTo;
   v.offsite = (dept===OS);
+  v.deptManual = true;   // manual move — stage overlay must not undo it
   v.stageStarted = new Date().toISOString();
+  // Make the destination department's team see this vehicle in their app.
+  if (typeof ceAssignDeptJob==='function') ceAssignDeptJob(v, dept);
   // 2) Write to Firestore vehicles (keyed by reg) — this is what the dashboards read.
   if (typeof FS!=='undefined' && FS){
     try { FS.collection('vehicles').doc(String(_evReg)).set({
       registration:_evReg, department:dept, workflowStage:stage, status:status, location:location, price:price, assignedTo:assignedTo,
-      offsite:(dept===OS), stageStarted:v.stageStarted,
+      offsite:(dept===OS), deptManual:true, stageStarted:v.stageStarted,
       soldAt: (status==='Sold'? new Date().toISOString() : null),
       editedManually:true, editedAt:new Date().toISOString(), editedBy:(typeof getCurrentUser==='function'?getCurrentUser().name:'')
     }, {merge:true}); } catch(e){}
@@ -759,11 +764,7 @@ window.addEventListener('ce:datachanged', function(){ try { vehicles = buildLive
 let vehicles = buildLiveVehicles();
 var _specialFilter = '';   // 'overdue' | 'urgent' | 'mot' — set from the dashboard link
 var _deptFilter = '';      // V2: department name from ?dept= (dashboard dept tabs)
-const showPurchasePrice = canSeePurchasePrice();
-
-if (showPurchasePrice) {
-  document.getElementById('pp-header').style.display = '';
-}
+const showPurchasePrice = false;   // V2: prices removed from inventory
 
 function renderTable() {
   const search = document.getElementById('search').value.toLowerCase();
@@ -795,9 +796,12 @@ function renderTable() {
       if (!od) return false;
     }
     if (_specialFilter === 'sold') { if (!(v.status==='Sold' || v.workflowStage==='Sold')) return false; }
-    if (_specialFilter === 'readyforsale' || _specialFilter === 'ready') { if (!(v.readyForSale || v.status==='Ready for Sale')) return false; }
+    // V2: use the SAME department helper as the dashboard so the list count
+    // matches the tile exactly.
+    if (_specialFilter === 'readyforsale' || _specialFilter === 'ready') { if (!(typeof ceVehicleDept==='function' && ceVehicleDept(v)===AC_DEPT_STATES.READY)) return false; }
     if (_specialFilter === 'prep' || _specialFilter === 'prepforsale') { if (v.workflowStage !== 'Prep for Sale') return false; }
-    if (_specialFilter === 'offsite') { if (!/off.?site/i.test(v.status||'') && !/off.?site/i.test(v.location||'')) return false; }
+    if (_specialFilter === 'offsite') { if (!(typeof ceVehicleDept==='function' && ceVehicleDept(v)===AC_DEPT_STATES.OFFSITE)) return false; }
+    if (_specialFilter === 'supplier') { if (!/supplier|with supplier|not in stock|incoming/i.test((v.status||'')+' '+(v.location||''))) return false; }
     if (_specialFilter === 'instock') { if (v.status !== 'In Stock') return false; }
     if (_specialFilter === 'reserved') { if (!/reserved/i.test(v.status||'')) return false; }
     // V2: department filter passed from the dashboard dept tabs (?dept=Workshop).
@@ -838,8 +842,6 @@ function renderTable() {
       <td style="${motCls}">${v.mot||'—'}</td>
       <td><span class="stage-badge" style="background:${stageColor}">${stageLabel}</span>${v.assignedTo?`<div style="font-size:10px;color:var(--ink3);margin-top:3px"><i class="fas fa-location-arrow" style="font-size:9px"></i> ${v.assignedTo}</div>`:''}</td>
       <td><span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px" class="${daysCls}">${days}d</span></td>
-      <td>${v.price&&v.price>0?'<b>£'+v.price.toLocaleString()+'</b>':'<span class="no-price">No Price</span>'}${v.priceDropped?'<span class="price-drop-badge">↓ DROP</span>':''}</td>
-      ${showPurchasePrice?`<td class="purchase-price">${v.purchasePrice?'£'+v.purchasePrice.toLocaleString():'—'}</td>`:''}
       <td><span class="${statusCls}" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">${v.status}</span></td>
       <td style="font-size:12px;color:var(--ink2)">${v.readyForSaleAt?new Date(v.readyForSaleAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}):'—'}</td>
       <td style="white-space:nowrap">
@@ -890,6 +892,58 @@ if (typeof window.showToast !== 'function') {
     setTimeout(function(){ t.style.transition='opacity .4s'; t.style.opacity='0'; setTimeout(function(){ t.remove(); },400); }, 2600);
   };
 }
+// ── BULK MOT REFRESH FROM DVLA ────────────────────────────────────────
+// Loops every vehicle, looks it up at DVLA via the Auto Capital proxy, and
+// writes the real MOT expiry date back so the team can work through them.
+// Rate-limited and cached so it's gentle on the API.
+var CE_DVLA_PROXY = 'https://capeye-dvla.ajaykawa71.workers.dev';
+function _ceDvlaOne(reg){
+  return new Promise(function(resolve){
+    reg=(reg||'').toUpperCase().replace(/\s+/g,'');
+    if(!reg){ resolve(null); return; }
+    try {
+      fetch(CE_DVLA_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({registrationNumber:reg})})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ resolve((j&&(j.make||j.registrationNumber))?j:null); })
+        .catch(function(){ resolve(null); });
+    } catch(e){ resolve(null); }
+  });
+}
+function _ceFmtMot(d){
+  // DVLA returns YYYY-MM-DD; show as DD/MM/YYYY to match the app.
+  if(!d) return ''; var m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m?(m[3]+'/'+m[2]+'/'+m[1]):String(d);
+}
+async function ceRefreshAllMOTs(){
+  var list = (typeof ceLiveVehicles==='function') ? ceLiveVehicles() : vehicles;
+  list = list.filter(function(v){ return v.registration; });
+  if(!list.length){ showToast('No vehicles to refresh','warning'); return; }
+  if(!confirm('Refresh MOT dates for '+list.length+' vehicles from DVLA? This can take a minute or two.')) return;
+  var done=0, updated=0, failed=0;
+  var bar=document.createElement('div');
+  bar.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10000;background:#003DA5;color:#fff;padding:12px 20px;border-radius:10px;font-weight:700;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25);min-width:260px;text-align:center';
+  document.body.appendChild(bar);
+  for (var i=0;i<list.length;i++){
+    var v=list[i];
+    bar.textContent='Refreshing MOTs… '+(done)+' / '+list.length+'  ('+updated+' updated)';
+    var info = await _ceDvlaOne(v.registration);
+    done++;
+    if(info && info.motExpiryDate){
+      var newMot=_ceFmtMot(info.motExpiryDate);
+      if(newMot && newMot!==v.mot){
+        v.mot=newMot; v.motStatus=info.motStatus||v.motStatus||'';
+        if(typeof saveVehicleFS==='function'){ try{ saveVehicleFS(v, function(){}); }catch(e){} }
+        updated++;
+      }
+    } else if(!info){ failed++; }
+    // gentle pacing so we don't hammer the proxy
+    await new Promise(function(r){ setTimeout(r, 220); });
+  }
+  bar.remove();
+  vehicles = buildLiveVehicles(); renderTable();
+  if(typeof _ceBroadcastDataChange==='function') _ceBroadcastDataChange('vehicles');
+  showToast('MOT refresh done — '+updated+' updated'+(failed?(', '+failed+' not found'):''),'success');
+}
+
 function openAddVehicle(){
   ['av-reg','av-stock','av-make','av-model','av-variant','av-colour','av-mileage','av-mot','av-price'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
   var loc=document.getElementById('av-location'); if(loc) loc.value='';
@@ -916,7 +970,7 @@ function saveNewVehicle(){
     stockNo: stock, registration: reg, make:g('av-make'), model:g('av-model'), variant:g('av-variant'),
     colour:g('av-colour'), mileage:parseInt(g('av-mileage'))||0, fuel:'', gearbox:'',
     mot:g('av-mot')||'Not set', price:parseFloat(g('av-price'))||0, status:'In Stock',
-    location:g('av-location')||'', assignedTo:g('av-assigned')||'', department:'Intake', workflowStage:'Intake', daysInStock:0,
+    location:g('av-location')||'', assignedTo:g('av-assigned')||'', department:'Intake', deptManual:true, workflowStage:'Intake', daysInStock:0,
     stageStarted:new Date().toISOString(), regDate:'', keytag:'0', urgent:false,
     addedAt:new Date().toISOString(), addedBy:getCurrentUser().name
   };
@@ -925,6 +979,8 @@ function saveNewVehicle(){
   else { try { var a=JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]'); a.push(veh); localStorage.setItem('ce_vehicle_additions', JSON.stringify(a)); } catch(e){} }
   // Seed an Intake workflow so it enters the pipeline immediately.
   try { if (typeof saveWorkflow==='function') saveWorkflow(stock, {1:{startedAt:new Date().toISOString()}}); } catch(e){}
+  // Make the Intake team see the new vehicle in their app straight away.
+  try { if (typeof ceAssignDeptJob==='function') ceAssignDeptJob(veh, 'Intake'); } catch(e){}
   try { if (typeof writeAuditLog==='function') writeAuditLog('add', reg, 'Vehicle added', reg+' '+veh.make+' '+veh.model, getCurrentUser().name, 'normal'); } catch(e){}
   document.getElementById('add-vehicle-modal').classList.remove('open');
   vehicles = buildLiveVehicles();
@@ -1060,9 +1116,9 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=V2-Dec16a"></script>
-  <script src="ace-widget.js?v=V2-Dec16a"></script>
-  <script src="ace-qr.js?v=V2-Dec16a"></script>
+<script src="mobile-menu.js?v=V2-Dec16b"></script>
+  <script src="ace-widget.js?v=V2-Dec16b"></script>
+  <script src="ace-qr.js?v=V2-Dec16b"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEYE V2-Dec16a — Dashboard</title>
+<title>CapEYE V2-Dec16b — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -30,11 +30,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec16a"></script>
-<script src="ac-data.js?v=V2-Dec16a"></script>
-<script src="firebase-init.js?v=V2-Dec16a"></script>
-<script src="jobs-sync.js?v=V2-Dec16a"></script>
-<script src="live-sync.js?v=V2-Dec16a"></script>
+<script src="firebase-config.js?v=V2-Dec16b"></script>
+<script src="ac-data.js?v=V2-Dec16b"></script>
+<script src="firebase-init.js?v=V2-Dec16b"></script>
+<script src="jobs-sync.js?v=V2-Dec16b"></script>
+<script src="live-sync.js?v=V2-Dec16b"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -47,8 +47,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec16a"></script>
-<script src="notifications-sync.js?v=V2-Dec16a"></script>
+<script src="notifications.js?v=V2-Dec16b"></script>
+<script src="notifications-sync.js?v=V2-Dec16b"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -113,7 +113,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   /* Van photo behind the text, with a dark scrim on top so text stays legible */
   background:
     linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
-    url('banner-vans.png?v=V2-Dec16a');
+    url('banner-vans.png?v=V2-Dec16b');
   background-size:cover;
   background-position:center 35%;
   background-repeat:no-repeat;
@@ -262,7 +262,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec16a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec16b">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -294,7 +294,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
     <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
     <a class="nav-link" href="daily-report.html"><i class="fas fa-clipboard-list"></i> Daily Report</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
-    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Management Report</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
     <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
     <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
@@ -368,9 +368,13 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
       <div class="ql-icon" style="background:#374151"><i class="fas fa-key"></i></div>
       <span class="ql-label">eTrack Keys</span>
     </a>
+    <a class="ql-btn" href="daily-report.html">
+      <div class="ql-icon" style="background:#001a4d"><i class="fas fa-clipboard-list"></i></div>
+      <span class="ql-label">Daily Report</span>
+    </a>
     <a class="ql-btn" href="management-report.html">
       <div class="ql-icon" style="background:#001a4d"><i class="fas fa-file-invoice"></i></div>
-      <span class="ql-label">Daily Report</span>
+      <span class="ql-label">Management Report</span>
     </a>
     <a class="ql-btn" href="help.html">
       <div class="ql-icon" style="background:#0d9488"><i class="fas fa-circle-question"></i></div>
@@ -1116,6 +1120,8 @@ var CE_LOCATION_BUCKETS = [
     why:'At the MOT station being tested.' },
   { key:'Back Yard',   color:'#64748b', match:/back ?yard|yard/i,
     why:'Parked in the back yard — on site, awaiting its next step.' },
+  { key:'Auction',     color:'#a855f7', match:/auction/i,
+    why:'At auction — being bought or sold through the auction.' },
   { key:'Other',       color:'#94a3b8', match:/.*/,
     why:'Location not recorded or not matching a known site.' }
 ];
@@ -1365,7 +1371,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=V2-Dec16a"></script>
+<script src="mobile-menu.js?v=V2-Dec16b"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1422,7 +1428,7 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=V2-Dec16a"></script>
+  <script src="ace-widget.js?v=V2-Dec16b"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>
