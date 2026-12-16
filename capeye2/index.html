@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEYE V2-Dec15a — Dashboard</title>
+<title>CapEYE V2-Dec16a — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -30,11 +30,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec15a"></script>
-<script src="ac-data.js?v=V2-Dec15a"></script>
-<script src="firebase-init.js?v=V2-Dec15a"></script>
-<script src="jobs-sync.js?v=V2-Dec15a"></script>
-<script src="live-sync.js?v=V2-Dec15a"></script>
+<script src="firebase-config.js?v=V2-Dec16a"></script>
+<script src="ac-data.js?v=V2-Dec16a"></script>
+<script src="firebase-init.js?v=V2-Dec16a"></script>
+<script src="jobs-sync.js?v=V2-Dec16a"></script>
+<script src="live-sync.js?v=V2-Dec16a"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -47,8 +47,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec15a"></script>
-<script src="notifications-sync.js?v=V2-Dec15a"></script>
+<script src="notifications.js?v=V2-Dec16a"></script>
+<script src="notifications-sync.js?v=V2-Dec16a"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -113,7 +113,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   /* Van photo behind the text, with a dark scrim on top so text stays legible */
   background:
     linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
-    url('banner-vans.png?v=V2-Dec15a');
+    url('banner-vans.png?v=V2-Dec16a');
   background-size:cover;
   background-position:center 35%;
   background-repeat:no-repeat;
@@ -262,7 +262,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec15a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec16a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -532,7 +532,20 @@ function _ceLoadLiveStatuses(){
   if (typeof FS==='undefined' || !FS) { return; }
   var apply = function(){ try { _ceRefreshDashboard(); } catch(e){} };
   FS.collection('vehicles').onSnapshot(function(snap){
-    snap.forEach(function(d){ var x=d.data()||{}; var r=(x.registration||d.id||'').toUpperCase(); if(r&&x.status) LIVE_STATUS_BY_REG[r]=x.status; });
+    var remote = [];
+    snap.forEach(function(d){
+      var x=Object.assign({_id:d.id}, d.data()||{});
+      var r=(x.registration||d.id||'').toUpperCase();
+      if(r&&x.status) LIVE_STATUS_BY_REG[r]=x.status;
+      remote.push(x);
+    });
+    // MERGE Firestore vehicles into the local cache so a vehicle added anywhere
+    // appears on the dashboard (and never flickers out).
+    try {
+      var local = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
+      var merged = (typeof _ceMergeVehicles==='function') ? _ceMergeVehicles(local, remote) : remote;
+      localStorage.setItem('ce_vehicle_additions', JSON.stringify(merged));
+    } catch(e){}
     apply();
   }, function(e){ console.warn('[CapEye] vehicles status listener', e); });
   FS.collection('sales').onSnapshot(function(snap){
@@ -910,6 +923,8 @@ function _ceBootstrapLive(){
   _ceLoadPendingSales();   // live list of app-submitted sales awaiting confirmation
   _ceLoadLiveStatuses();   // live Sold / Ready-for-Sale status by registration
   _ceLoadLiveWorkflows();  // live stage changes (from app or desktop) → dashboard counts
+  // Re-render the whole dashboard whenever any page broadcasts a data change.
+  window.addEventListener('ce:datachanged', function(){ try { _ceRefreshDashboard(); } catch(e){} });
   // Live staff-jobs → keeps the Pending Drafts strip current across the team.
   if (typeof CE_JOBS!=='undefined' && CE_JOBS.subscribe){ try { CE_JOBS.subscribe(function(){ try { buildDraftsStrip(); } catch(e){} }); } catch(e){} }
 }
@@ -1350,7 +1365,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=V2-Dec15a"></script>
+<script src="mobile-menu.js?v=V2-Dec16a"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1407,7 +1422,7 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=V2-Dec15a"></script>
+  <script src="ace-widget.js?v=V2-Dec16a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>

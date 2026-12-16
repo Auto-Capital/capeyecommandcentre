@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye V2-Dec15a — Inventory</title>
+<title>CapEye V2-Dec16a — Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec15a"></script>
-<script src="ac-data.js?v=V2-Dec15a"></script>
-<script src="firebase-init.js?v=V2-Dec15a"></script>
-<script src="live-sync.js?v=V2-Dec15a"></script>
-<script src="jobs-sync.js?v=V2-Dec15a"></script>
+<script src="firebase-config.js?v=V2-Dec16a"></script>
+<script src="ac-data.js?v=V2-Dec16a"></script>
+<script src="firebase-init.js?v=V2-Dec16a"></script>
+<script src="live-sync.js?v=V2-Dec16a"></script>
+<script src="jobs-sync.js?v=V2-Dec16a"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec15a"></script>
-<script src="notifications-sync.js?v=V2-Dec15a"></script>
+<script src="notifications.js?v=V2-Dec16a"></script>
+<script src="notifications-sync.js?v=V2-Dec16a"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -298,7 +298,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec15a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec16a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -414,7 +414,15 @@ input, select, textarea {
       <div class="form-row"><label class="form-label">Mileage</label><input type="number" class="form-input" id="av-mileage" placeholder="e.g. 45000"></div>
       <div class="form-row"><label class="form-label">MOT expiry</label><input type="text" class="form-input" id="av-mot" placeholder="e.g. 30/07/2027"></div>
       <div class="form-row"><label class="form-label">Price (£)</label><input type="number" class="form-input" id="av-price" placeholder="e.g. 10999"></div>
-      <div class="form-row"><label class="form-label">Location</label><input type="text" class="form-input" id="av-location" placeholder="e.g. Stanmore Retail" value="Stanmore Retail"></div>
+      <div class="form-row"><label class="form-label">Location</label>
+        <select class="form-input" id="av-location">
+          <option value="">— Select —</option>
+          <option>Showroom</option><option>Bodywork</option><option>MOT Station</option><option>Back Yard</option>
+        </select>
+      </div>
+      <div class="form-row"><label class="form-label">Assigned to (staff)</label>
+        <select class="form-input" id="av-assigned"><option value="">— Unassigned —</option></select>
+      </div>
       <div id="av-err" style="display:none;color:#C8102E;font-size:13px;font-weight:600;padding:6px 0"></div>
     </div>
     <div class="modal-footer">
@@ -727,11 +735,27 @@ function _invLoadSoldRegister(){
       vehicles = buildLiveVehicles(); renderTable();
     }, function(){});
     FS.collection('vehicles').onSnapshot(function(snap){
-      snap.forEach(function(d){ var x=d.data()||{}; var r=(x.registration||d.id||'').toUpperCase(); if(r && x.status==='Sold') INV_SOLD_BY_REG[r]=1; });
+      var remote = [];
+      snap.forEach(function(d){
+        var x=Object.assign({_id:d.id}, d.data()||{});
+        var r=(x.registration||d.id||'').toUpperCase();
+        if(r && x.status==='Sold') INV_SOLD_BY_REG[r]=1;
+        remote.push(x);
+      });
+      // MERGE the live Firestore vehicles into the local cache (reg-keyed) so a
+      // vehicle added on another device/page shows here — and a vehicle added
+      // here isn't wiped by the snapshot. This stops the appear/disappear flicker.
+      try {
+        var local = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
+        var merged = (typeof _ceMergeVehicles==='function') ? _ceMergeVehicles(local, remote) : remote;
+        localStorage.setItem('ce_vehicle_additions', JSON.stringify(merged));
+      } catch(e){}
       vehicles = buildLiveVehicles(); renderTable();
     }, function(){});
   } catch(e){}
 }
+// Re-render inventory whenever any page broadcasts a data change.
+window.addEventListener('ce:datachanged', function(){ try { vehicles = buildLiveVehicles(); renderTable(); } catch(e){} });
 let vehicles = buildLiveVehicles();
 var _specialFilter = '';   // 'overdue' | 'urgent' | 'mot' — set from the dashboard link
 var _deptFilter = '';      // V2: department name from ?dept= (dashboard dept tabs)
@@ -868,7 +892,12 @@ if (typeof window.showToast !== 'function') {
 }
 function openAddVehicle(){
   ['av-reg','av-stock','av-make','av-model','av-variant','av-colour','av-mileage','av-mot','av-price'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
-  var loc=document.getElementById('av-location'); if(loc) loc.value='Stanmore Retail';
+  var loc=document.getElementById('av-location'); if(loc) loc.value='';
+  // Populate the staff dropdown.
+  var people=[]; try{ if(typeof AC_DEPT_FLOW!=='undefined')AC_DEPT_FLOW.forEach(function(d){(d.people||[]).forEach(function(p){if(people.indexOf(p)<0)people.push(p);});});}catch(e){}
+  try{ if(typeof AC_STAFF!=='undefined')AC_STAFF.forEach(function(s){var n=s.name||s;if(n&&people.indexOf(n)<0)people.push(n);});}catch(e){}
+  people.sort();
+  var asg=document.getElementById('av-assigned'); if(asg) asg.innerHTML='<option value="">— Unassigned —</option>'+people.map(function(p){return '<option>'+p+'</option>';}).join('');
   var err=document.getElementById('av-err'); if(err) err.style.display='none';
   document.getElementById('add-vehicle-modal').classList.add('open');
   setTimeout(function(){ var r=document.getElementById('av-reg'); if(r) r.focus(); },80);
@@ -887,8 +916,8 @@ function saveNewVehicle(){
     stockNo: stock, registration: reg, make:g('av-make'), model:g('av-model'), variant:g('av-variant'),
     colour:g('av-colour'), mileage:parseInt(g('av-mileage'))||0, fuel:'', gearbox:'',
     mot:g('av-mot')||'Not set', price:parseFloat(g('av-price'))||0, status:'In Stock',
-    location:g('av-location')||'Stanmore Retail', workflowStage:'Intake', daysInStock:0,
-    stageStarted:new Date().toLocaleDateString('en-GB'), regDate:'', keytag:'0', urgent:false,
+    location:g('av-location')||'', assignedTo:g('av-assigned')||'', department:'Intake', workflowStage:'Intake', daysInStock:0,
+    stageStarted:new Date().toISOString(), regDate:'', keytag:'0', urgent:false,
     addedAt:new Date().toISOString(), addedBy:getCurrentUser().name
   };
   // Persist reg-keyed to Firestore (vehicles collection) + local cache.
@@ -1031,9 +1060,9 @@ function timeAgo(ts) {
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
 </script>
-<script src="mobile-menu.js?v=V2-Dec15a"></script>
-  <script src="ace-widget.js?v=V2-Dec15a"></script>
-  <script src="ace-qr.js?v=V2-Dec15a"></script>
+<script src="mobile-menu.js?v=V2-Dec16a"></script>
+  <script src="ace-widget.js?v=V2-Dec16a"></script>
+  <script src="ace-qr.js?v=V2-Dec16a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>
