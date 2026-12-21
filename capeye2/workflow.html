@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye V2-Dec16b — Workflow</title>
+<title>CapEye V2-Dec21a — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec16b"></script>
-<script src="ac-data.js?v=V2-Dec16b"></script>
-<script src="firebase-init.js?v=V2-Dec16b"></script>
-<script src="jobs-sync.js?v=V2-Dec16b"></script>
-<script src="live-sync.js?v=V2-Dec16b"></script>
+<script src="firebase-config.js?v=V2-Dec21a"></script>
+<script src="ac-data.js?v=V2-Dec21a"></script>
+<script src="firebase-init.js?v=V2-Dec21a"></script>
+<script src="jobs-sync.js?v=V2-Dec21a"></script>
+<script src="live-sync.js?v=V2-Dec21a"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec16b"></script>
-<script src="notifications-sync.js?v=V2-Dec16b"></script>
+<script src="notifications.js?v=V2-Dec21a"></script>
+<script src="notifications-sync.js?v=V2-Dec21a"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -382,7 +382,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec16b">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec21a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -522,7 +522,7 @@ input, select, textarea {
   <div class="pipeline-card">
     <div class="pipeline-hdr">
       <span class="pipeline-hdr-title"><i class="fas fa-stream" style="color:var(--navy)"></i> All Vehicles in Pipeline</span>
-      <input class="search-input" id="pipeSearch" type="search" name="ce-pipe-search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="search" placeholder="Search by reg, stock no or make..." oninput="renderPipeline()">
+      <input class="search-input" id="pipeSearch" type="text" name="ce-pipe-search-nofill" autocomplete="new-password" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="search" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Search by reg, stock no or make..." oninput="ceGuardPipeSearch(this);renderPipeline()">
       <!-- V2: department tabs above handle filtering; stage dropdown hidden -->
       <select class="search-input" id="pipeStageFilter" onchange="renderPipeline()" style="width:180px;display:none">
         <option value="">All Departments</option>
@@ -1898,6 +1898,17 @@ function confirmSendBack() {
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 /* ── PIPELINE TABLE ── */
+// V2: strip any email/@ Chrome autofills into the workflow search box.
+function ceGuardPipeSearch(el){
+  try { if (el && /@/.test(el.value)) el.value = el.value.replace(/\S+@\S+/g,'').trim(); } catch(e){}
+}
+document.addEventListener('DOMContentLoaded', function(){
+  function sweep(){ try{ var el=document.getElementById('pipeSearch'); if(el&&/@/.test(el.value)){ el.value=''; if(typeof renderPipeline==='function') renderPipeline(); } }catch(e){} }
+  sweep(); setTimeout(sweep,300); setTimeout(sweep,1200);
+  var el=document.getElementById('pipeSearch');
+  if(el){ el.addEventListener('change',function(){ceGuardPipeSearch(el);}); el.addEventListener('blur',function(){ceGuardPipeSearch(el);}); }
+});
+
 function renderPipeline() {
   const search = (document.getElementById('pipeSearch').value||'').toLowerCase();
   const fStageEl = document.getElementById('pipeStageFilter');
@@ -2235,8 +2246,8 @@ function saveWfEdit(){
     </div>
   </div>
 </div>
-<script src="mobile-menu.js?v=V2-Dec16b"></script>
-  <script src="ace-widget.js?v=V2-Dec16b"></script>
+<script src="mobile-menu.js?v=V2-Dec21a"></script>
+  <script src="ace-widget.js?v=V2-Dec21a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>
