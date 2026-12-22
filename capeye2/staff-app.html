@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=V2-Dec21a">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=V2-Dec21a">
-<link rel="icon" type="image/png" href="favicon.png?v=V2-Dec21a">
+<link rel="manifest" href="staff-manifest.json?v=V2-Dec22a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=V2-Dec22a">
+<link rel="icon" type="image/png" href="favicon.png?v=V2-Dec22a">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -27,19 +27,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE V2-Dec21a — Staff App</title>
+<title>CapEYE V2-Dec22a — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec21a"></script>
-<script src="./ac-data.js?v=V2-Dec21a"></script>
-<script src="firebase-init.js?v=V2-Dec21a"></script>
-<script src="jobs-sync.js?v=V2-Dec21a"></script>
+<script src="firebase-config.js?v=V2-Dec22a"></script>
+<script src="./ac-data.js?v=V2-Dec22a"></script>
+<script src="firebase-init.js?v=V2-Dec22a"></script>
+<script src="jobs-sync.js?v=V2-Dec22a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec21a"></script>
-<script src="notifications-sync.js?v=V2-Dec21a"></script>
+<script src="notifications.js?v=V2-Dec22a"></script>
+<script src="notifications-sync.js?v=V2-Dec22a"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -219,7 +219,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=V2-Dec21a" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=V2-Dec22a" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -232,7 +232,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=V2-Dec21a" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=V2-Dec22a" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -265,7 +265,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=V2-Dec21a" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=V2-Dec22a" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -290,7 +290,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=V2-Dec21a" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=V2-Dec22a" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -329,7 +329,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=V2-Dec21a" alt="CapEYE">
+      <img src="capeye-eye.png?v=V2-Dec22a" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -1725,23 +1725,40 @@ function renderTaskCard(task, compact, showWho) {
 // Each department opens ONLY its own section of the workflow here.
 var APP_STAGE_CHECKLISTS = {
   'Intake':        [['recd','Vehicle received & logged'],['keys','Keys & V5 present'],['walkcond','Walk-round condition noted']],
+  // V2 PDI inspection (Morteza) — the proper pre-delivery inspection form.
+  'PDI':           [['pdi_road','Road test'],['pdi_brakes','Brakes & pads'],['pdi_tyres','Tyres & tread'],
+                    ['pdi_fluids','Fluids & levels'],['pdi_elec','Electrics & lights'],['pdi_ac','Air-con / heating'],
+                    ['pdi_wipers','Wipers & washers'],['pdi_faults','Faults logged for Workshop']],
   'Bodywork':      [['panels','Panel repairs done'],['paint','Paint / touch-ups done'],['bodyqc','Bodywork quality checked']],
   'Dent Repair':   [['dents','Dents removed'],['dentqc','Finish checked']],
   // Full mechanical inspection form (mirrors the desktop AA inspection).
   'Mechanical':    [['m_oil','Engine oil & filter'],['m_brakes','Brakes & pads'],['m_tyres','Tyres & tracking'],
                     ['m_susp','Suspension & steering'],['m_elec','Electrics & lights'],['m_ac','Air-con / heating'],
                     ['m_service','Service completed'],['m_mot','MOT sorted'],['m_roadtest','Road / safety test done']],
+  // V2 Workshop = the mechanical work (same inspection form).
+  'Workshop':      [['m_oil','Engine oil & filter'],['m_brakes','Brakes & pads'],['m_tyres','Tyres & tracking'],
+                    ['m_susp','Suspension & steering'],['m_elec','Electrics & lights'],['m_ac','Air-con / heating'],
+                    ['m_service','Service completed'],['m_mot','MOT sorted'],['m_roadtest','Road / safety test done']],
   'External Work': [['tyres','Tyres OK'],['extjobs','External jobs completed'],['extqc','Checked']],
   'Valeting':      [['f_valet','Full valet done']],
+  // V2 Advertising = prep-for-sale media + documents.
+  'Advertising':   [['f_turntable','Turntable video'],['f_walkaround','Walk-around video'],['f_images','Images'],['f_touchups','Touch-ups'],
+                    ['doc_v5','V5 Logbook'],['doc_sh','Service History'],['doc_key','Spare Key'],['doc_mot','MOT Certificate'],['doc_hpi','HPI Clear']],
   'Prep for Sale': [['f_turntable','Turntable video'],['f_walkaround','Walk-around video'],['f_images','Images'],['f_touchups','Touch-ups'],
                     ['doc_v5','V5 Logbook'],['doc_sh','Service History'],['doc_key','Spare Key'],['doc_mot','MOT Certificate'],['doc_hpi','HPI Clear']],
+  // V2 Sales = final sign-off before the van is live for sale.
+  'Sales':         [['sale_ready','Vehicle prepared & presentable'],['sale_docs','All documents present'],['sale_price','Price & advert confirmed']],
   'Accessories':   [['accfit','Accessories fitted'],['acctest','Tested / working']]
 };
-// Map a stage name to the next stage (so completing hands over correctly).
-var APP_STAGE_ORDER = ['Intake','Bodywork','Dent Repair','Mechanical','External Work','Valeting','Prep for Sale','Sold'];
-function appStageIdByName(name){ var ids={'Intake':1,'Bodywork':2,'Dent Repair':3,'Mechanical':4,'External Work':5,'Valeting':6,'Prep for Sale':7,'Sold':8}; return ids[name]||null; }
+// V2 department flow order (replaces the old 11-stage order on the app side).
+var APP_STAGE_ORDER = ['Intake','PDI','Workshop','Valeting','Advertising','Sales'];
+function appStageIdByName(name){
+  // Keep old stage ids working, and add the V2 departments.
+  var ids={'Intake':1,'PDI':2,'Bodywork':2,'Dent Repair':3,'Mechanical':4,'Workshop':4,'External Work':5,'Valeting':6,'Advertising':7,'Prep for Sale':7,'Sales':8,'Sold':8};
+  return ids[name]||null;
+}
 
-// Does this task map to a real workflow stage (so we show its checklist)?
+// Does this task map to a real workflow stage/department (so we show its checklist)?
 function taskStage(task){
   var n = task.stageName||'';
   if (APP_STAGE_CHECKLISTS[n]) return n;
@@ -4009,11 +4026,13 @@ function _leaseAdvanceAfterConfirm(stockNo){
 }
 
 // The pipeline order + which department each stage hands to.
-var APP_STAGE_DEPT = {Intake:'Intake',Bodywork:'Bodyshop','Dent Repair':'Bodyshop',Mechanical:'Workshop','External Work':'Workshop',Valeting:'Valeting','Prep for Sale':'Advertising',Sold:'Sales'};
-// Optional stages — only entered when specifically requested at intake. The
-// pipeline skips straight past them otherwise, so a clean van goes
-// Intake → Mechanical → Valeting → Prep for Sale with no empty stages.
-var APP_OPTIONAL_STAGES = { 'Bodywork':'req_bodywork', 'Dent Repair':'req_dent', 'External Work':'req_external' };
+// V2: APP_STAGE_ORDER is now the 6 departments, so each "stage" IS its own
+// department. (Old stage names kept mapped for any legacy job still around.)
+var APP_STAGE_DEPT = {Intake:'Intake',PDI:'PDI',Workshop:'Workshop',Valeting:'Valeting',Advertising:'Advertising',Sales:'Sales',
+                      Bodywork:'Workshop','Dent Repair':'Workshop',Mechanical:'Workshop','External Work':'Workshop','Prep for Sale':'Advertising',Sold:'Sales'};
+// No optional departments in the V2 flow — every van goes through each dept in
+// order (Intake → PDI → Workshop → Valeting → Advertising → Sales).
+var APP_OPTIONAL_STAGES = {};
 
 // Read the "requested" flags for a vehicle from its saved workflow (set at intake).
 function appRequestedStages(stockNo){
@@ -4043,10 +4062,25 @@ function appNextRequiredStage(stageName, stockNo){
 // sales flow without anyone touching the desktop.
 function appAdvanceToNext(ctx, fromStageName){
   var next = appNextRequiredStage(fromStageName, ctx.stockNo);
-  if (!next) return;
   var veh = ctx.veh || {};
   var reg = veh.registration || ctx.task && ctx.task.reg || '';
-  var nextDept = APP_STAGE_DEPT[next] || '';
+  // V2: end of the department flow → the van is READY FOR SALE. Write it to the
+  // vehicle (Firestore + caches) so the DESKTOP updates too (fixes "ready for
+  // sale not updating on desktop when all jobs complete").
+  if (!next) {
+    var rISO = new Date().toISOString();
+    if (typeof FS!=='undefined' && FS && reg){
+      try { FS.collection('vehicles').doc(String(reg)).set({registration:reg, department:'Ready for Sale', deptManual:true, status:'Ready for Sale', workflowStage:'Ready for Sale', readyForSale:true, advertised:true, readyForSaleAt:rISO}, {merge:true}); } catch(e){}
+    }
+    try {
+      if (veh){ veh.department='Ready for Sale'; veh.deptManual=true; veh.status='Ready for Sale'; veh.readyForSale=true; }
+      var _a=JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
+      var _j=_a.findIndex(function(x){return (x.registration||'').toUpperCase()===(reg||'').toUpperCase();});
+      if(_j>-1){ _a[_j].department='Ready for Sale'; _a[_j].deptManual=true; _a[_j].status='Ready for Sale'; _a[_j].readyForSale=true; localStorage.setItem('ce_vehicle_additions', JSON.stringify(_a)); }
+    } catch(e){}
+    return;
+  }
+  var nextDept = APP_STAGE_DEPT[next] || next;
   var vehLabel = veh.registration ? (veh.registration+' '+(veh.make||'')+' '+(veh.model||'')).trim() : (ctx.stockNo||'');
   // Advance the vehicle's displayed stage so desktop/app pipeline match.
   // Write currentStage onto BOTH the vehicle and the workflow doc, so the
@@ -4054,13 +4088,24 @@ function appAdvanceToNext(ctx, fromStageName){
   // stage even when optional stages were skipped — this is what makes the
   // Prep for Sale / pipeline counts update.
   var nowISO = new Date().toISOString();
+  // V2: write the DEPARTMENT too — the desktop now trusts the department field
+  // as the source of truth, so this is what keeps desktop + app in step (fixes
+  // "desktop shows all complete when app is at Valeting").
+  var destDept = nextDept || next;
   if (typeof FS!=='undefined' && FS && reg){
-    try { FS.collection('vehicles').doc(String(reg)).set({registration:reg, workflowStage:next}, {merge:true}); } catch(e){}
+    try { FS.collection('vehicles').doc(String(reg)).set({registration:reg, department:destDept, deptManual:true, workflowStage:next, stageStarted:nowISO}, {merge:true}); } catch(e){}
   }
   if (typeof FS!=='undefined' && FS){
-    try { FS.collection('workflows').doc(String(ctx.stockNo)).set({currentStage:next, currentStageAt:nowISO}, {merge:true}); } catch(e){}
+    try { FS.collection('workflows').doc(String(ctx.stockNo)).set({currentStage:next, currentDept:destDept, currentStageAt:nowISO}, {merge:true}); } catch(e){}
   }
   try { var _wf=JSON.parse(localStorage.getItem('ac_wf_'+ctx.stockNo)||'{}'); _wf.currentStage=next; _wf.currentStageAt=nowISO; localStorage.setItem('ac_wf_'+ctx.stockNo, JSON.stringify(_wf)); } catch(e){}
+  // Update the local vehicle object + additions cache so the app's own views agree.
+  try {
+    if (veh) { veh.department=destDept; veh.deptManual=true; veh.workflowStage=next; }
+    var _add=JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
+    var _i=_add.findIndex(function(x){return (x.registration||'').toUpperCase()===(reg||'').toUpperCase();});
+    if(_i>-1){ _add[_i].department=destDept; _add[_i].deptManual=true; _add[_i].workflowStage=next; localStorage.setItem('ce_vehicle_additions', JSON.stringify(_add)); }
+  } catch(e){}
   // Create the next department's job (team handover — to the whole dept).
   if (typeof CE_JOBS!=='undefined'){
     try { CE_JOBS.assignFromHandover({
@@ -5537,7 +5582,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=V2-Dec21a" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=V2-Dec22a" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -5603,7 +5648,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=V2-Dec21a';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=V2-Dec22a';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5637,7 +5682,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=V2-Dec21a';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=V2-Dec22a';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5741,7 +5786,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'V2-Dec21a';   // bump each release
+var CE_APP_VERSION = 'V2-Dec22a';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -5811,7 +5856,7 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=V2-Dec21a"></script>
+  <script src="ace-qr.js?v=V2-Dec22a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>

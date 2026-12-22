@@ -1,4 +1,4 @@
-// CapEYE V2 TEST banner — V2-Dec21a
+// CapEYE V2 TEST banner — V2-Dec22a
 // Shows a clear, fixed "V2 TEST" strip on every V2 page so testers never
 // confuse the V2 sandbox (capeye.co.uk/capeye2/) with the live system.
 // This file exists ONLY in the /capeye2/ fork — it is never added to V1.

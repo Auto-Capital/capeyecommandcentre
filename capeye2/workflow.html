@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye V2-Dec21a — Workflow</title>
+<title>CapEye V2-Dec22a — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=V2-Dec21a"></script>
-<script src="ac-data.js?v=V2-Dec21a"></script>
-<script src="firebase-init.js?v=V2-Dec21a"></script>
-<script src="jobs-sync.js?v=V2-Dec21a"></script>
-<script src="live-sync.js?v=V2-Dec21a"></script>
+<script src="firebase-config.js?v=V2-Dec22a"></script>
+<script src="ac-data.js?v=V2-Dec22a"></script>
+<script src="firebase-init.js?v=V2-Dec22a"></script>
+<script src="jobs-sync.js?v=V2-Dec22a"></script>
+<script src="live-sync.js?v=V2-Dec22a"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=V2-Dec21a"></script>
-<script src="notifications-sync.js?v=V2-Dec21a"></script>
+<script src="notifications.js?v=V2-Dec22a"></script>
+<script src="notifications-sync.js?v=V2-Dec22a"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -382,7 +382,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec21a">
+<link rel="stylesheet" href="mobile-responsive.css?v=V2-Dec22a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -687,15 +687,20 @@ let currentStageIdx = 0;
 function _wfApplyLiveStages(){
   vehicles.forEach(function(v){
     try {
-      // V2: a MANUAL department move is authoritative and must never be undone
-      // by the stage-completion cache. If someone set the department by hand
-      // (deptManual flag, or a department that disagrees with the derived stage),
-      // leave it alone — this is what let "Ready for Sale" get stuck before.
+      // V2: the DEPARTMENT field is the single source of truth. The app sets it
+      // as it advances a van through the departments, and manual moves set it
+      // too. So whenever a vehicle has a department, the desktop trusts it and
+      // does NOT re-derive from the old stage-completion cache — that cache used
+      // different numbering and was what made the desktop show "all completed"
+      // when the app was only at Valeting, and what stopped Ready-for-Sale
+      // showing on the desktop.
+      if (v.department) return;
       if (v.deptManual) return;
       var wf = JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
       // 1) explicit current stage wins (set on every advance)
       if (wf.currentStage){ v.workflowStage = wf.currentStage; if(/ready for sale/i.test(wf.currentStage)) v.status='Ready for Sale'; return; }
-      // 2) otherwise derive from the highest completed stage + 1
+      // 2) otherwise derive from the highest completed stage + 1 (legacy vans
+      //    that have no department yet)
       var done = Object.keys(wf).map(Number).filter(function(n){ return wf[n]&&wf[n].completed; });
       if (done.length){
         var max=Math.max.apply(null,done);
@@ -1609,7 +1614,10 @@ function saveDraft() {
 function openHandoverModal() {
   if (!currentVehicle) { showToast('Select a vehicle first','error'); return; }
   const stage = AC_WORKFLOW_STAGES[currentStageIdx];
-  const nextStage = AC_WORKFLOW_STAGES[currentStageIdx+1];
+  // V2: show the next DEPARTMENT, not the old next stage.
+  var _curDept = (typeof ceVehicleDept==='function') ? ceVehicleDept(currentVehicle) : (typeof ceStageToDept==='function'?ceStageToDept(stage.name):stage.name);
+  var _nextDeptObj = (typeof ceNextDept==='function') ? ceNextDept(_curDept) : null;
+  const nextStage = _nextDeptObj ? { name: (typeof ceDeptLabel==='function'?ceDeptLabel(_nextDeptObj.key):_nextDeptObj.key) } : null;
   // Vehicle strip
   document.getElementById('hoVehicleStrip').innerHTML =
     `<div style="display:flex;align-items:center;gap:12px">
@@ -1723,42 +1731,59 @@ function confirmHandover() {
   wf[sid] = {...wf[sid],...collectForm(),completed:true,completedAt:new Date().toISOString()};
   _clearDraftJob(currentVehicle.stockNo, sid);
   if (sid < AC_WORKFLOW_STAGES.length) { if(!wf[sid+1])wf[sid+1]={}; wf[sid+1].startedAt=new Date().toISOString(); }
-  // Advance the vehicle's displayed stage to the next one (fixes pipeline/bar
-  // still showing the old stage after a handover).
-  var nextStageObj = AC_WORKFLOW_STAGES[currentStageIdx+1];
-  if (nextStageObj) {
-    currentVehicle.workflowStage = nextStageObj.name;
-    currentVehicle.stageStarted = new Date().toLocaleDateString('en-GB');
+  // V2: advance through the 6 DEPARTMENTS (Intake → PDI → Workshop → Valeting →
+  // Advertising → Sales), NOT the old 11-stage chain. This is what was sending a
+  // completed Intake to "Bodywork" on the desktop. The destination department
+  // decides both the vehicle's new department and which checklist the next
+  // person's app opens.
+  var curDept = (typeof ceVehicleDept==='function') ? ceVehicleDept(currentVehicle)
+                : (typeof ceStageToDept==='function' ? ceStageToDept(stage.name) : stage.name);
+  var nextDept = (typeof ceNextDept==='function') ? ceNextDept(curDept) : null;
+  // nextDept is a dept object {key,label,...} or null at the end of the flow.
+  var nextDeptKey = nextDept ? nextDept.key : null;
+  // Ready for Sale / Sold are terminal states, not working departments — treat
+  // them as "end of flow" so we don't create a job for a non-existent team.
+  if (nextDeptKey === AC_DEPT_STATES.READY || nextDeptKey === AC_DEPT_STATES.SOLD) nextDeptKey = null;
+  var destName, destStageId;
+  if (nextDeptKey) {
+    currentVehicle.department = nextDeptKey;
+    currentVehicle.deptManual = true;   // keep it from being undone by the stage overlay
+    currentVehicle.workflowStage = (typeof ceDeptToStage==='function' ? ceDeptToStage(nextDeptKey) : nextDeptKey) || nextDeptKey;
+    currentVehicle.stageStarted = new Date().toISOString();
+    destName = nextDeptKey;
+    destStageId = (typeof appStageIdByName==='function') ? null : null;
     if (typeof saveVehicleFS==='function'){ try{ saveVehicleFS(currentVehicle,function(){}); }catch(e){} }
-  }
-  // Completing "Prep for Sale" (advertising + docs) auto-sets Ready for Sale.
-  if (stage.name === 'Prep for Sale') {
+  } else {
+    // End of the flow → Ready for Sale.
+    currentVehicle.department = AC_DEPT_STATES.READY;
+    currentVehicle.deptManual = true;
     currentVehicle.readyForSale = true;
     currentVehicle.advertised = true;
     currentVehicle.status = 'Ready for Sale';
+    currentVehicle.workflowStage = 'Ready for Sale';
+    destName = 'Ready for Sale';
     if (typeof saveVehicleFS === 'function') { try { saveVehicleFS(currentVehicle, function(){}); } catch(e){} }
   }
+  // Completing the Advertising/Prep department also marks Ready for Sale.
+  if (curDept === 'Advertising' || stage.name === 'Prep for Sale') {
+    // handled above when nextDept is null; nothing extra needed
+  }
   saveWorkflow(currentVehicle.stockNo, wf);
-  saveHandover(currentVehicle.stockNo, sid, {toName, priority, note, fromStage:stage.name});
-  // Create a SHARED job so the assignee sees it live on their own login / phone.
-  if (typeof CE_JOBS !== 'undefined') {
-    // The job is for the DESTINATION stage (where it's handed TO), so the
-    // assignee's app opens THAT stage's checklist — e.g. hand to Valeting →
-    // the job is a Valeting job, not the stage just completed.
-    var destStage = nextStageObj || stage;
-    // Carry forward the work the inspector flagged, so the next person sees the
-    // required tasks on their job card.
+  saveHandover(currentVehicle.stockNo, sid, {toName, priority, note, fromStage:(typeof ceDeptLabel==='function'?ceDeptLabel(curDept):stage.name)});
+  // Create a SHARED job for the DESTINATION DEPARTMENT so that department's team
+  // sees it live and their app opens the right checklist.
+  if (typeof CE_JOBS !== 'undefined' && nextDeptKey) {
     var workRequired = _collectWorkRequired(wf, sid);
     CE_JOBS.assignFromHandover({
       stockNo: currentVehicle.stockNo,
       reg: currentVehicle.registration,
-      stageId: destStage.id,
-      stageName: destStage.name,
-      assignedTo: toName,
-      assignedToDept: toDept,   // set when handed to a whole department
+      stageId: null,
+      stageName: nextDeptKey,          // department name → app shows that dept's checklist
+      assignedTo: toName || '',
+      assignedToDept: toDept || nextDeptKey,   // whole department sees it if no person chosen
       assignedBy: getCurrentUser().name,
       note: note,
-      workRequired: workRequired,   // inspector's flagged tasks for this vehicle
+      workRequired: workRequired,
       priority: priority,
       vehicle: currentVehicle.registration + ' ' + currentVehicle.make + ' ' + currentVehicle.model
     });
@@ -2246,8 +2271,8 @@ function saveWfEdit(){
     </div>
   </div>
 </div>
-<script src="mobile-menu.js?v=V2-Dec21a"></script>
-  <script src="ace-widget.js?v=V2-Dec21a"></script>
+<script src="mobile-menu.js?v=V2-Dec22a"></script>
+  <script src="ace-widget.js?v=V2-Dec22a"></script>
 <script src="v2-test-banner.js"></script>
 </body>
 </html>
