@@ -4,7 +4,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="ce-maintenance.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CapEye Staff">
 <meta name="theme-color" content="#414042">
-<link rel="manifest" href="staff-manifest.json?v=Dec04y">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=Dec04y">
-<link rel="icon" type="image/png" href="favicon.png?v=Dec04y">
+<link rel="manifest" href="staff-manifest.json?v=GOLIVE-Dec22a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=GOLIVE-Dec22a">
+<link rel="icon" type="image/png" href="favicon.png?v=GOLIVE-Dec22a">
 <meta name="description" content="CapEye Staff — your jobs and tasks for Auto Capital. Log in, see what's assigned to you, inspect vehicles and sign off.">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
@@ -28,19 +27,19 @@
 <meta name="twitter:title" content="CapEye Staff App">
 <meta name="twitter:description" content="Your jobs and tasks for Auto Capital.">
 <meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
-<title>CapEYE Dec04y — Staff App</title>
+<title>CapEYE GOLIVE-Dec22a — Staff App</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04y"></script>
-<script src="./ac-data.js?v=Dec04y"></script>
-<script src="firebase-init.js?v=Dec04y"></script>
-<script src="jobs-sync.js?v=Dec04y"></script>
+<script src="firebase-config.js?v=GOLIVE-Dec22a"></script>
+<script src="./ac-data.js?v=GOLIVE-Dec22a"></script>
+<script src="firebase-init.js?v=GOLIVE-Dec22a"></script>
+<script src="jobs-sync.js?v=GOLIVE-Dec22a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04y"></script>
-<script src="notifications-sync.js?v=Dec04y"></script>
+<script src="notifications.js?v=GOLIVE-Dec22a"></script>
+<script src="notifications-sync.js?v=GOLIVE-Dec22a"></script>
 <style>
 :root{
   /* CapEYE theme: #414042 dark-grey BACKGROUND with clean WHITE tiles/cards,
@@ -220,7 +219,7 @@ html,
 <!-- LOGIN SCREEN -->
 <!-- ═══ SCREEN 1: INSTALL (shown in browser, before adding to home screen) ═══ -->
 <div id="installScreen" class="ob-screen" style="display:none">
-  <img src="capeye-logo-full.png?v=Dec04y" alt="CapEYE" class="ob-logo">
+  <img src="capeye-logo-full.png?v=GOLIVE-Dec22a" alt="CapEYE" class="ob-logo">
   <div id="installWho" class="ob-sub">Auto Capital Staff App</div>
 
   <div class="ob-card">
@@ -233,7 +232,7 @@ html,
 
 <!-- ═══ SCREEN 2: PIN LOGIN (shown in the installed app) ═══ -->
 <div id="loginScreen" class="ob-screen" style="display:none;gap:14px">
-  <img src="capeye-logo-full.png?v=Dec04y" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
+  <img src="capeye-logo-full.png?v=GOLIVE-Dec22a" alt="CapEYE" class="ob-logo" style="max-width:220px;margin-bottom:6px">
   <div style="width:100%;max-width:320px;text-align:center">
     <div id="pinWho" class="ob-title">Welcome</div>
     <div id="pinHint" class="ob-hint">Enter your 4-digit PIN</div>
@@ -266,7 +265,7 @@ html,
 
 <!-- ═══ SCREEN 3: PERMISSIONS (first login only) ═══ -->
 <div id="permScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04y" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
+  <img src="capeye-eye.png?v=GOLIVE-Dec22a" alt="CapEYE" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px">
   <div class="ob-title" style="margin-bottom:6px">You're in! 🎉</div>
   <div class="ob-sub" style="margin-bottom:24px;max-width:320px">Turn these on so CapEYE works properly on your phone.</div>
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
@@ -291,7 +290,7 @@ html,
 
 <!-- ═══ SCREEN 4: WELCOME (after signing on for the day) ═══ -->
 <div id="welcomeScreen" class="ob-screen" style="display:none">
-  <img src="capeye-eye.png?v=Dec04y" alt="CapEYE" class="ob-welcome-eye">
+  <img src="capeye-eye.png?v=GOLIVE-Dec22a" alt="CapEYE" class="ob-welcome-eye">
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--on-dark);margin-top:16px">Welcome to <span style="color:#2f6cff">Cap</span><span style="color:#fff">EYE</span></div>
   <div id="welcomeWho" class="ob-sub" style="margin-top:4px"></div>
 </div>
@@ -330,7 +329,7 @@ html,
   <!-- TOPBAR -->
   <div class="topbar">
     <button class="topbar-logo" onclick="showScreen('dash')" title="Home" aria-label="Home">
-      <img src="capeye-eye.png?v=Dec04y" alt="CapEYE">
+      <img src="capeye-eye.png?v=GOLIVE-Dec22a" alt="CapEYE">
       <div class="logo-text"><span class="cap">Cap</span><span class="eye">EYE</span></div>
     </button>
     <div class="topbar-right">
@@ -369,10 +368,7 @@ html,
             <span class="fn-ic" style="background:#e7eeff;color:#2f6cff"><i class="fas fa-clipboard-check"></i></span>
             <span class="fn-lbl">Intake</span>
           </button>
-          <button class="fn-card b-teal" onclick="appScanQR()">
-            <span class="fn-ic" style="background:#e3f7f4;color:#0d9488"><i class="fas fa-qrcode"></i></span>
-            <span class="fn-lbl">Scan QR</span>
-          </button>
+          <!-- V2 LITE: Scan QR and Price Check removed (Ibrahim). -->
           <button class="fn-card b-purple" onclick="openVehicleFinder('find')">
             <span class="fn-ic" style="background:#eee9ff;color:#6d3cff"><i class="fas fa-magnifying-glass"></i></span>
             <span class="fn-lbl">Find Vehicle</span>
@@ -380,10 +376,6 @@ html,
           <button class="fn-card b-blue" onclick="openAnyDvlaCheck()">
             <span class="fn-ic" style="background:#e7eeff;color:#2f6cff"><i class="fas fa-id-card"></i></span>
             <span class="fn-lbl">DVLA Check</span>
-          </button>
-          <button class="fn-card b-teal" onclick="openPriceCheck()">
-            <span class="fn-ic" style="background:#e3f7f4;color:#16a34a"><i class="fas fa-magnifying-glass-dollar"></i></span>
-            <span class="fn-lbl">Price Check</span>
           </button>
           <button class="fn-card b-orange" id="fnPxCheck" onclick="openPxCheck()" style="display:none">
             <span class="fn-ic" style="background:#fff0e3;color:#ff6a2b"><i class="fas fa-right-left"></i></span>
@@ -401,10 +393,7 @@ html,
             <span class="fn-ic" style="background:#e7eeff;color:#2f6cff"><i class="fas fa-list-check"></i></span>
             <span class="fn-lbl">My Tasks</span>
           </button>
-          <button class="fn-card b-yellow" onclick="showScreen('team')">
-            <span class="fn-ic" style="background:#fdf3d9;color:#d9a200"><i class="fas fa-users"></i></span>
-            <span class="fn-lbl">Who's In</span>
-          </button>
+          <!-- V2 LITE: Who's In removed (Ibrahim). -->
           <button class="fn-card b-red" onclick="openSignOff()">
             <span class="fn-ic" style="background:#fde7e6;color:#e2231a"><i class="fas fa-right-from-bracket"></i></span>
             <span class="fn-lbl" style="color:#b91c1c">Sign Off</span>
@@ -434,9 +423,11 @@ html,
       <div class="section-pad">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
           <div id="tasksTitle" style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;letter-spacing:.5px">My Tasks</div>
+          <!-- V2: three task states (Ibrahim) — Not Started / Started / Completed -->
           <div style="display:flex;gap:6px">
-            <button onclick="setTaskFilter('pending')" id="tfPending" class="t-btn t-btn-start" style="font-size:11px;padding:5px 12px;border-radius:8px;background:rgba(59,127,245,.2)">Pending</button>
-            <button onclick="setTaskFilter('done')" id="tfDone" class="t-btn" style="font-size:11px;padding:5px 12px;border-radius:8px;background:var(--bg3)">Done</button>
+            <button onclick="setTaskFilter('notstarted')" id="tfNot" class="t-btn" style="font-size:11px;padding:5px 11px;border-radius:8px;background:rgba(59,127,245,.2)">Not started</button>
+            <button onclick="setTaskFilter('started')" id="tfStarted" class="t-btn" style="font-size:11px;padding:5px 11px;border-radius:8px;background:var(--bg3)">Started</button>
+            <button onclick="setTaskFilter('done')" id="tfDone" class="t-btn" style="font-size:11px;padding:5px 11px;border-radius:8px;background:var(--bg3)">Completed</button>
           </div>
         </div>
         <!-- Managers only: My jobs ↔ All jobs, plus a person filter in All mode -->
@@ -553,7 +544,7 @@ function buildAppVehicles(){
 }
 var vehicles = buildAppVehicles();
 let currentStaff = null;
-let taskFilter = 'pending';
+let taskFilter = 'notstarted';   // V2: Not started / started / done
 let taskScope = 'mine';   // managers can switch to 'all'
 let inspVehicle = null;
 let signoffTaskId = null;
@@ -1643,21 +1634,35 @@ function buildTasks() {
     var sel2=document.getElementById('taskPersonFilter'); if(sel2) sel2.style.display='none';
   }
 
-  var filtered = tasks.filter(function(t){ return t.status===taskFilter; });
+  // V2: map the three UI states onto the data model.
+  //   notstarted = pending job that hasn't been started yet (no startedAt)
+  //   started    = pending job that's been started (has startedAt)
+  //   done       = completed
+  var filtered = tasks.filter(function(t){
+    if (taskFilter==='done')        return t.status==='done';
+    if (taskFilter==='started')     return t.status!=='done' && !!t.startedAt;
+    /* notstarted */                return t.status!=='done' && !t.startedAt;
+  });
   if (taskScope==='all' && personFilter){
     filtered = filtered.filter(function(t){ return (t.assignedTo||'')===personFilter; });
   }
   filtered.sort(function(a,b){ return (b.assignedAt||0)-(a.assignedAt||0); });   // newest first
 
   var showWho = (taskScope==='all');
+  var emptyMsg = taskFilter==='done' ? 'No completed jobs yet.'
+               : taskFilter==='started' ? 'Nothing in progress right now.'
+               : (taskScope==='all'?'No jobs waiting to start. 🎉':'Nothing waiting on you. 🎉');
   document.getElementById('taskList').innerHTML = filtered.map(function(t){ return renderTaskCard(t,false,showWho); }).join('')
-    || '<div class="empty"><i class="fas fa-'+(taskFilter==='pending'?'tasks':'check-double')+'"></i><p>'+(taskFilter==='pending'?(taskScope==='all'?'No open jobs anywhere. 🎉':'No pending tasks! 🎉'):'No completed jobs yet.')+'</p></div>';
+    || '<div class="empty"><i class="fas fa-'+(taskFilter==='done'?'check-double':'tasks')+'"></i><p>'+emptyMsg+'</p></div>';
 }
 
 function setTaskFilter(f) {
   taskFilter = f;
-  document.getElementById('tfPending').style.background = f==='pending'?'rgba(59,127,245,.2)':'var(--bg3)';
-  document.getElementById('tfDone').style.background = f==='done'?'rgba(34,197,94,.15)':'var(--bg3)';
+  var on='rgba(59,127,245,.2)', onDone='rgba(34,197,94,.15)', off='var(--bg3)';
+  var bN=document.getElementById('tfNot'), bS=document.getElementById('tfStarted'), bD=document.getElementById('tfDone');
+  if(bN) bN.style.background = f==='notstarted'?on:off;
+  if(bS) bS.style.background = f==='started'?'rgba(245,158,11,.2)':off;
+  if(bD) bD.style.background = f==='done'?onDone:off;
   buildTasks();
 }
 
@@ -1667,6 +1672,22 @@ function setTaskScope(s){
   if(mine) mine.style.background = s==='mine'?'rgba(59,127,245,.2)':'var(--bg3)';
   if(all)  all.style.background  = s==='all' ?'rgba(59,127,245,.2)':'var(--bg3)';
   buildTasks();
+}
+
+// V2 job timer — format a millisecond span as "Xh Ym" (Ibrahim: hours + mins).
+function ceDurationHM(ms){
+  if(!ms || ms<0) ms=0;
+  var mins = Math.floor(ms/60000);
+  var h = Math.floor(mins/60), m = mins%60;
+  if (h>0) return h+'h '+m+'m';
+  return m+'m';
+}
+// Elapsed/working time for a task: started→completed if done, else started→now.
+function ceTaskTimer(task){
+  if(!task || !task.startedAt) return null;
+  var start = new Date(task.startedAt).getTime();
+  var end = (task.status==='done' && task.completedAt) ? new Date(task.completedAt).getTime() : Date.now();
+  return ceDurationHM(end-start);
 }
 
 function renderTaskCard(task, compact, showWho) {
@@ -1691,10 +1712,12 @@ function renderTaskCard(task, compact, showWho) {
         <span class="task-time"><i class="fas fa-clock"></i> Assigned ${ago}</span>
         <span class="task-time">${v.location||''}</span>
       </div>
+      ${(task.startedAt&&task.status!=='done')?`<div class="ce-job-timer" data-started="${task.startedAt}" style="font-size:12px;color:#b45309;font-weight:800;margin-top:6px"><i class="fas fa-stopwatch" style="margin-right:5px"></i>Working: ${ceTaskTimer(task)}</div>`:''}
+      ${(task.status==='done'&&task.startedAt)?`<div style="font-size:12px;color:var(--ink3);font-weight:700;margin-top:6px"><i class="fas fa-stopwatch" style="margin-right:5px"></i>Took ${ceTaskTimer(task)}</div>`:''}
       ${showWho&&task.assignedTo?`<div style="font-size:12px;color:var(--blue);font-weight:700;margin-top:6px"><i class="fas fa-user" style="margin-right:5px"></i>${task.assignedTo}${task.startedAt?' · ▶️ started':''}</div>`:''}
       ${task.status==='pending'?'<div style="font-size:11px;color:var(--blue);font-weight:700;margin-top:6px"><i class="fas fa-hand-pointer" style="margin-right:4px"></i>Tap to open the card</div>':''}
     </div>
-    ${task.status==='pending'?renderTaskActions(task):'<div style="padding:8px 16px;font-size:12px;color:var(--green);font-weight:700">✓ Completed '+timeAgo(new Date(task.completedAt||Date.now()))+'</div>'}
+    ${task.status==='pending'?renderTaskActions(task):'<div style="padding:8px 16px;font-size:12px;color:var(--green);font-weight:700">✓ Completed '+timeAgo(new Date(task.completedAt||Date.now()))+(task.startedAt?(' · took '+ceTaskTimer(task)):'')+'</div>'}
   </div>`;
 }
 
@@ -5514,7 +5537,7 @@ function _applyGate(){
       document.body.appendChild(gate);
     }
     var nm=(currentStaff||'').split(' ')[0]||'there';
-    gate.innerHTML='<img src="capeye-eye.png?v=Dec04y" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
+    gate.innerHTML='<img src="capeye-eye.png?v=GOLIVE-Dec22a" alt="CapEYE" style="width:66px;height:66px;object-fit:contain;margin-bottom:18px">'+
       '<div style="font-size:24px;font-weight:800;margin-bottom:8px">Hello '+nm+'</div>'+
       '<div style="font-size:14px;color:var(--on-dark-muted);max-width:300px;margin-bottom:24px;line-height:1.5">Please sign on to start your day. We\'ll take a quick photo and time-stamp it.</div>'+
       '<button onclick="openSignOn()" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:15px 40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.4)"><i class="fas fa-camera"></i> Sign On</button>';
@@ -5580,7 +5603,7 @@ function _qrLoopNative(){
 var _jsqrReady=false;
 function _qrLoadJsQR(cb){
   if(_jsqrReady||window.jsQR){ _jsqrReady=true; return cb(true); }
-  var s=document.createElement('script'); s.src='jsqr-lib.js?v=Dec04y';   // vendored locally — no CDN
+  var s=document.createElement('script'); s.src='jsqr-lib.js?v=GOLIVE-Dec22a';   // vendored locally — no CDN
   s.onload=function(){ _jsqrReady=true; cb(!!window.jsQR); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5614,7 +5637,7 @@ function _closeQRScan(){ try{ if(_qrScanRAF) cancelAnimationFrame(_qrScanRAF); }
 // ---- A4 INTAKE SHEET: logo, details, QR with border, mismatch footer --------
 function _ceQRLibReady(cb){
   if(window.QRCode){ return cb(true); }
-  var s=document.createElement('script'); s.src='qrcode-lib.js?v=Dec04y';
+  var s=document.createElement('script'); s.src='qrcode-lib.js?v=GOLIVE-Dec22a';
   s.onload=function(){ cb(!!window.QRCode); }; s.onerror=function(){ cb(false); };
   document.head.appendChild(s);
 }
@@ -5694,6 +5717,19 @@ function _printIntakeA4(){
 <script>
 document.addEventListener('DOMContentLoaded',function(){
   var b=document.getElementById('userBadge');if(b)b.textContent='AUTO CAPITAL';
+  // V2 job timer ticker — update any live "Working: Xh Ym" labels every minute
+  // without re-rendering the whole task list.
+  if(!window._ceTimerIv){
+    window._ceTimerIv = setInterval(function(){
+      try {
+        document.querySelectorAll('.ce-job-timer').forEach(function(el){
+          var s = el.getAttribute('data-started'); if(!s) return;
+          var ms = Date.now() - new Date(s).getTime();
+          el.innerHTML = '<i class="fas fa-stopwatch" style="margin-right:5px"></i>Working: '+ceDurationHM(ms);
+        });
+      } catch(e){}
+    }, 60000);
+  }
 });
 function doLogout(){window.location.href='./login.html';}
 </script>
@@ -5705,7 +5741,7 @@ function doLogout(){window.location.href='./login.html';}
 // serving stale files even after reinstalling). This forces a one-time clean
 // update: if the running code's version doesn't match, clear every cache,
 // update the service worker, and reload once.
-var CE_APP_VERSION = 'Dec04y';   // bump each release
+var CE_APP_VERSION = 'GOLIVE-Dec22a';   // bump each release
 // Show a friendly "Update available — tap to update" banner when a new build is
 // ready, instead of silently reloading mid-job. Staff finish what they're doing,
 // then tap to get the new version. Falls back to auto-reload only if they ignore it.
@@ -5775,6 +5811,6 @@ function ceShowUpdateBanner(reg){
   });
 })();
 </script>
-  <script src="ace-qr.js?v=Dec04y"></script>
+  <script src="ace-qr.js?v=GOLIVE-Dec22a"></script>
 </body>
 </html>

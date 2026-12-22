@@ -1,6 +1,6 @@
 // CapEye Auto Capital | CapEye Final V1.1
-// Build: v20261203-Dec04y  (bump this on each release so old caches are purged)
-const CACHE_NAME = 'capeye-Dec04y';
+// Build: v20261203-GOLIVE-Dec22a  (bump this on each release so old caches are purged)
+const CACHE_NAME = 'capeye-golive-Dec22a';
 
 // Install — DON'T skip waiting automatically. The app shows an
 // "Update available" banner and the user taps "Update now", which posts
@@ -17,8 +17,11 @@ self.addEventListener('message', e => {
 // Activate — delete ALL old caches, take control immediately
 self.addEventListener('activate', e => {
   e.waitUntil(
+    // Go-live: wipe every old cache (incl. the old V1 root cache capeye-Dec04y)
+    // so team devices switch cleanly to V2 — but leave the /capeye1/ archive's
+    // own cache alone.
     caches.keys().then(keys => Promise.all(
-      keys.map(k => caches.delete(k))  // Delete every old cache
+      keys.filter(k => k !== CACHE_NAME && !/capeye-v1archive/.test(k)).map(k => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });

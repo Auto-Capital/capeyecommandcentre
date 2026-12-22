@@ -7,6 +7,31 @@
 
 var _firebaseApp, DB, AUTH, STORE, FS;
 
+// ── LIVE DATA CHANGE BROADCAST ────────────────────────────────────────
+// A single place that tells every open page "the data changed, re-render".
+// Fixes the "audit shows it but dashboard/workflow don't update" problem:
+// pages listen for 'ce:datachanged' and refresh their views. Debounced so a
+// burst of writes causes one repaint, not a flicker.
+var _ceBcTimer = null;
+function _ceBroadcastDataChange(what){
+  try {
+    if (_ceBcTimer) clearTimeout(_ceBcTimer);
+    _ceBcTimer = setTimeout(function(){
+      try { window.dispatchEvent(new CustomEvent('ce:datachanged', { detail:{ what: what||'all' } })); } catch(e){}
+    }, 180);
+  } catch(e){}
+}
+
+// V2 one-time stock reset — clear any cached vehicle additions from an earlier
+// V2 load so CapEYE stock genuinely starts at 0 for manual entry. Runs once per
+// browser (guarded by a flag) so it never wipes vehicles Ibrahim adds later.
+try {
+  if (localStorage.getItem('ce_v2_stock_reset') !== 'Dec15a') {
+    localStorage.removeItem('ce_vehicle_additions');
+    localStorage.setItem('ce_v2_stock_reset', 'Dec15a');
+  }
+} catch(e){}
+
 // IMPORTANT: each Firebase service is initialised INDEPENDENTLY and guarded.
 // The staff app does NOT load the Realtime Database SDK, so firebase.database()
 // throws there — previously that crashed the whole init and left FS undefined
@@ -16,6 +41,27 @@ catch(e){ try { _firebaseApp = firebase.app(); } catch(e2){ console.warn('[CapEy
 
 try { AUTH  = (firebase.auth)      ? firebase.auth()      : null; } catch(e){ AUTH=null;  console.warn('[CapEye] auth unavailable', e); }
 try { FS    = (firebase.firestore) ? firebase.firestore() : null; } catch(e){ FS=null;    console.warn('[CapEye] firestore unavailable', e); }
+
+// ══════════════════════════════════════════════════════════════════════
+// CAPEYE V2 — DATA ISOLATION
+// Every Firestore collection is transparently prefixed with "v2_" so this
+// preview build reads/writes its OWN data and can never touch or corrupt the
+// live V1 system. One wrapper does it for every page — no per-call changes.
+// To promote V2 to live later, simply remove this prefix (set to '').
+// ══════════════════════════════════════════════════════════════════════
+var CE_V2_PREFIX = 'v2_';
+if (FS && !FS.__v2wrapped) {
+  var _realCollection = FS.collection.bind(FS);
+  FS.collection = function(name){
+    // Only prefix top-level app collections; leave anything already prefixed.
+    if (typeof name === 'string' && name.indexOf(CE_V2_PREFIX) !== 0) {
+      return _realCollection(CE_V2_PREFIX + name);
+    }
+    return _realCollection(name);
+  };
+  FS.__v2wrapped = true;
+  try { console.log('[CapEye V2] data isolated → collections prefixed "'+CE_V2_PREFIX+'"'); } catch(e){}
+}
 try { STORE = (firebase.storage)   ? firebase.storage()   : null; } catch(e){ STORE=null; }
 try { DB    = (firebase.database)  ? firebase.database()   : null; } catch(e){ DB=null; }   // optional — app doesn't load this SDK
 
@@ -459,6 +505,24 @@ function deleteAuctionFS(docId, callback) {
 }
 
 // ── VEHICLE ADDITIONS ─────────────────────────────────────────────────
+// MERGE helper — combine the local cache with Firestore by registration so a
+// vehicle just added locally is NEVER wiped by a Firestore snapshot that hasn't
+// caught up yet. This is what stops the "shows then disappears then shows"
+// flicker. The newest write (by editedAt/stageStarted/_ts) wins per reg.
+function _ceMergeVehicles(localArr, remoteArr){
+  var byReg = {};
+  function key(v){ return String(v.registration||v._id||'').toUpperCase(); }
+  function stamp(v){ return Date.parse(v.editedAt||v.stageStarted||v.addedAt||'')||v._ts||0; }
+  (localArr||[]).forEach(function(v){ var k=key(v); if(k) byReg[k]=v; });
+  (remoteArr||[]).forEach(function(v){
+    var k=key(v); if(!k) return;
+    var cur=byReg[k];
+    // Keep whichever record is newer; if remote is newer or equal, take remote.
+    if(!cur || stamp(v)>=stamp(cur)) byReg[k]=v;
+  });
+  return Object.keys(byReg).map(function(k){ return byReg[k]; });
+}
+
 function loadVehicleAdditionsFS(callback) {
   var cached = [];
   try { cached = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]'); } catch(e){}
@@ -467,26 +531,37 @@ function loadVehicleAdditionsFS(callback) {
   if (!FS) return;
   FS.collection('vehicles').get()
     .then(function(snap) {
-      var vehicles = [];
-      snap.forEach(function(doc) { vehicles.push(Object.assign({ _id: doc.id }, doc.data())); });
-      localStorage.setItem('ce_vehicle_additions', JSON.stringify(vehicles));
-      if (callback) callback(vehicles);
+      var remote = [];
+      snap.forEach(function(doc) { remote.push(Object.assign({ _id: doc.id }, doc.data())); });
+      // MERGE, don't overwrite — local-only additions survive until Firestore
+      // confirms them, and confirmed Firestore rows win on later edits.
+      var merged = _ceMergeVehicles(cached, remote);
+      try { localStorage.setItem('ce_vehicle_additions', JSON.stringify(merged)); } catch(e){}
+      if (callback) callback(merged);
+      // Tell every open page the vehicle data changed so it re-renders.
+      _ceBroadcastDataChange('vehicles');
     })
     .catch(function(err){ console.warn('[CapEye] loadVehicleAdditionsFS error:', err); });
 }
 
 function saveVehicleFS(vehicle, callback) {
-  if (!FS) {
-    var vehicles = [];
-    try { vehicles = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]'); } catch(e){}
-    vehicles.push(vehicle);
-    localStorage.setItem('ce_vehicle_additions', JSON.stringify(vehicles));
-    if (callback) callback();
-    return;
-  }
-  FS.collection('vehicles').doc(vehicle.registration).set(vehicle)
-    .then(function() { loadVehicleAdditionsFS(callback); })
-    .catch(function(err){ console.warn('[CapEye] saveVehicleFS error:', err); });
+  // Stamp the write so the merge can tell which record is newest.
+  try { vehicle.editedAt = new Date().toISOString(); vehicle._ts = Date.now(); } catch(e){}
+  // Always update the local cache FIRST (keyed by reg → no duplicates) so the
+  // vehicle shows instantly and never flickers out.
+  try {
+    var arr = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
+    var k = String(vehicle.registration||'').toUpperCase();
+    var i = arr.findIndex(function(x){ return String(x.registration||'').toUpperCase()===k; });
+    if (i>-1) arr[i] = Object.assign({}, arr[i], vehicle); else arr.push(vehicle);
+    localStorage.setItem('ce_vehicle_additions', JSON.stringify(arr));
+  } catch(e){}
+  _ceBroadcastDataChange('vehicles');
+
+  if (!FS) { if (callback) callback(); return; }
+  FS.collection('vehicles').doc(vehicle.registration).set(vehicle, {merge:true})
+    .then(function() { if (callback) callback(); _ceBroadcastDataChange('vehicles'); })
+    .catch(function(err){ console.warn('[CapEye] saveVehicleFS error:', err); if (callback) callback(); });
 }
 
 // ── PHOTO STORAGE ─────────────────────────────────────────────────────

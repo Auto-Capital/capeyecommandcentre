@@ -4,12 +4,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="ce-maintenance.js"></script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEYE Dec04y — Dashboard</title>
+<title>CapEYE GOLIVE-Dec22a — Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
@@ -31,11 +30,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04y"></script>
-<script src="ac-data.js?v=Dec04y"></script>
-<script src="firebase-init.js?v=Dec04y"></script>
-<script src="jobs-sync.js?v=Dec04y"></script>
-<script src="live-sync.js?v=Dec04y"></script>
+<script src="firebase-config.js?v=GOLIVE-Dec22a"></script>
+<script src="ac-data.js?v=GOLIVE-Dec22a"></script>
+<script src="firebase-init.js?v=GOLIVE-Dec22a"></script>
+<script src="jobs-sync.js?v=GOLIVE-Dec22a"></script>
+<script src="live-sync.js?v=GOLIVE-Dec22a"></script>
 <script>
 (function() {
   var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
@@ -48,8 +47,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04y"></script>
-<script src="notifications-sync.js?v=Dec04y"></script>
+<script src="notifications.js?v=GOLIVE-Dec22a"></script>
+<script src="notifications-sync.js?v=GOLIVE-Dec22a"></script>
 <style>
 /* ── RESET & ROOT ── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -114,7 +113,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
   /* Van photo behind the text, with a dark scrim on top so text stays legible */
   background:
     linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
-    url('banner-vans.png?v=Dec04y');
+    url('banner-vans.png?v=GOLIVE-Dec22a');
   background-size:cover;
   background-position:center 35%;
   background-repeat:no-repeat;
@@ -263,7 +262,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
 .notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04y">
+<link rel="stylesheet" href="mobile-responsive.css?v=GOLIVE-Dec22a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -292,8 +291,10 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
     <a class="nav-link" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
     <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
     <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
+    <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="daily-report.html"><i class="fas fa-clipboard-list"></i> Daily Report</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
-    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Management Report</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
     <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
     <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
@@ -367,9 +368,13 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
       <div class="ql-icon" style="background:#374151"><i class="fas fa-key"></i></div>
       <span class="ql-label">eTrack Keys</span>
     </a>
+    <a class="ql-btn" href="daily-report.html">
+      <div class="ql-icon" style="background:#001a4d"><i class="fas fa-clipboard-list"></i></div>
+      <span class="ql-label">Daily Report</span>
+    </a>
     <a class="ql-btn" href="management-report.html">
       <div class="ql-icon" style="background:#001a4d"><i class="fas fa-file-invoice"></i></div>
-      <span class="ql-label">Daily Report</span>
+      <span class="ql-label">Management Report</span>
     </a>
     <a class="ql-btn" href="help.html">
       <div class="ql-icon" style="background:#0d9488"><i class="fas fa-circle-question"></i></div>
@@ -402,23 +407,24 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
       <div class="scroll-y" style="max-height:calc(100vh - 220px);min-height:200px" id="today-list"></div>
     </div>
 
-    <!-- COL 2 ROW 1: Pipeline + Stock Age + Alerts -->
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+    <!-- COL 2 ROW 1: Department Flow + Today's View (V2) -->
+    <!-- V2: Stock Age card removed (Ibrahim). "Vehicles by Stage" is now the
+         department prep-flow donut, and the old "Alerts" panel is now
+         "Today — jobs started today" per Ibrahim's update. -->
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px">
       <div class="card clickable" onclick="_cardGo(event,'workflow.html')">
-        <div class="card-h"><i class="fas fa-layer-group" style="color:var(--navy)"></i> Vehicles by Stage <i class="fas fa-arrow-right card-go"></i></div>
+        <div class="card-h"><i class="fas fa-diagram-project" style="color:var(--navy)"></i> Department Flow <i class="fas fa-arrow-right card-go"></i></div>
         <div id="pipeline"></div>
       </div>
-      <div class="card clickable" onclick="_cardGo(event,'inventory.html')">
-        <div class="card-h"><i class="fas fa-calendar-days" style="color:var(--green)"></i> Stock Age <i class="fas fa-arrow-right card-go"></i></div>
-        <div id="age-chart"></div>
-      </div>
-      <div class="card clickable" onclick="_cardGo(event,'alerts.html')">
+      <div class="card clickable" onclick="_cardGo(event,'audit.html')">
         <div class="card-h-row">
-          <div class="card-h"><i class="fas fa-triangle-exclamation" style="color:var(--red)"></i> Alerts</div>
+          <div class="card-h"><i class="fas fa-bolt" style="color:var(--green)"></i> Today</div>
           <span id="alert-count" style="font-size:11px;color:var(--ink3)"></span>
         </div>
         <div class="scroll-y" style="max-height:260px" id="alerts-mini"></div>
       </div>
+      <!-- Hidden: Stock Age removed in V2 -->
+      <div style="display:none"><div id="age-chart"></div></div>
     </div>
 
     <!-- COL 2 ROW 2: Ready for Sale · Sales to Confirm · Sold — even 3-up row -->
@@ -448,11 +454,10 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
       </div>
     </div>
 
-    <!-- COL 2 ROW 3: Department Workload — full width -->
-    <div class="card clickable" onclick="_cardGo(event,'staff-jobs.html')">
-      <div class="card-h"><i class="fas fa-people-group" style="color:var(--navy)"></i> Department Workload <i class="fas fa-arrow-right card-go"></i></div>
-      <div id="emp-chart" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:4px"></div>
-    </div>
+    <!-- COL 2 ROW 3: Department Workload REMOVED in V2 (Ibrahim: "Department
+         work load will then not be required"). Hidden holder keeps emp-chart
+         in the DOM for the no-op guard. -->
+    <div style="display:none"><div id="emp-chart"></div></div>
 
     <!-- COL 2 ROW 4: Vehicles by Location — full width, hover explains each location -->
     <div class="card">
@@ -531,7 +536,20 @@ function _ceLoadLiveStatuses(){
   if (typeof FS==='undefined' || !FS) { return; }
   var apply = function(){ try { _ceRefreshDashboard(); } catch(e){} };
   FS.collection('vehicles').onSnapshot(function(snap){
-    snap.forEach(function(d){ var x=d.data()||{}; var r=(x.registration||d.id||'').toUpperCase(); if(r&&x.status) LIVE_STATUS_BY_REG[r]=x.status; });
+    var remote = [];
+    snap.forEach(function(d){
+      var x=Object.assign({_id:d.id}, d.data()||{});
+      var r=(x.registration||d.id||'').toUpperCase();
+      if(r&&x.status) LIVE_STATUS_BY_REG[r]=x.status;
+      remote.push(x);
+    });
+    // MERGE Firestore vehicles into the local cache so a vehicle added anywhere
+    // appears on the dashboard (and never flickers out).
+    try {
+      var local = JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]');
+      var merged = (typeof _ceMergeVehicles==='function') ? _ceMergeVehicles(local, remote) : remote;
+      localStorage.setItem('ce_vehicle_additions', JSON.stringify(merged));
+    } catch(e){}
     apply();
   }, function(e){ console.warn('[CapEye] vehicles status listener', e); });
   FS.collection('sales').onSnapshot(function(snap){
@@ -590,11 +608,12 @@ function getLiveVehicles() {
 function _ceRefreshDashboard() {
   try {
     buildKPIs();          // <- was missing: this is what fills the Prep/Sold/Ready numbers
+    buildToday();         // Active Vehicles column — keep in sync on every live update
     buildPipeline();
-    buildEmployeeChart();
-    buildAgeChart();
+    buildEmployeeChart(); // V2 no-op (hidden)
+    buildAgeChart();      // V2 no-op (hidden)
     buildLocationChart();
-    buildAlerts();
+    buildAlerts();        // V2: "Today — jobs started today" panel
     buildStockSummary();
     buildOverdue();
     buildReadyForSale();
@@ -883,10 +902,8 @@ function closeSaleEmail(){ document.getElementById('saleEmailModal').classList.r
 // Dashboard list of vehicles that have finished Prep for Sale.
 function buildReadyForSale() {
   var el = document.getElementById('rfs-list'); if (!el) return;
-  var list = getLiveVehicles().filter(function(v){
-    try { var wf = JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
-      return !!(wf[7] && wf[7].completed) && !(wf[8] && wf[8].completed); } catch(e){ return false; }
-  });
+  // V2: use the SAME department definition as the KPI tab so the count agrees.
+  var list = getLiveVehicles().filter(function(v){ return ceVehicleDept(v)===AC_DEPT_STATES.READY; });
   var cnt = document.getElementById('rfs-count'); if (cnt) cnt.textContent = list.length + ' vehicle' + (list.length===1?'':'s');
   if (!list.length) { el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--ink3);font-size:13px"><i class="fas fa-circle-check" style="font-size:22px;opacity:.2;display:block;margin-bottom:8px"></i>No vehicles ready for sale yet</div>'; return; }
   el.innerHTML = list.map(function(v){
@@ -910,6 +927,8 @@ function _ceBootstrapLive(){
   _ceLoadPendingSales();   // live list of app-submitted sales awaiting confirmation
   _ceLoadLiveStatuses();   // live Sold / Ready-for-Sale status by registration
   _ceLoadLiveWorkflows();  // live stage changes (from app or desktop) → dashboard counts
+  // Re-render the whole dashboard whenever any page broadcasts a data change.
+  window.addEventListener('ce:datachanged', function(){ try { _ceRefreshDashboard(); } catch(e){} });
   // Live staff-jobs → keeps the Pending Drafts strip current across the team.
   if (typeof CE_JOBS!=='undefined' && CE_JOBS.subscribe){ try { CE_JOBS.subscribe(function(){ try { buildDraftsStrip(); } catch(e){} }); } catch(e){} }
 }
@@ -938,39 +957,40 @@ function updateClock() {
 }
 
 // ── KPIs ─────────────────────────────────────────────────────────
+// CAPEYE V2 — department-based dashboard tabs.
+// Every van is in exactly one department (or Off-site / Ready / Sold), so the
+// department counts + Ready + Sold + Off-site reconcile to CapEYE Stock.
 function buildKPIs() {
   var v = getLiveVehicles();
-  // Canonical buckets (same definition as analytics/workflow via ac-data.js).
-  var SC = (typeof ceStockCounts==='function') ? ceStockCounts(v) : null;
-  var inStock  = SC ? SC.inStock  : v.filter(function(x){ return x.status==='In Stock'; }).length;
-  var reserved = SC ? SC.reserved : v.filter(function(x){ return /reserved/i.test(x.status||''); }).length;
-  var offSite  = SC ? SC.offsite  : v.filter(function(x){ return /off.?site/i.test(x.status||''); }).length;
-  var sold     = SC ? SC.sold     : ceSoldCount();
-  function readyFlag(x){ try{ var wf=JSON.parse(localStorage.getItem('ac_wf_'+x.stockNo)||'{}'); return !!(wf[7]&&wf[7].completed)&&!(wf[8]&&wf[8].completed);}catch(e){return false;} }
-  var ready    = SC ? SC.ready : v.filter(readyFlag).length;
-  var prep     = SC ? SC.prep  : v.filter(function(x){ return x.workflowStage==='Prep for Sale'; }).length;
-  var overdue  = v.filter(function(x){ return isOverdue(x); }).length;
-  var urgent   = v.filter(function(x){ return x.urgent; }).length;
-  var noPrice  = v.filter(function(x){ return (!x.price||x.price===0) && x.status==='In Stock'; }).length;
+  function inDept(key){ return v.filter(function(x){ return ceVehicleDept(x)===key; }).length; }
+  var sold     = (typeof ceSoldCount==='function') ? ceSoldCount() : v.filter(function(x){return ceVehicleDept(x)===AC_DEPT_STATES.SOLD;}).length;
+  var offsite  = inDept(AC_DEPT_STATES.OFFSITE);
+  var ready    = inDept(AC_DEPT_STATES.READY);
   var motAlert = v.filter(function(x){ var m=getMOTDaysLeft(x.mot); return m<=60&&m>0; }).length;
+  // CapEYE Stock = everything we're actively holding (not sold).
+  var capeyeStock = v.filter(function(x){ return ceVehicleDept(x)!==AC_DEPT_STATES.SOLD; }).length;
+  // ClickDealer figures: total purchased (In Stock on ClickDealer import) and with-supplier.
+  var cdStock = v.filter(function(x){ return !x.archived; }).length;
+  var withSupplier = v.filter(function(x){ return /supplier|with supplier|not in stock|incoming/i.test((x.status||'')+' '+(x.location||'')); }).length;
 
-  // Each KPI links to inventory pre-filtered. Use ?filter= values that the
-  // inventory page resolves with the SAME shared logic, so the list always
-  // matches the tile count.
-  var kpis = [
-    {v:inStock, l:'In Stock',       c:'#3b82f6', link:'inventory.html?filter=instock'},
-    {v:ready,   l:'Ready for Sale', c:'#10b981', link:'inventory.html?filter=ready'},
-    {v:prep,    l:'Prep for Sale',  c:'#8b5cf6', link:'inventory.html?filter=prep'},
-    {v:sold,    l:'Sold',           c:'#64748b', link:'inventory.html?filter=sold'},
-    {v:offSite, l:'Off-Site',       c:'#f97316', link:'inventory.html?filter=offsite'},
-    {v:reserved,l:'Reserved',       c:'#0ea5e9', link:'inventory.html?filter=reserved'},
-    {v:overdue, l:'Overdue',        c:'#ef4444', link:'inventory.html?filter=overdue'},
-    {v:urgent,  l:'Urgent',         c:'#C8102E', link:'inventory.html?filter=urgent'},
-    {v:noPrice, l:'No Price',       c:'#f59e0b', link:'inventory.html?noprice=1'},
-    {v:motAlert,l:'MOT Alert',      c:'#d97706', link:'inventory.html?filter=mot'},
+  var tabs = [
+    {v:cdStock,     l:'ClickDealer Stock', c:'#64748b', link:'inventory.html'},
+    {v:withSupplier,l:'With Supplier',     c:'#94a3b8', link:'inventory.html?filter=supplier'},
+    {v:capeyeStock, l:'CapEYE Stock',      c:'#003DA5', link:'inventory.html'},
   ];
+  // The 6 departments in flow order.
+  AC_DEPT_FLOW.forEach(function(d){
+    // Sales department tab reads "Sales Documents" on the dashboard (Ibrahim).
+    var lbl = (d.key==='Sales') ? 'Sales Documents' : d.label;
+    tabs.push({v:inDept(d.key), l:lbl, c:d.color, link:'inventory.html?dept='+encodeURIComponent(d.key)});
+  });
+  tabs.push({v:ready,   l:'Ready for Sale', c:'#0891b2', link:'inventory.html?filter=ready'});
+  tabs.push({v:sold,    l:'Sold',           c:'#64748b', link:'inventory.html?filter=sold'});
+  tabs.push({v:offsite, l:'Off-site',       c:'#d97706', link:'inventory.html?dept='+encodeURIComponent(AC_DEPT_STATES.OFFSITE)});
+  tabs.push({v:motAlert,l:'MOT Alert',      c:'#dc2626', link:'inventory.html?filter=mot'});
+
   var row = document.getElementById('kpi-row');
-  row.innerHTML = kpis.map(function(k) {
+  row.innerHTML = tabs.map(function(k) {
     return '<div class="kpi" style="border-top-color:'+k.c+';cursor:pointer" onclick="location.href=\''+k.link+'\'">' +
       '<div class="kpi-v" style="color:'+k.c+'">'+k.v+'</div>' +
       '<div class="kpi-l">'+k.l+'</div></div>';
@@ -1038,123 +1058,80 @@ function _donutLegend(segs){
 }
 
 function buildPipeline() {
-  var counts = {};
-  var reservedOffsite = 0;
-  getLiveVehicles().forEach(function(v){
-    // Reserved-from-supplier vans (not physically on site) sit outside the prep
-    // stages — count them in their own "Reserved" slice so every van is shown.
-    if ((v.status==='Reserved') && (!v.workflowStage || v.workflowStage==='Intake' || v.workflowStage==='Reserved')) { reservedOffsite++; return; }
-    counts[v.workflowStage]=(counts[v.workflowStage]||0)+1;
-  });
+  // V2: show the CapEYE prep pipeline as a DEPARTMENT flow donut — how many
+  // vehicles currently sit in each department (Intake → PDI → Workshop →
+  // Valeting → Advertising → Sales), using the department model not stages.
   var el = document.getElementById('pipeline');
-  var segs = AC_WORKFLOW_STAGES.map(function(s){
-    // Sold is counted the SAME authoritative way as the KPI tile (status / sales
-    // register) so the two "Sold" figures on the dashboard always agree.
-    var val = (s.name==='Sold' && typeof ceSoldCount==='function') ? ceSoldCount() : (counts[s.name]||0);
-    return { label:ceStageLabel(s.name), value:val, color:s.color, link:'inventory.html?stage='+encodeURIComponent(s.name) };
+  if (!el) return;
+  var counts = {};
+  var live = ceLiveVehicles();
+  live.forEach(function(v){
+    var d = ceVehicleDept(v);
+    // Sold / Ready / Off-site are shown as their own tiles, not in the prep flow.
+    if (d===AC_DEPT_STATES.SOLD || d===AC_DEPT_STATES.READY || d===AC_DEPT_STATES.OFFSITE) return;
+    counts[d]=(counts[d]||0)+1;
   });
-  // Add the Reserved (incoming / off-site) slice so the donut accounts for every vehicle.
-  if (reservedOffsite>0) segs.push({ label:'Reserved', value:reservedOffsite, color:'#eab308', link:'inventory.html?status=Reserved' });
-  var totalActive = segs.filter(function(s){return s.label!=='Sold';}).reduce(function(a,s){return a+s.value;},0);
+  var segs = AC_DEPT_FLOW.map(function(dp){
+    return { label:dp.label, value:(counts[dp.key]||0), color:dp.color,
+             link:'inventory.html?dept='+encodeURIComponent(dp.key) };
+  });
+  var inPrep = segs.reduce(function(a,s){return a+s.value;},0);
   el.innerHTML = '<div style="display:flex;align-items:center;gap:16px;margin-top:6px">'+
-    '<div style="flex:none">'+_donut(segs,{centreVal:totalActive,centreLbl:'in prep'})+'</div>'+
+    '<div style="flex:none">'+_donut(segs,{centreVal:inPrep,centreLbl:'in prep'})+'</div>'+
     _donutLegend(segs)+
   '</div>';
 }
 
-// ── DEPT WORKLOAD ─────────────────────────────────────────────────
+// ── DEPT WORKLOAD — REMOVED in V2 ─────────────────────────────────
+// Ibrahim's 2027 update: "Department work load will then not be required."
+// The department prep-flow donut (buildPipeline) now carries this picture.
+// Kept as a no-op guard so any residual caller or markup doesn't error, and
+// the panel is hidden if it still exists in the DOM.
 function buildEmployeeChart() {
-  var jobs = {};
-  var deptColors = {
-    'Workshop':'#003DA5','Valeting':'#0891b2','Advertising':'#8b5cf6',
-    'Sales':'#10b981','Bodyshop':'#f97316','Management':'#C8102E',
-    'Checklist':'#f59e0b','Accounts':'#64748b'
-  };
-  getLiveVehicles().forEach(function(v) {
-    var stage = AC_WORKFLOW_STAGES.find(function(s){ return s.name===v.workflowStage; });
-    if (!stage || v.workflowStage==='Sold') return;
-    var key = stage.dept || stage.assignedTo;
-    jobs[key] = (jobs[key]||0)+1;
-  });
-  var sorted = Object.entries(jobs).sort(function(a,b){ return b[1]-a[1]; });
-  var max = sorted.length ? sorted[0][1] : 1;
   var el = document.getElementById('emp-chart');
-  el.innerHTML = sorted.map(function(entry) {
-    var name = entry[0], count = entry[1];
-    var w = Math.max((count/max)*100,6);
-    var col = deptColors[name] || '#64748b';
-    return '<div style="background:#f8f9fc;border-radius:8px;padding:10px 12px">' +
-      '<div style="display:flex;justify-content:space-between;margin-bottom:5px">' +
-      '<span style="font-size:11px;font-weight:700;color:var(--ink2)">'+name+'</span>' +
-      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;color:'+col+'">'+count+'</span></div>' +
-      '<div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">' +
-      '<div style="width:'+w+'%;height:100%;background:'+col+';border-radius:3px;transition:width .5s"></div>' +
-      '</div></div>';
-  }).join('') || '<div style="color:var(--ink3);font-size:12px">No active jobs</div>';
+  if (!el) return;
+  var panel = el.closest('.panel') || el.parentElement;
+  if (panel) panel.hidden = true;
 }
 
-// ── STOCK AGE ─────────────────────────────────────────────────────
+// ── STOCK AGE — REMOVED in V2 ─────────────────────────────────────
+// Ibrahim's 2027 update: "Remove stock age – as we will show date vehicle
+// added to CapEYE and date it was ready for sale and how long it stayed in
+// each department" (shown per-vehicle instead). No-op guard + hide panel.
 function buildAgeChart() {
-  var bands = [
-    {label:'0-14 days',  min:0,  max:14,  color:'#10b981'},
-    {label:'15-30 days', min:15, max:30,  color:'#3b82f6'},
-    {label:'31-60 days', min:31, max:60,  color:'#f59e0b'},
-    {label:'61-90 days', min:61, max:90,  color:'#f97316'},
-    {label:'90+ days',   min:91, max:9999,color:'#ef4444'},
-  ];
-  // Use the SAME live list as the KPI tiles so the In Stock figure agrees
-  // everywhere (getLiveVehicles overlays the live Firestore status/stage).
-  var inStock = getLiveVehicles().filter(function(v){ return v.status==='In Stock'; });
   var el = document.getElementById('age-chart');
   if (!el) return;
-  var segs = bands.map(function(b){
-    var count = inStock.filter(function(v){ var d=getDaysInStage(v.stageStarted); return d>=b.min && d<=b.max; }).length;
-    return { label:b.label, value:count, color:b.color, link:'inventory.html?filter=instock' };
-  });
-  el.innerHTML = '<div style="display:flex;align-items:center;gap:16px;margin-top:6px">'+
-    '<div style="flex:none">'+_donut(segs,{centreVal:inStock.length,centreLbl:'in stock'})+'</div>'+
-    _donutLegend(segs)+
-  '</div>';
+  var panel = el.closest('.panel') || el.parentElement;
+  if (panel) panel.hidden = true;
 }
 
 // ── VEHICLES BY LOCATION ──────────────────────────────────────────
 // Each location bucket carries a plain-English explanation shown on hover
 // (both on the pie slice and the legend row). "Reserved" is driven off status
 // rather than a physical location — a van due in stock but not here yet.
+// V2: four physical locations only (Ibrahim) — Showroom, Bodywork, MOT Station,
+// Back Yard. Stanmore 1 & 2 dropped. "Other" catches anything not yet set.
 var CE_LOCATION_BUCKETS = [
-  { key:'Reserved',        color:'#0ea5e9', match:null,
-    why:'Reserved — a vehicle due into stock but not physically here yet.' },
-  { key:'Stanmore Retail', color:'#003DA5', match:/stanmore retail|retail/i,
-    why:'Our main Stanmore retail site where ready vehicles are displayed.' },
-  { key:'Stanmore 2',      color:'#2563eb', match:/stanmore 2|stanmore two/i,
-    why:'The second Stanmore site — overflow and additional stock.' },
-  { key:'PDI / Prep',      color:'#f59e0b', match:/pdi|prep/i,
-    why:'Pre-delivery inspection & prep — being made ready for sale.' },
-  { key:'Workshop',        color:'#6d3cff', match:/workshop|bay/i,
-    why:'In the workshop for mechanical work, service or MOT.' },
-  { key:'Bodywork',        color:'#f97316', match:/bodywork|bodyshop|paint|dent/i,
-    why:'Having bodywork, paint or dent repairs done.' },
-  { key:'Valeting',        color:'#0d9488', match:/valet/i,
-    why:'Being cleaned and valeted before going on sale.' },
-  { key:'Main Yard',       color:'#64748b', match:/yard|main yard/i,
-    why:'Parked in the yard — on site but not yet allocated.' },
-  { key:'Showroom',        color:'#C8102E', match:/showroom/i,
+  { key:'Showroom',    color:'#C8102E', match:/showroom|retail|display/i,
     why:'On display in the showroom.' },
-  { key:'External',        color:'#b45309', match:/external|off.?site|bps|garage/i,
-    why:'Off-site at an external supplier or garage for specialist work.' },
-  { key:'MOT Centre',      color:'#16a34a', match:/mot/i,
-    why:'At the MOT centre being tested.' },
-  { key:'Other',           color:'#94a3b8', match:/.*/,
+  { key:'Bodywork',    color:'#f97316', match:/bodywork|bodyshop|paint|dent/i,
+    why:'Having bodywork, paint or dent repairs done.' },
+  { key:'MOT Station', color:'#16a34a', match:/mot/i,
+    why:'At the MOT station being tested.' },
+  { key:'Back Yard',   color:'#64748b', match:/back ?yard|yard/i,
+    why:'Parked in the back yard — on site, awaiting its next step.' },
+  { key:'Auction',     color:'#a855f7', match:/auction/i,
+    why:'At auction — being bought or sold through the auction.' },
+  { key:'Other',       color:'#94a3b8', match:/.*/,
     why:'Location not recorded or not matching a known site.' }
 ];
 function _ceLocBucket(v){
-  var status=(v.status||'')+'' , loc=(v.location||'')+'';
-  if (/reserved/i.test(status) || /reserved/i.test(loc)) return 'Reserved';
-  for (var i=1;i<CE_LOCATION_BUCKETS.length;i++){
+  var loc=(v.location||'')+'';
+  for (var i=0;i<CE_LOCATION_BUCKETS.length;i++){
     var b=CE_LOCATION_BUCKETS[i];
     if (b.match && b.match.source!=='.*' && b.match.test(loc)) return b.key;
   }
-  return loc.trim()? 'Other' : 'Other';
+  return 'Other';
 }
 function buildLocationChart(){
   var el=document.getElementById('location-chart'); if(!el) return;
@@ -1227,28 +1204,32 @@ function buildStockSummary() {
   }).join('');
 }
 
-// ── ALERTS ────────────────────────────────────────────────────────
+// ── TODAY'S VIEW — jobs started today (V2, replaces Alerts) ──────────
 function buildAlerts() {
   var el = document.getElementById('alerts-mini');
-  var alerts = [];
-  _acBaseVehicles().forEach(function(v) {
-    var days = getDaysInStage(v.stageStarted);
-    if (isOverdue(v)) alerts.push({color:'#ef4444',text:v.registration+' — '+ceStageLabel(v.workflowStage)+' for '+days+' days',tag:'Overdue'});
-    if (v.urgent) alerts.push({color:'#C8102E',text:v.registration+' — Marked URGENT',tag:'Urgent'});
-    var mot = getMOTDaysLeft(v.mot);
-    if (mot<=180&&mot>0) alerts.push({color:'#f59e0b',text:v.registration+' — MOT expires in '+mot+' days',tag:'MOT'});
-    if ((!v.price||v.price===0)&&v.status==='In Stock') alerts.push({color:'#f97316',text:v.registration+' — No price set',tag:'No Price'});
-    if (v.workflowStage==='Ready for Sale'&&!v.advertised) alerts.push({color:'#8b5cf6',text:v.registration+' — Ready but not advertised',tag:'Not Advertised'});
-  });
+  if(!el) return;
+  var todayStr = new Date().toLocaleDateString('en-GB');
+  var items = [];
+  // Pull from the audit log (job started / stage events logged today).
+  try {
+    var log = JSON.parse(localStorage.getItem('ac_audit_log')||'[]');
+    log.forEach(function(e){
+      if (e.date===todayStr && /start|began|job started|moved|handover|complete|intake/i.test((e.title||'')+' '+(e.type||''))){
+        items.push({ color:'#2563eb', reg:e.reg||'', text:(e.title||e.type||'Job'), who:e.staff||'', time:e.time||'' });
+      }
+    });
+  } catch(e){}
   var countEl = document.getElementById('alert-count');
-  if (countEl) countEl.textContent = '('+alerts.length+')';
-  if (!alerts.length) {
-    el.innerHTML = '<div style="color:var(--green);font-size:12px;font-weight:600;padding:8px 0">✓ No active alerts</div>';
+  if (countEl) countEl.textContent = '('+items.length+')';
+  var head = document.querySelector('[data-panel="alerts"] .panel-title, #alerts-title');
+  if(!items.length){
+    el.innerHTML = '<div style="color:var(--ink3);font-size:12px;padding:8px 0">No jobs started yet today.</div>';
     return;
   }
-  el.innerHTML = alerts.slice(0,12).map(function(a) {
-    return '<div class="alert-item"><div class="alert-dot" style="background:'+a.color+'"></div>' +
-      '<div><div class="alert-text">'+a.text+'</div><div class="alert-tag">'+a.tag+'</div></div></div>';
+  el.innerHTML = items.slice(0,15).map(function(a){
+    return '<div class="alert-item"><div class="alert-dot" style="background:'+a.color+'"></div>'+
+      '<div><div class="alert-text">'+(a.reg?('<b>'+a.reg+'</b> — '):'')+a.text+'</div>'+
+      '<div class="alert-tag">'+[a.who,a.time].filter(Boolean).join(' · ')+'</div></div></div>';
   }).join('');
 }
 
@@ -1390,7 +1371,7 @@ function timeAgo(ts) {
 setInterval(updateBell,60000);
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
 </script>
-<script src="mobile-menu.js?v=Dec04y"></script>
+<script src="mobile-menu.js?v=GOLIVE-Dec22a"></script>
 
 <!-- CONFIRM SALE MODAL -->
 <div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
@@ -1447,6 +1428,6 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1
   </div>
 </div>
 
-  <script src="ace-widget.js?v=Dec04y"></script>
+  <script src="ace-widget.js?v=GOLIVE-Dec22a"></script>
 </body>
 </html>

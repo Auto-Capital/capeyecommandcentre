@@ -33,15 +33,27 @@ var CE_LIVE = (function () {
   function _mergeVehicles(targetArr, fsVehicles) {
     if (!fsVehicles || !fsVehicles.length) return;
     fsVehicles.forEach(function (fv) {
-      if (!fv || !fv.stockNo) return;
-      var idx = targetArr.findIndex(function (v) { return v.stockNo === fv.stockNo; });
-      if (idx >= 0) {
-        // Update existing in place, keeping any seed fields FS doesn't carry.
-        targetArr[idx] = Object.assign({}, targetArr[idx], fv);
-      } else {
-        targetArr.push(fv);
-      }
+      if (!fv) return;
+      // Match by registration OR stockNo — manually-added vehicles often have a
+      // reg but NO stockNo, so requiring stockNo dropped them (a key cause of
+      // "I add a vehicle and it doesn't show").
+      var fvReg = (fv.registration || fv._id || '').toUpperCase();
+      var idx = targetArr.findIndex(function (v) {
+        if (fv.stockNo && v.stockNo) return v.stockNo === fv.stockNo;
+        return fvReg && (v.registration || '').toUpperCase() === fvReg;
+      });
+      if (idx >= 0) targetArr[idx] = Object.assign({}, targetArr[idx], fv);
+      else targetArr.push(fv);
     });
+    // Persist the merged set into the shared cache that ceLiveVehicles() reads,
+    // so the dashboard/workflow dept tabs (which read that cache) update too.
+    try {
+      if (typeof _ceMergeVehicles === 'function') {
+        var local = JSON.parse(localStorage.getItem('ce_vehicle_additions') || '[]');
+        var merged = _ceMergeVehicles(local, fsVehicles);
+        localStorage.setItem('ce_vehicle_additions', JSON.stringify(merged));
+      }
+    } catch (e) {}
   }
 
   // Pull every workflow doc once and write it into the localStorage cache

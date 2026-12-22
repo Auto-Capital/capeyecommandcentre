@@ -2,12 +2,11 @@
   CapEye Auto Capital | Version 1.2 | 24 August 2026 | Build v20260824
 -->
 <!DOCTYPE html><html lang="en"><head>
-<script src="ce-maintenance.js"></script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye Dec04y — Workflow</title>
+<title>CapEye GOLIVE-Dec22a — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -15,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=Dec04y"></script>
-<script src="ac-data.js?v=Dec04y"></script>
-<script src="firebase-init.js?v=Dec04y"></script>
-<script src="jobs-sync.js?v=Dec04y"></script>
-<script src="live-sync.js?v=Dec04y"></script>
+<script src="firebase-config.js?v=GOLIVE-Dec22a"></script>
+<script src="ac-data.js?v=GOLIVE-Dec22a"></script>
+<script src="firebase-init.js?v=GOLIVE-Dec22a"></script>
+<script src="jobs-sync.js?v=GOLIVE-Dec22a"></script>
+<script src="live-sync.js?v=GOLIVE-Dec22a"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -36,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=Dec04y"></script>
-<script src="notifications-sync.js?v=Dec04y"></script>
+<script src="notifications.js?v=GOLIVE-Dec22a"></script>
+<script src="notifications-sync.js?v=GOLIVE-Dec22a"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -113,7 +112,16 @@ html,/* NAV */
 .kpi-v{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:700;color:var(--kc,var(--navy))}
 .kpi-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-top:3px}
 /* DEPT STRIP */
-.dept-strip{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.dept-strip{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+/* V2 big department tabs */
+.dept-tab{background:#fff;border:2px solid var(--border);border-radius:12px;padding:12px 16px;text-align:center;min-width:112px;cursor:pointer;flex:1 1 112px;transition:border-color .15s,box-shadow .15s,transform .1s;position:relative}
+.dept-tab:hover{border-color:var(--dept-col);transform:translateY(-1px)}
+.dept-tab.is-active{border-color:var(--dept-col);box-shadow:0 0 0 3px color-mix(in srgb,var(--dept-col) 22%,transparent);background:color-mix(in srgb,var(--dept-col) 7%,#fff)}
+.dept-tab.is-active::before{content:"";position:absolute;top:-2px;left:-2px;right:-2px;height:4px;border-radius:12px 12px 0 0;background:var(--dept-col)}
+.dept-tab-name{font-size:11px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.dept-tab-num{font-size:26px;font-weight:800;line-height:1;color:var(--dept-col)}
+.dept-tab-urgent{font-size:10px;color:#C8102E;font-weight:700;margin-top:4px}
+/* legacy box kept so any stray reference doesn't break */
 .dept-box{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px}
 .dept-box-name{font-size:9px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
 .dept-box-num{font-size:20px;font-weight:800;color:var(--navy)}
@@ -229,6 +237,9 @@ html,/* NAV */
 
 
 /* ── PHOTO UPLOAD GRID ── */
+/* V2: images are captured on the APP only, never the desktop workflow page.
+   Hide every photo capture control here (Ibrahim). */
+.photo-grid,.photo-slot{display:none!important}
 .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
 .photo-slot{position:relative;aspect-ratio:4/3;border:2px dashed var(--border);border-radius:10px;overflow:hidden;background:#fafbfc;cursor:pointer;transition:border-color .15s}
 .photo-slot:hover{border-color:var(--navy)}
@@ -371,7 +382,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=Dec04y">
+<link rel="stylesheet" href="mobile-responsive.css?v=GOLIVE-Dec22a">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -395,8 +406,10 @@ input, select, textarea {
     <a class="nav-link" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
     <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
     <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
+    <a class="nav-link" href="external-jobs.html"><i class="fas fa-truck-fast"></i> External Jobs</a>
+    <a class="nav-link" href="daily-report.html"><i class="fas fa-clipboard-list"></i> Daily Report</a>
     <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
-    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Management Report</a>
     <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
     <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
     <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
@@ -465,6 +478,7 @@ input, select, textarea {
       <div><div class="vi-label">Location</div><div class="vi-val" id="viLocation">—</div></div>
       <div><div class="vi-label">Status</div><div class="vi-val" id="viStatus">—</div></div>
       <div><div class="vi-label">Price</div><div class="vi-val" id="viPrice">—</div></div>
+      <div style="display:flex;align-items:center"><button class="btn btn-ghost" onclick="openWfEdit()" style="font-size:12px;padding:6px 12px"><i class="fas fa-pen"></i> Edit vehicle</button></div>
     </div>
     <div class="stage-prog-wrap">
       <div class="stage-labels" id="stageLabels"></div>
@@ -508,9 +522,10 @@ input, select, textarea {
   <div class="pipeline-card">
     <div class="pipeline-hdr">
       <span class="pipeline-hdr-title"><i class="fas fa-stream" style="color:var(--navy)"></i> All Vehicles in Pipeline</span>
-      <input class="search-input" id="pipeSearch" placeholder="Search pipeline..." oninput="renderPipeline()">
-      <select class="search-input" id="pipeStageFilter" onchange="renderPipeline()" style="width:180px">
-        <option value="">All Stages</option>
+      <input class="search-input" id="pipeSearch" type="text" name="ce-pipe-search-nofill" autocomplete="new-password" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="search" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Search by reg, stock no or make..." oninput="ceGuardPipeSearch(this);renderPipeline()">
+      <!-- V2: department tabs above handle filtering; stage dropdown hidden -->
+      <select class="search-input" id="pipeStageFilter" onchange="renderPipeline()" style="width:180px;display:none">
+        <option value="">All Departments</option>
       </select>
       <span style="font-size:11px;color:var(--ink3);margin-left:auto" id="pipe-count"></span>
     </div>
@@ -518,7 +533,7 @@ input, select, textarea {
       <table class="ac-table">
         <thead><tr>
           <th>Stock No</th><th>Reg</th><th>Vehicle</th><th>Location</th><th>Price</th>
-          <th>Current Stage</th><th>Days in Stage</th><th>Last Handover</th><th>Stages Done</th><th>Action</th>
+          <th>Department</th><th>Move to</th><th>Days in Dept</th><th>Action</th>
         </tr></thead>
         <tbody id="pipelineBody"></tbody>
       </table>
@@ -670,9 +685,13 @@ let currentStageIdx = 0;
 // not the "Intake" they start at. Reads the per-vehicle workflow cache that
 // live-sync keeps current from Firestore.
 function _wfApplyLiveStages(){
-  var STAGE_NAMES = AC_WORKFLOW_STAGES.map(function(s){return s.name;});
   vehicles.forEach(function(v){
     try {
+      // V2: a MANUAL department move is authoritative and must never be undone
+      // by the stage-completion cache. If someone set the department by hand
+      // (deptManual flag, or a department that disagrees with the derived stage),
+      // leave it alone — this is what let "Ready for Sale" get stuck before.
+      if (v.deptManual) return;
       var wf = JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
       // 1) explicit current stage wins (set on every advance)
       if (wf.currentStage){ v.workflowStage = wf.currentStage; if(/ready for sale/i.test(wf.currentStage)) v.status='Ready for Sale'; return; }
@@ -739,36 +758,45 @@ function buildKPIs() {
 }
 
 /* ── DEPT STRIP ── */
+// V2: big DEPARTMENT TABS across the top (Ibrahim). Uses the department model
+// (AC_DEPT_FLOW + ceVehicleDept), not the old 11-stage model. Clicking a tab
+// filters the pipeline table below to that department. A tab is "active" when
+// it matches the current pipeline filter.
+var CE_ACTIVE_DEPT = '';   // '' = all departments
 function buildDeptStrip() {
-  const depts = {};
-  vehicles.forEach(v => {
-    const stage = AC_WORKFLOW_STAGES.find(s=>s.name===v.workflowStage);
-    if (!stage) return;
-    const d = stage.dept;
-    if (!depts[d]) depts[d] = [];
-    depts[d].push(v);
+  var live = (typeof ceLiveVehicles==='function') ? ceLiveVehicles() : vehicles;
+  // Count vehicles currently in each of the 6 prep departments.
+  var counts = {}, urgent = {};
+  AC_DEPT_FLOW.forEach(function(dp){ counts[dp.key]=0; urgent[dp.key]=0; });
+  live.forEach(function(v){
+    var d = ceVehicleDept(v);
+    if (counts[d]===undefined) return;   // skip Ready / Sold / Off-site here
+    counts[d]++; if (v.urgent) urgent[d]++;
   });
-  // Each dept card links to the inventory, filtered to that department's stage(s).
-  var DEPT_STAGE_LINK = {
-    'Workshop':'inventory.html?stage=Mechanical',
-    'Intake':'inventory.html?stage=Intake',
-    'Bodyshop':'inventory.html?stage=Bodywork',
-    'Valeting':'inventory.html?stage=Valeting',
-    'Sales':'inventory.html?stage=Prep%20for%20Sale',
-    'Advertising':'inventory.html?stage=Prep%20for%20Sale'
-  };
-  document.getElementById('dept-strip').innerHTML = Object.entries(depts)
-    .sort((a,b)=>b[1].length-a[1].length)
-    .map(([dept, vs]) => {
-      const dept_obj = AC_DEPARTMENTS.find(d=>d.name===dept);
-      const color = dept_obj ? dept_obj.color : '#64748b';
-      const link = DEPT_STAGE_LINK[dept] || 'inventory.html';
-      return `<div class="dept-box" style="cursor:pointer" onclick="location.href='${link}'" title="View ${dept} vehicles">
-        <div class="dept-box-name">${dept}</div>
-        <div class="dept-box-num" style="color:${color}">${vs.length}</div>
-        <div class="dept-box-avg">${vs.filter(x=>x.urgent).length} urgent</div>
-      </div>`;
-    }).join('');
+  var html = '';
+  // "All" tab first
+  var allCount = AC_DEPT_FLOW.reduce(function(a,dp){ return a+counts[dp.key]; },0);
+  html += deptTabHtml('', 'All Departments', allCount, 0, '#003DA5');
+  AC_DEPT_FLOW.forEach(function(dp){
+    html += deptTabHtml(dp.key, dp.label, counts[dp.key], urgent[dp.key], dp.color);
+  });
+  var el = document.getElementById('dept-strip');
+  if (el) el.innerHTML = html;
+}
+function deptTabHtml(key, label, count, urgent, color){
+  var active = (CE_ACTIVE_DEPT===key);
+  return '<div class="dept-tab'+(active?' is-active':'')+'" '+
+    'style="--dept-col:'+color+'" onclick="selectDept(\''+key+'\')" '+
+    'title="Show '+label+'">'+
+    '<div class="dept-tab-name">'+label+'</div>'+
+    '<div class="dept-tab-num">'+count+'</div>'+
+    (urgent>0 ? '<div class="dept-tab-urgent">'+urgent+' urgent</div>' : '<div class="dept-tab-urgent" style="opacity:.4">—</div>')+
+  '</div>';
+}
+function selectDept(key){
+  CE_ACTIVE_DEPT = (CE_ACTIVE_DEPT===key && key!=='') ? '' : key;
+  buildDeptStrip();
+  if (typeof renderPipeline==='function') renderPipeline();
 }
 
 /* ── REG SEARCH FILTER ── */
@@ -1070,15 +1098,20 @@ function notifySalesTeam() {
 }
 
 function renderStageDots(done) {
-  document.getElementById('stageLabels').innerHTML = AC_WORKFLOW_STAGES.map(s=>
-    `<div class="stage-label">${s.name}</div>`).join('');
-  document.getElementById('stageDots').innerHTML = AC_WORKFLOW_STAGES.map((s,i)=>{
-    // Match completion by the stage's real id, and highlight the stage the
-    // user is actually on (currentStageIdx) — not the one after it.
-    const isDone = done.includes(s.id), isCurrent = i===currentStageIdx;
-    return `<div class="stage-dot ${isDone?'completed':''} ${isCurrent?'current':''}"
-      style="background:${isDone?s.color:isCurrent?s.color:'var(--border)'};${isCurrent?'box-shadow:0 0 0 3px '+s.color+'44;':''}"
-      title="Stage ${s.id}: ${s.name}" onclick="jumpToStage(${i})"></div>`;
+  // V2: show the 6 DEPARTMENTS as the progress bar (Ibrahim), not the 11 stages.
+  // The department of the vehicle's current stage is highlighted; departments
+  // earlier in the flow than the current one are marked done.
+  var curStage = AC_WORKFLOW_STAGES[currentStageIdx];
+  var curDept = curStage ? (typeof ceStageToDept==='function'?ceStageToDept(curStage.name):'Intake') : 'Intake';
+  var curOrder = (typeof ceDeptOrder==='function') ? ceDeptOrder(curDept) : 99;
+  var labelEl=document.getElementById('stageLabels'), dotEl=document.getElementById('stageDots');
+  if (labelEl) labelEl.innerHTML = AC_DEPT_FLOW.map(function(d){ return '<div class="stage-label">'+d.label+'</div>'; }).join('');
+  if (dotEl) dotEl.innerHTML = AC_DEPT_FLOW.map(function(d){
+    var isCurrent = (d.key===curDept);
+    var isDone = (d.order < curOrder);
+    return '<div class="stage-dot '+(isDone?'completed':'')+' '+(isCurrent?'current':'')+'" '+
+      'style="background:'+((isDone||isCurrent)?d.color:'var(--border)')+';'+(isCurrent?'box-shadow:0 0 0 3px '+d.color+'44;':'')+'" '+
+      'title="'+d.label+'"></div>';
   }).join('');
 }
 
@@ -1090,7 +1123,9 @@ function nextStage(){ if(currentStageIdx<AC_WORKFLOW_STAGES.length-1){currentSta
 function showStageForm(idx) {
   const stage = AC_WORKFLOW_STAGES[idx];
   document.getElementById('stageForm').style.display = 'block';
-  document.getElementById('formStageNum').textContent = 'STAGE '+(idx+1)+' OF '+AC_WORKFLOW_STAGES.length+' — '+stage.dept.toUpperCase();
+  var _dp = (typeof ceStageToDept==='function') ? ceStageToDept(stage.name) : stage.dept;
+  var _dpLbl = (typeof ceDeptLabel==='function') ? ceDeptLabel(_dp) : _dp;
+  document.getElementById('formStageNum').textContent = String(_dpLbl).toUpperCase()+' DEPARTMENT';
   document.getElementById('formStageName').textContent = ((typeof ceStageLabel==='function')?ceStageLabel(stage.name):stage.name)+(stage.optional?' (Optional)':'');
   const wf   = getWorkflow(currentVehicle.stockNo);
   const data = wf[stage.id]||{};
@@ -1863,37 +1898,98 @@ function confirmSendBack() {
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 /* ── PIPELINE TABLE ── */
+// V2: strip any email/@ Chrome autofills into the workflow search box.
+function ceGuardPipeSearch(el){
+  try { if (el && /@/.test(el.value)) el.value = el.value.replace(/\S+@\S+/g,'').trim(); } catch(e){}
+}
+document.addEventListener('DOMContentLoaded', function(){
+  function sweep(){ try{ var el=document.getElementById('pipeSearch'); if(el&&/@/.test(el.value)){ el.value=''; if(typeof renderPipeline==='function') renderPipeline(); } }catch(e){} }
+  sweep(); setTimeout(sweep,300); setTimeout(sweep,1200);
+  var el=document.getElementById('pipeSearch');
+  if(el){ el.addEventListener('change',function(){ceGuardPipeSearch(el);}); el.addEventListener('blur',function(){ceGuardPipeSearch(el);}); }
+});
+
 function renderPipeline() {
   const search = (document.getElementById('pipeSearch').value||'').toLowerCase();
-  const fStage = document.getElementById('pipeStageFilter').value;
-  const rows = vehicles.filter(v => {
+  const fStageEl = document.getElementById('pipeStageFilter');
+  const fStage = fStageEl ? fStageEl.value : '';
+  const base = (typeof ceLiveVehicles==='function') ? ceLiveVehicles() : vehicles;
+  const rows = base.filter(v => {
     if (search && ![v.stockNo,v.registration,v.make,v.model].some(f=>f&&f.toLowerCase().includes(search))) return false;
     if (fStage && v.workflowStage!==fStage) return false;
+    // V2: department tab filter (CE_ACTIVE_DEPT; '' = all)
+    if (CE_ACTIVE_DEPT && ceVehicleDept(v)!==CE_ACTIVE_DEPT) return false;
     return true;
   });
   document.getElementById('pipe-count').textContent = rows.length+' vehicles';
   document.getElementById('pipelineBody').innerHTML = rows.map(v => {
-    const wf = getWorkflow(v.stockNo);
-    const done = Object.keys(wf).map(Number).filter(n=>wf[n]&&wf[n].completed);
-    const stage = AC_WORKFLOW_STAGES.find(s=>s.name===v.workflowStage);
-    const color = stage ? stage.color : '#64748b';
+    const dept = ceVehicleDept(v);
+    const color = ceDeptColor(dept);
     const days = getDaysInStage(v.stageStarted);
     const daysCls = days<=1?'#d1fae5':days<=3?'#fef3c7':'#fee2e2';
     const daysText = days<=1?'#065f46':days<=3?'#92400e':'#991b1b';
-    const lastHo = done.length ? getHandover(v.stockNo, Math.max(...done)) : null;
+    // V2: one reg + a department dropdown to move it (manual move, desktop).
+    var opts = AC_DEPT_FLOW.map(function(dp){
+      return '<option value="'+dp.key+'"'+(dp.key===dept?' selected':'')+'>'+dp.label+'</option>';
+    }).join('');
+    // allow moving to the terminal states too
+    opts += '<option value="'+AC_DEPT_STATES.READY+'"'+(dept===AC_DEPT_STATES.READY?' selected':'')+'>Ready for Sale</option>';
+    opts += '<option value="'+AC_DEPT_STATES.OFFSITE+'"'+(dept===AC_DEPT_STATES.OFFSITE?' selected':'')+'>Off-site</option>';
+    opts += '<option value="'+AC_DEPT_STATES.SOLD+'"'+(dept===AC_DEPT_STATES.SOLD?' selected':'')+'>Sold</option>';
     return `<tr>
       <td style="font-weight:700;color:var(--navy)">${v.stockNo}</td>
       <td><span style="font-family:'IBM Plex Mono',monospace;font-weight:700;background:#f5c518;color:#000;padding:1px 7px;border-radius:3px;font-size:12px">${v.registration}</span>${v.urgent?'<span class="urgent-badge" style="margin-left:4px">URGENT</span>':''}</td>
       <td>${v.make} ${v.model}</td>
       <td style="color:var(--ink3)">${v.location||'—'}</td>
       <td>${v.price?formatGBP(v.price):'<span style="color:var(--ink3)">—</span>'}</td>
-      <td><span class="stage-pill" style="background:${color}22;color:${color}">${v.workflowStage}</span></td>
+      <td><span class="stage-pill" style="background:${color}22;color:${color}">${ceDeptLabel(dept)}</span></td>
+      <td><select class="dept-move-sel" data-stock="${v.stockNo}" onchange="moveVehicleDept('${v.stockNo}',this.value)" onclick="event.stopPropagation()" style="font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:6px;max-width:130px">${opts}</select></td>
       <td><span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:${daysCls};color:${daysText}">${days}d</span></td>
-      <td style="color:var(--ink3);font-size:11px">${lastHo?'→ '+lastHo.toName:'—'}</td>
-      <td style="color:var(--ink3)">${done.length}/${AC_WORKFLOW_STAGES.length}</td>
       <td><button class="btn btn-ghost" style="padding:4px 12px;font-size:11px" onclick="loadVehicle('${v.stockNo}');window.scrollTo({top:0,behavior:'smooth'})">Open →</button></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--ink3);padding:20px">No vehicles found</td></tr>';
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--ink3);padding:20px">No vehicles found</td></tr>';
+}
+
+// V2: manual department move (desktop). Writes department + a workflowStage
+// that maps back onto the stage engine so the rest of the app stays coherent,
+// logs it to the audit trail, and persists to Firestore via the resilient
+// write queue. This is the "manual move" Ibrahim asked for.
+function moveVehicleDept(stockNo, destDept){
+  var v = (typeof ceLiveVehicles==='function' ? ceLiveVehicles() : vehicles)
+            .find(function(x){ return x.stockNo===stockNo; });
+  if (!v) return;
+  var fromDept = ceVehicleDept(v);
+  if (fromDept===destDept){ renderPipeline(); return; }
+  var user = (typeof getCurrentUser==='function') ? (getCurrentUser().name||'Someone') : 'Someone';
+  // Map the destination department back to a representative workflowStage so
+  // the stage-based screens still work. Terminal states set status directly.
+  v.department = destDept;
+  v.deptManual = true;   // mark as a manual move so the stage overlay won't undo it
+  if (destDept===AC_DEPT_STATES.SOLD)       { v.status='Sold'; v.workflowStage='Sold'; }
+  else if (destDept===AC_DEPT_STATES.READY) { v.status='In Stock'; v.workflowStage='Ready for Sale'; v.offsite=false; }
+  else if (destDept===AC_DEPT_STATES.OFFSITE){ v.offsite=true; }
+  else {
+    v.offsite=false;
+    var rep = (typeof ceDeptToStage==='function') ? ceDeptToStage(destDept) : null;
+    if (rep) v.workflowStage = rep;
+  }
+  v.stageStarted = new Date().toISOString();
+  // Make the destination department's team see this vehicle in their app.
+  if (typeof ceAssignDeptJob==='function') ceAssignDeptJob(v, destDept);
+  // Persist the whole vehicle doc (saveVehicleFS keys by registration and the
+  // v2_ wrapper routes it to v2_vehicles — live data stays untouched).
+  if (typeof saveVehicleFS==='function'){ try{ saveVehicleFS(v, function(){}); }catch(e){ console.warn('[CapEye] move write failed', e); } }
+  // Audit trail — shows in the Today view and audit log.
+  if (typeof writeAuditLog==='function'){
+    try {
+      writeAuditLog('moved', v.registration,
+        'Moved '+ceDeptLabel(fromDept)+' → '+ceDeptLabel(destDept),
+        v.registration+' '+(v.make||'')+' '+(v.model||'')+' moved by '+user,
+        user, 'normal');
+    } catch(e){}
+  }
+  buildDeptStrip();
+  renderPipeline();
 }
 
 
@@ -1970,6 +2066,10 @@ document.addEventListener("DOMContentLoaded", function() {
   try { if (typeof CE_JOBS!=='undefined' && CE_JOBS.onWrite) CE_JOBS.onWrite(function(ok, code){
     if (!ok) showToast('⚠ Job saved locally but did NOT sync to server ('+(code||'error')+'). Check connection.', 'error');
   }); } catch(e){}
+  // Repaint the workflow whenever any page broadcasts a vehicle/data change.
+  window.addEventListener('ce:datachanged', function(){
+    try { _wfApplyLiveStages(); buildKPIs(); buildDeptStrip(); buildMyQueue(); renderPipeline(); } catch(e){}
+  });
   // Resolve live Firestore data into cache FIRST, then render, then go live.
   CE_LIVE.bootstrap(vehicles).then(function() {
     init();
@@ -2078,8 +2178,75 @@ function timeAgo(ts) {
 // Poll for new notifications every 60s
 setInterval(updateBell, 60000);
 document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
+// ── V2: Edit vehicle directly from the Workflow page (Ibrahim) ──────────
+function openWfEdit(){
+  if(!currentVehicle){ if(typeof showToast==='function') showToast('Open a vehicle first','warning'); return; }
+  var v=currentVehicle;
+  var curDept=(typeof ceVehicleDept==='function')?ceVehicleDept(v):(v.department||'Intake');
+  var opts=(typeof AC_DEPT_FLOW!=='undefined'?AC_DEPT_FLOW.map(function(d){return d.key;}):['Intake','PDI','Workshop','Valeting','Advertising','Sales'])
+    .concat([AC_DEPT_STATES.READY,AC_DEPT_STATES.OFFSITE,AC_DEPT_STATES.SOLD]);
+  document.getElementById('wfe-head').textContent=v.registration+' · '+(v.make||'')+' '+(v.model||'');
+  document.getElementById('wfe-dept').innerHTML=opts.map(function(s){return '<option'+(s===curDept?' selected':'')+'>'+s+'</option>';}).join('');
+  var loc=document.getElementById('wfe-loc');
+  loc.value=''; if(v.location && !loc.querySelector('option[value="'+v.location+'"]')){var o=document.createElement('option');o.value=v.location;o.textContent=v.location;loc.appendChild(o);} loc.value=v.location||'';
+  // staff
+  var people=[]; try{ if(typeof AC_DEPT_FLOW!=='undefined')AC_DEPT_FLOW.forEach(function(d){(d.people||[]).forEach(function(p){if(people.indexOf(p)<0)people.push(p);});});}catch(e){}
+  try{ if(typeof AC_STAFF!=='undefined')AC_STAFF.forEach(function(s){var n=s.name||s;if(n&&people.indexOf(n)<0)people.push(n);});}catch(e){}
+  people.sort();
+  document.getElementById('wfe-staff').innerHTML='<option value="">— Unassigned —</option>'+people.map(function(p){return '<option'+(p===v.assignedTo?' selected':'')+'>'+p+'</option>';}).join('');
+  document.getElementById('wfe-price').value=v.price||'';
+  document.getElementById('wfeModal').style.display='flex';
+}
+function closeWfEdit(){ document.getElementById('wfeModal').style.display='none'; }
+function saveWfEdit(){
+  if(!currentVehicle) return;
+  var v=currentVehicle;
+  var dept=document.getElementById('wfe-dept').value;
+  var location=document.getElementById('wfe-loc').value;
+  var assignedTo=document.getElementById('wfe-staff').value;
+  var price=parseFloat(document.getElementById('wfe-price').value)||0;
+  var by=(typeof getCurrentUser==='function')?(getCurrentUser().name||'Someone'):'Someone';
+  var fromDept=(typeof ceVehicleDept==='function')?ceVehicleDept(v):(v.department||'Intake');
+  // reuse the move logic for the department part
+  v.location=location; v.assignedTo=assignedTo; v.price=price;
+  if(dept!==fromDept && typeof moveVehicleDept==='function'){ moveVehicleDept(v.stockNo, dept); }
+  else {
+    v.department=dept;
+    if(typeof saveVehicleFS==='function'){ try{ saveVehicleFS(v,function(){}); }catch(e){} }
+  }
+  // persist the non-department fields too
+  if(typeof saveVehicleFS==='function'){ try{ saveVehicleFS(v,function(){}); }catch(e){} }
+  try{ if(typeof writeAuditLog==='function') writeAuditLog('edit', v.registration, 'Edited on workflow', v.registration+' → '+dept+(assignedTo?(' · '+assignedTo):''), by, 'normal'); }catch(e){}
+  closeWfEdit();
+  loadVehicle(v.stockNo);
+  buildDeptStrip(); renderPipeline();
+}
 </script>
-<script src="mobile-menu.js?v=Dec04y"></script>
-  <script src="ace-widget.js?v=Dec04y"></script>
+<!-- V2 Edit Vehicle modal (Workflow) -->
+<div id="wfeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:400;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px">
+  <div style="background:#fff;border-radius:14px;max-width:460px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:16px;font-weight:800"><i class="fas fa-pen" style="color:var(--navy)"></i> Edit — <span id="wfe-head"></span></div>
+      <button onclick="closeWfEdit()" style="background:none;border:none;font-size:20px;color:var(--ink3);cursor:pointer">&times;</button>
+    </div>
+    <div style="padding:20px">
+      <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:10px 0 4px">Department</label>
+      <select id="wfe-dept" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box"></select>
+      <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:12px 0 4px">Location</label>
+      <select id="wfe-loc" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box">
+        <option value="">— Select —</option><option>Showroom</option><option>Bodywork</option><option>MOT Station</option><option>Back Yard</option><option>Auction</option>
+      </select>
+      <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:12px 0 4px">Assigned to (staff)</label>
+      <select id="wfe-staff" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box"></select>
+      <input id="wfe-price" type="hidden" value="0">
+    </div>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end">
+      <button onclick="closeWfEdit()" style="background:#f1f3f7;border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">Cancel</button>
+      <button onclick="saveWfEdit()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+<script src="mobile-menu.js?v=GOLIVE-Dec22a"></script>
+  <script src="ace-widget.js?v=GOLIVE-Dec22a"></script>
 </body>
 </html>
