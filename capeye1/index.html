@@ -1,0 +1,1452 @@
+<!-- 
+  CapEye Auto Capital | Version 1.2 | 24 August 2026 | Build v20260824
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="ce-maintenance.js"></script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CapEYE Dec04y — Dashboard</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="CapEye Command Centre — Auto Capital's vehicle preparation pipeline. Track every van from intake to sold.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CapEye — Auto Capital">
+<meta property="og:title" content="CapEye — Auto Capital Command Centre">
+<meta property="og:description" content="Auto Capital's vehicle preparation pipeline — track every van from intake to sold.">
+<meta property="og:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
+<meta property="og:url" content="https://www.capeye.co.uk/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CapEye — Auto Capital Command Centre">
+<meta name="twitter:description" content="Auto Capital's vehicle preparation pipeline.">
+<meta name="twitter:image" content="https://www.capeye.co.uk/capeye-icon-512.png">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js?v=Dec04y"></script>
+<script src="ac-data.js?v=Dec04y"></script>
+<script src="firebase-init.js?v=Dec04y"></script>
+<script src="jobs-sync.js?v=Dec04y"></script>
+<script src="live-sync.js?v=Dec04y"></script>
+<script>
+(function() {
+  var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
+  var TTL = 12 * 60 * 60 * 1000;
+  if (!ts || (Date.now() - ts) > TTL) {
+    ['ce_user_id','ce_user_name','ce_user_dept','ce_user_email',
+     'ce_user_admin','ce_user_price','ce_user_mgr','ce_auth_ts'].forEach(function(k){ localStorage.removeItem(k); });
+    window.location.replace('login.html');
+  }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="notifications.js?v=Dec04y"></script>
+<script src="notifications-sync.js?v=Dec04y"></script>
+<style>
+/* ── RESET & ROOT ── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#C8102E;--navy:#003DA5;--dark:#0B1120;
+  --ink:#111827;--ink2:#374151;--ink3:#6B7280;
+  --bg:#F4F5FA;--white:#fff;--border:#E5E7EB;
+  --green:#10b981;--amber:#f59e0b;--purple:#8b5cf6;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  --shadow:0 4px 16px rgba(0,0,0,.08);
+  --radius:12px;
+}
+html{font-size:14px}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;left:0;right:0;height:52px;background:#fff;
+  border-bottom:1px solid var(--border);display:flex;align-items:center;
+  padding:0 16px;gap:10px;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.nav-brand{display:flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0}
+.nav-brand img{height:26px;width:auto}
+.nav-mark{background:var(--red);color:#fff;font-size:9px;font-weight:700;
+  padding:2px 7px;border-radius:4px;letter-spacing:2px;text-transform:uppercase}
+.nav-div{width:1px;height:18px;background:var(--border);flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:1px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:6px;
+  font-size:11.5px;font-weight:600;color:var(--ink3);text-decoration:none;
+  white-space:nowrap;transition:all .15s}
+.nav-link:hover{background:var(--bg);color:var(--ink)}
+.nav-link.active{background:var(--red);color:#fff}
+.nav-link i{font-size:10px}
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:8px}
+.nav-import{font-size:10px;color:var(--ink3);white-space:nowrap;display:none}
+@media(min-width:1200px){.nav-import{display:block}}
+.nav-user{font-size:11px;font-weight:600;color:var(--ink3);background:var(--bg);
+  padding:4px 10px;border-radius:20px;border:1px solid var(--border);white-space:nowrap}
+.nav-bell{position:relative;cursor:pointer;padding:6px 8px;border-radius:6px;
+  color:var(--ink3);font-size:14px;transition:all .15s}
+.nav-bell:hover{background:var(--bg);color:var(--ink)}
+.bell-badge{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;
+  font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;padding:0 3px}
+.nav-signout{padding:4px 12px;background:rgba(200,16,46,.07);border:1px solid rgba(200,16,46,.2);
+  border-radius:6px;color:var(--red);font-size:11px;font-weight:700;cursor:pointer;
+  font-family:'IBM Plex Sans',sans-serif;white-space:nowrap;transition:all .15s}
+.nav-signout:hover{background:rgba(200,16,46,.12)}
+
+/* ── PAGE WRAPPER ── */
+.shell{
+  margin-top:52px;
+  min-height:calc(100vh - 52px);
+  padding:20px 24px;
+  max-width:1800px;
+  margin-left:auto;
+  margin-right:auto;
+}
+@media(max-width:900px){.shell{padding:14px 16px}}
+
+/* ── WELCOME HEADER ── */
+.welcome-bar{
+  /* Van photo behind the text, with a dark scrim on top so text stays legible */
+  background:
+    linear-gradient(90deg, rgba(8,14,28,.92) 0%, rgba(8,14,28,.80) 45%, rgba(13,31,60,.60) 100%),
+    url('banner-vans.png?v=Dec04y');
+  background-size:cover;
+  background-position:center 35%;
+  background-repeat:no-repeat;
+  border-radius:var(--radius);
+  padding:24px 26px;
+  margin-bottom:18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  position:relative;
+  overflow:hidden;
+}
+.welcome-bar::before{
+  content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(200,16,46,.25) 0%,transparent 70%);
+  pointer-events:none;
+}
+.welcome-bar::after{
+  content:'';position:absolute;bottom:-30px;left:30%;width:150px;height:150px;
+  background:radial-gradient(circle,rgba(0,61,165,.3) 0%,transparent 70%);
+  pointer-events:none;
+}
+.welcome-left{position:relative;z-index:1}
+.welcome-greeting{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,.4);margin-bottom:4px}
+.welcome-name{font-size:24px;font-weight:800;color:#fff;margin-bottom:2px}
+.welcome-name em{color:#f5c518;font-style:normal}
+.welcome-meta{font-size:12px;color:rgba(255,255,255,.45)}
+.welcome-meta span{color:rgba(255,255,255,.65);font-weight:600}
+.welcome-right{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.welcome-time{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;color:#fff;line-height:1}
+.welcome-date{font-size:12px;color:rgba(255,255,255,.45);text-align:right}
+
+/* ── QUICK LINKS ── */
+.quick-links{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+  gap:10px;
+  margin-bottom:18px;
+}
+.ql-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;padding:14px 10px;background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius);cursor:pointer;text-decoration:none;color:var(--ink);
+  transition:all .2s;box-shadow:var(--shadow-sm);
+}
+.ql-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:transparent}
+.ql-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:15px;color:#fff}
+.ql-label{font-size:11px;font-weight:700;color:var(--ink2);text-align:center}
+
+/* ── KPI ROW ── */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+  gap:10px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);transition:all .15s;cursor:pointer;border-top-width:3px}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.kpi-v{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:700;line-height:1;margin-bottom:4px}
+.kpi-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--ink3)}
+
+/* Cards */
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);
+  border-top:3px solid var(--navy);
+  padding:16px;box-shadow:var(--shadow-sm);overflow:hidden}
+/* Clickable cards — navy top border, subtle lift + arrow on hover */
+.card.clickable{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.card.clickable:hover{box-shadow:0 6px 18px rgba(0,26,77,.14);transform:translateY(-2px)}
+.card .card-go{float:right;color:#cbd5e1;font-size:12px}
+.card.clickable:hover .card-go{color:var(--navy)}
+.card-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--ink3);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.card-h-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-h-row .card-h{margin-bottom:0}
+
+/* Active vehicles list */
+.today-item{display:flex;align-items:center;gap:8px;padding:7px 0;
+  border-bottom:1px solid var(--border);cursor:pointer}
+.today-item:hover{background:#f8f9fc;margin:0 -4px;padding:7px 4px;border-radius:6px}
+.today-item:last-child{border-bottom:none}
+.today-reg{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+  background:#f5c518;color:#000;padding:1px 7px;border-radius:3px;flex-shrink:0}
+.today-stage{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;
+  color:#fff;flex-shrink:0;white-space:nowrap}
+.today-who{font-size:11px;color:var(--ink3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-days{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;flex-shrink:0}
+.days-ok{background:#d1fae5;color:#065f46}
+.days-warn{background:#fef3c7;color:#92400e}
+.days-over{background:#fee2e2;color:#991b1b}
+.urgent-badge{background:var(--red);color:#fff;font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:3px;text-transform:uppercase;flex-shrink:0}
+
+/* Pipeline */
+.pipe-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.pipe-name{font-size:11px;font-weight:600;color:var(--ink2);width:100px;flex-shrink:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pipe-bar{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.pipe-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.pipe-count{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+  color:var(--ink3);width:22px;text-align:right;flex-shrink:0}
+
+/* Alerts */
+.alert-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;
+  border-bottom:1px solid #f3f4f6}
+.alert-item:last-child{border-bottom:none}
+.alert-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.alert-text{font-size:11px;color:var(--ink2);line-height:1.4}
+.alert-tag{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--ink3);margin-top:2px}
+
+/* Scrollable */
+.scroll-y{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.scroll-y::-webkit-scrollbar{width:4px}
+.scroll-y::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* Span helpers */
+.span2{grid-column:span 2}
+@media(max-width:1100px){.span2{grid-column:span 1}}
+
+/* ── NOTIFICATION PANEL ── */
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+#confirmSaleModal.open,#saleEmailModal.open{display:flex !important}
+.notif-panel{position:fixed;top:54px;right:12px;width:340px;max-height:480px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);z-index:201;display:flex;flex-direction:column;
+  transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:12px 16px;
+  border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:10px 16px;border-bottom:1px solid #f3f4f6;cursor:pointer;transition:background .12s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#eff6ff}
+.notif-item-hdr{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.notif-reg{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+  background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-body{font-size:11px;color:var(--ink2)}
+.notif-meta{font-size:10px;color:var(--ink3);margin-top:2px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+</style>
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04y">
+<style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
+.nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
+.nav-link{color:#cfced1 !important}
+.nav-link:hover{background:rgba(255,255,255,.1) !important;color:#fff !important}
+.nav-link.active{background:#e2231a !important;color:#fff !important}
+.nav-div{background:rgba(255,255,255,.15) !important}
+.nav-user{color:#fff !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important}
+.nav-bell{color:#cfced1 !important}.nav-bell:hover{background:rgba(255,255,255,.12) !important;color:#fff !important}
+.nav-import{color:#a3a2a6 !important}
+.nav-mark{background:#e2231a !important}
+.nav-signout{background:rgba(226,35,26,.2) !important;border-color:rgba(226,35,26,.4) !important;color:#ff9a93 !important}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-brand" href="index.html">
+    <img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'">
+    <span class="nav-mark">CE</span>
+  </a>
+  <div class="nav-div"></div>
+  <div class="nav-links">
+    <a class="nav-link active" href="index.html"><i class="fas fa-gauge-high"></i> Dashboard</a>
+    <a class="nav-link" href="workflow.html"><i class="fas fa-arrows-rotate"></i> Workflow</a>
+    <a class="nav-link" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
+    <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
+    <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
+    <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
+    <a class="nav-link" href="management-report.html"><i class="fas fa-file-invoice"></i> Daily Report</a>
+    <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
+    <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
+    <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
+    <a class="nav-link" href="staff-jobs.html"><i class="fas fa-clipboard-list"></i> Staff Jobs</a>
+    <a class="nav-link" href="import.html"><i class="fas fa-file-import"></i> Import</a>
+    <a class="nav-link" href="audit.html"><i class="fas fa-list-check"></i> Audit</a>
+    <a class="nav-link" href="team.html"><i class="fas fa-users"></i> Team</a>
+    <a class="nav-link" href="admin.html"><i class="fas fa-cog"></i> Admin</a>
+    <a class="nav-link" href="help.html"><i class="fas fa-circle-question"></i> Help</a>
+  </div>
+  <div class="nav-bell" id="navBell" onclick="openNotifPanel()" title="Notifications">
+    <i class="fas fa-bell"></i>
+    <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+  </div>
+  <div class="nav-right">
+    <span class="nav-import" id="lastImportBadge"></span>
+    <span class="nav-user" id="nav-user"></span>
+    <button class="nav-signout" onclick="if(confirm('Sign out of CapEye?'))doLogout()">
+      <i class="fas fa-sign-out-alt"></i> Sign Out
+    </button>
+  </div>
+</nav>
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- WELCOME BAR -->
+  <div class="welcome-bar">
+    <div class="welcome-left">
+      <div class="welcome-greeting">Welcome back</div>
+      <div class="welcome-name" id="welcomeName">Loading...</div>
+      <div class="welcome-meta" id="welcomeMeta"></div>
+    </div>
+    <div class="welcome-right">
+      <div class="welcome-time" id="welcomeTime"></div>
+      <div class="welcome-date" id="welcomeDate"></div>
+    </div>
+  </div>
+
+  <!-- QUICK LINKS — external tools & shortcuts only (nav has all internal pages) -->
+  <div class="quick-links" id="quickLinks" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">
+    <a class="ql-btn" href="https://trade.hpi.co.uk/trade/preLogin.do" target="_blank">
+      <div class="ql-icon" style="background:#1e3a5f"><i class="fas fa-search"></i></div>
+      <span class="ql-label">HPI Check</span>
+    </a>
+    <a class="ql-btn" href="price-check.html">
+      <div class="ql-icon" style="background:#16a34a"><i class="fas fa-scale-balanced"></i></div>
+      <span class="ql-label">Price Check</span>
+    </a>
+    <a class="ql-btn" href="https://www.autocapital.co.uk/" target="_blank">
+      <div class="ql-icon" style="background:#003DA5"><i class="fas fa-globe"></i></div>
+      <span class="ql-label">AC Website</span>
+    </a>
+    <a class="ql-btn" href="https://www.autocapital.co.uk/finance.php" target="_blank">
+      <div class="ql-icon" style="background:#065f46"><i class="fas fa-pound-sign"></i></div>
+      <span class="ql-label">Finance</span>
+    </a>
+    <a class="ql-btn" href="https://dealer.clickdealer.co.uk/" target="_blank">
+      <div class="ql-icon" style="background:#6d28d9"><i class="fas fa-car-side"></i></div>
+      <span class="ql-label">ClickDealer</span>
+    </a>
+    <a class="ql-btn" href="https://video.citnow.com/dashboard/overview/service" target="_blank">
+      <div class="ql-icon" style="background:#0ea5e9"><i class="fas fa-video"></i></div>
+      <span class="ql-label">CitNow</span>
+    </a>
+    <a class="ql-btn" href="import.html">
+      <div class="ql-icon" style="background:#92400e"><i class="fas fa-file-import"></i></div>
+      <span class="ql-label">Import Stock</span>
+    </a>
+    <a class="ql-btn" href="https://etrack.co.uk" target="_blank">
+      <div class="ql-icon" style="background:#374151"><i class="fas fa-key"></i></div>
+      <span class="ql-label">eTrack Keys</span>
+    </a>
+    <a class="ql-btn" href="management-report.html">
+      <div class="ql-icon" style="background:#001a4d"><i class="fas fa-file-invoice"></i></div>
+      <span class="ql-label">Daily Report</span>
+    </a>
+    <a class="ql-btn" href="help.html">
+      <div class="ql-icon" style="background:#0d9488"><i class="fas fa-circle-question"></i></div>
+      <span class="ql-label">Help &amp; Guide</span>
+    </a>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row" id="kpi-row"></div>
+
+  <!-- PENDING DRAFTS STRIP (saved-but-not-completed checks across the team) -->
+  <div id="drafts-strip" style="display:none;margin:0 0 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <i class="fas fa-pen-ruler" style="color:#d97706"></i>
+      <span style="font-weight:800;font-size:13px;color:#92400e">Pending drafts — saved, not yet completed</span>
+      <span id="drafts-count" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#b45309"></span>
+    </div>
+    <div id="drafts-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+
+  <!-- MAIN GRID: Active | Centre (full width) -->
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start">
+
+    <!-- COL 1: Active Vehicles — full height (spans all col-2 rows) -->
+    <div class="card clickable" style="grid-row:1 / span 3;position:sticky;top:14px" onclick="_cardGo(event,'inventory.html?filter=instock')">
+      <div class="card-h-row">
+        <div class="card-h"><i class="fas fa-car-side" style="color:var(--amber)"></i> Active Vehicles</div>
+        <span id="active-count" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink3)"></span>
+      </div>
+      <div class="scroll-y" style="max-height:calc(100vh - 220px);min-height:200px" id="today-list"></div>
+    </div>
+
+    <!-- COL 2 ROW 1: Pipeline + Stock Age + Alerts -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+      <div class="card clickable" onclick="_cardGo(event,'workflow.html')">
+        <div class="card-h"><i class="fas fa-layer-group" style="color:var(--navy)"></i> Vehicles by Stage <i class="fas fa-arrow-right card-go"></i></div>
+        <div id="pipeline"></div>
+      </div>
+      <div class="card clickable" onclick="_cardGo(event,'inventory.html')">
+        <div class="card-h"><i class="fas fa-calendar-days" style="color:var(--green)"></i> Stock Age <i class="fas fa-arrow-right card-go"></i></div>
+        <div id="age-chart"></div>
+      </div>
+      <div class="card clickable" onclick="_cardGo(event,'alerts.html')">
+        <div class="card-h-row">
+          <div class="card-h"><i class="fas fa-triangle-exclamation" style="color:var(--red)"></i> Alerts</div>
+          <span id="alert-count" style="font-size:11px;color:var(--ink3)"></span>
+        </div>
+        <div class="scroll-y" style="max-height:260px" id="alerts-mini"></div>
+      </div>
+    </div>
+
+    <!-- COL 2 ROW 2: Ready for Sale · Sales to Confirm · Sold — even 3-up row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start">
+      <div class="card clickable" onclick="_cardGo(event,'inventory.html?filter=ready')">
+        <div class="card-h-row">
+          <div class="card-h"><i class="fas fa-circle-check" style="color:#0891b2"></i> Ready for Sale</div>
+          <span id="rfs-count" style="font-size:11px;color:var(--ink3)"></span>
+        </div>
+        <div class="scroll-y" style="max-height:300px" id="rfs-list"></div>
+      </div>
+
+      <div class="card" id="stc-card" style="border-top:3px solid var(--red)">
+        <div class="card-h-row">
+          <div class="card-h"><i class="fas fa-file-signature" style="color:var(--red)"></i> Sales to Confirm</div>
+          <span id="stc-count" style="font-size:11px;color:var(--ink3)"></span>
+        </div>
+        <div class="scroll-y" style="max-height:300px" id="stc-list"></div>
+      </div>
+
+      <div class="card" id="sold-card" style="border-top:3px solid #16a34a">
+        <div class="card-h-row">
+          <div class="card-h"><i class="fas fa-circle-check" style="color:#16a34a"></i> Sold Vehicles</div>
+          <span id="sold-count-lbl" style="font-size:11px;color:var(--ink3)"></span>
+        </div>
+        <div class="scroll-y" style="max-height:300px" id="sold-list"></div>
+      </div>
+    </div>
+
+    <!-- COL 2 ROW 3: Department Workload — full width -->
+    <div class="card clickable" onclick="_cardGo(event,'staff-jobs.html')">
+      <div class="card-h"><i class="fas fa-people-group" style="color:var(--navy)"></i> Department Workload <i class="fas fa-arrow-right card-go"></i></div>
+      <div id="emp-chart" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:4px"></div>
+    </div>
+
+    <!-- COL 2 ROW 4: Vehicles by Location — full width, hover explains each location -->
+    <div class="card">
+      <div class="card-h"><i class="fas fa-location-dot" style="color:#0ea5e9"></i> Vehicles by Location
+        <span style="font-size:11px;color:var(--ink3);font-weight:500;margin-left:6px">hover a location for what it means</span></div>
+      <div id="location-chart"></div>
+    </div>
+
+    <!-- Hidden elements to keep JS working -->
+    <div style="display:none">
+      <div id="stock-summary"></div>
+      <div id="overdue-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-hdr">
+    <span class="notif-title"><i class="fas fa-bell"></i> Notifications</span>
+    <button onclick="markAllRead();renderNotifPanel()" style="background:none;border:none;font-size:11px;color:var(--ink3);cursor:pointer;font-family:inherit;font-weight:600">Mark all read</button>
+    <button onclick="closeNotifPanel()" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--ink3);padding:2px 6px">&times;</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<script>
+
+function getLiveStage(stockNo) {
+  try {
+    var wf = JSON.parse(localStorage.getItem('ac_wf_'+stockNo)||'{}');
+    // Prefer an explicit current stage the app/desktop set on advance — this is
+    // accurate even when optional stages (Bodywork/Dent/External) were skipped,
+    // which the "highest completed +1" method below can't tell.
+    if (wf.currentStage) {
+      var cs = (typeof AC_WORKFLOW_STAGES!=='undefined') ? AC_WORKFLOW_STAGES.find(function(s){ return s.name===wf.currentStage; }) : null;
+      return { name: wf.currentStage, enteredAt: wf.currentStageAt || null };
+    }
+    var done = Object.keys(wf).map(Number).filter(function(n){ return wf[n]&&wf[n].completed; });
+    if (done.length) {
+      var max = Math.max.apply(null,done);
+      // Derive the current stage name from the real stage list (keeps in
+      // sync with AC_WORKFLOW_STAGES). max = highest completed stage id;
+      // the current stage is the next one after it.
+      var st = (typeof AC_WORKFLOW_STAGES !== 'undefined') ? AC_WORKFLOW_STAGES.find(function(s){ return s.id === max+1; }) : null;
+      var name = st ? st.name : null;
+      // Use the completedAt of the last finished stage as "entered current stage" time
+      var lastCompleted = wf[max] && wf[max].completedAt ? wf[max].completedAt : null;
+      return { name: name, enteredAt: lastCompleted };
+    }
+  } catch(e) {}
+  return null;
+}
+function getLiveStageName(stockNo) {
+  var live = getLiveStage(stockNo);
+  return live ? live.name : null;
+}
+// Live status by registration from the vehicles collection + confirmed sales.
+var LIVE_STATUS_BY_REG = {};   // REG -> 'Sold' | 'Ready for Sale' | 'Sale Pending' | ...
+// Simple toast (dashboard had none of its own).
+if (typeof window.showToast !== 'function') {
+  window.showToast = function(msg, type){
+    var t=document.createElement('div');
+    var bg = type==='error'?'#C8102E':type==='warning'?'#b45309':'#16a34a';
+    t.textContent=msg;
+    t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:'+bg+';color:#fff;padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.transition='opacity .4s'; t.style.opacity='0'; setTimeout(function(){t.remove();},400); },2800);
+  };
+}
+
+var CE_SOLD_SALES = {};   // reg -> confirmed sale record (the "Sold" register)
+function _ceLoadLiveStatuses(){
+  if (typeof FS==='undefined' || !FS) { return; }
+  var apply = function(){ try { _ceRefreshDashboard(); } catch(e){} };
+  FS.collection('vehicles').onSnapshot(function(snap){
+    snap.forEach(function(d){ var x=d.data()||{}; var r=(x.registration||d.id||'').toUpperCase(); if(r&&x.status) LIVE_STATUS_BY_REG[r]=x.status; });
+    apply();
+  }, function(e){ console.warn('[CapEye] vehicles status listener', e); });
+  FS.collection('sales').onSnapshot(function(snap){
+    CE_SOLD_SALES = {};
+    snap.forEach(function(d){
+      var x=d.data()||{}; var r=(x.reg||d.id||'').toUpperCase(); if(!r) return;
+      if (x.status==='Sold') { LIVE_STATUS_BY_REG[r]='Sold'; x.reg=r; CE_SOLD_SALES[r]=x; }
+    });
+    apply();
+  }, function(e){ console.warn('[CapEye] sales status listener', e); });
+}
+
+// Count of confirmed sold vehicles — authoritative (from the sales register),
+// unioned with any vehicle whose live status is Sold.
+function ceSoldCount(){
+  var regs = {};
+  Object.keys(CE_SOLD_SALES).forEach(function(r){ regs[r]=1; });
+  Object.keys(LIVE_STATUS_BY_REG).forEach(function(r){ if(LIVE_STATUS_BY_REG[r]==='Sold') regs[r]=1; });
+  return Object.keys(regs).length;
+}
+
+// Full vehicle list — imported stock (ac_vehicles) if present, else baked, plus
+// in-app additions. One accessor so every KPI/count includes imported vehicles.
+function _acBaseVehicles(){
+  // Single shared base list (ac-data.js) so the dashboard counts the SAME
+  // vehicles as workflow and analytics.
+  if (typeof ceLiveVehicles==='function') { try { return ceLiveVehicles(); } catch(e){} }
+  var base;
+  try { base = (typeof getVehicles==='function') ? getVehicles() : null; } catch(e){ base=null; }
+  if (!base || !base.length) { try { base = JSON.parse(JSON.stringify(AC_VEHICLES)); } catch(e){ base=[]; } }
+  else base = JSON.parse(JSON.stringify(base));
+  try {
+    var seen={}; base.forEach(function(v){ if(v.stockNo) seen[v.stockNo]=1; if(v.registration) seen[(v.registration||'').toUpperCase()]=1; });
+    JSON.parse(localStorage.getItem('ce_vehicle_additions')||'[]').forEach(function(a){
+      var reg=(a.registration||a._id||'').toUpperCase(), st=a.stockNo;
+      if ((st&&seen[st])||(reg&&seen[reg])) return; base.push(a); if(st)seen[st]=1; if(reg)seen[reg]=1;
+    });
+  } catch(e){}
+  base = base.filter(function(v){ return !(v.archived || /archiv/i.test(v.status||'')); });
+  return base;
+}
+function getLiveVehicles() {
+  return _acBaseVehicles().map(function(v) {
+    var out = Object.assign({}, v);
+    var live = getLiveStage(v.stockNo);
+    if (live) { out.workflowStage = live.name; if (live.enteredAt) out.stageStarted = live.enteredAt; }
+    // Overlay the authoritative live status (Sold / Ready for Sale) by registration.
+    var ls = LIVE_STATUS_BY_REG[(v.registration||'').toUpperCase()];
+    if (ls) { out.status = ls; if (ls==='Sold') out.workflowStage='Sold'; }
+    return out;
+  });
+}
+// Pull live Firestore data into the ac_wf_ cache BEFORE the dashboard
+// builders run (they read live stage from that cache via getLiveStage),
+// then re-run them whenever any user changes anything.
+function _ceRefreshDashboard() {
+  try {
+    buildKPIs();          // <- was missing: this is what fills the Prep/Sold/Ready numbers
+    buildPipeline();
+    buildEmployeeChart();
+    buildAgeChart();
+    buildLocationChart();
+    buildAlerts();
+    buildStockSummary();
+    buildOverdue();
+    buildReadyForSale();
+    buildSalesToConfirm();
+    buildSoldList();
+    buildDraftsStrip();
+  } catch (e) { console.warn('[CapEye] dashboard refresh error', e); }
+}
+
+// Navigate when a card's blank area is clicked, but let inner rows/links/buttons
+// (which have their own handlers) do their own thing.
+function _cardGo(ev, href){
+  try {
+    var t=ev.target;
+    // if the click landed on (or inside) an interactive element, don't hijack it
+    var el=t;
+    while(el && el.classList && !el.classList.contains('card')){
+      if(el.tagName==='A' || el.tagName==='BUTTON' || el.onclick || el.getAttribute && el.getAttribute('onclick')) return;
+      el=el.parentElement;
+    }
+  } catch(e){}
+  location.href=href;
+}
+// ── DAILY OVERVIEW — live business summary on the dashboard (replaces the email).
+// Movement today, productivity, and vehicles stuck 48h+ in a stage.
+function buildDailyOverview(){
+  var host=document.getElementById('daily-overview'); if(!host) return;
+  var all=getLiveVehicles();
+  var t0=new Date(); t0.setHours(0,0,0,0); var todayMs=t0.getTime();
+  var jobs=[]; try{ jobs=(typeof CE_JOBS!=='undefined'&&CE_JOBS.all)?(CE_JOBS.all()||[]):[]; }catch(e){}
+
+  var inStock=all.filter(function(v){ return v.workflowStage!=='Sold' && (v.status||'In Stock')!=='Sold'; });
+  // movement: use ac_wf_ cache timestamps
+  var arrivedToday=0, stageMovesToday=0, soldToday=0;
+  all.forEach(function(v){ try{ var wf=JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
+    if(wf[1]&&(wf[1].inspectedAt||wf[1].at)&&(wf[1].inspectedAt||wf[1].at)>=todayMs) arrivedToday++;
+    if(wf[8]&&wf[8].completedAt&&wf[8].completedAt>=todayMs) soldToday++;
+    Object.keys(wf).forEach(function(k){ var st=wf[k]; if(st&&st.completedAt&&st.completedAt>=todayMs) stageMovesToday++; });
+  }catch(e){} });
+  var assignedToday=jobs.filter(function(j){return j.assignedAt&&j.assignedAt>=todayMs;}).length;
+  var completedToday=jobs.filter(function(j){return j.completedAt&&j.completedAt>=todayMs;}).length;
+
+  // stuck 48h+ (2+ days) in a stage, excluding Ready/Sold
+  var stuck=inStock.filter(function(v){ var d=getDaysInStage(v.stageStarted); return d>=2 && v.workflowStage!=='Ready for Sale' && v.workflowStage!=='Sold'; })
+    .sort(function(a,b){ return getDaysInStage(b.stageStarted)-getDaysInStage(a.stageStarted); });
+
+  var dateStr=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  function stat(n,l,c){ return '<div style="flex:1;min-width:92px;text-align:center"><div style="font-size:24px;font-weight:800;color:'+(c||'#001a4d')+';line-height:1">'+n+'</div><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:4px">'+l+'</div></div>'; }
+
+  var html='<div style="background:linear-gradient(135deg,#0b1b3a,#001a4d);color:#fff;border-radius:14px;padding:16px 18px">'+
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">'+
+      '<i class="fas fa-chart-line"></i><span style="font-weight:800;font-size:15px">Daily Business Overview</span>'+
+      '<span style="font-size:12px;opacity:.75">'+dateStr+'</span>'+
+      '<button onclick="window.print()" style="margin-left:auto;background:rgba(255,255,255,.14);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer"><i class="fas fa-print"></i> Print</button>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;background:#fff;border-radius:10px;padding:14px 10px">'+
+      stat(inStock.length,'In stock')+stat(arrivedToday,'Arrived today','#16a34a')+stat(stageMovesToday,'Stage moves')+
+      stat(soldToday,'Sold today')+stat(assignedToday,'Jobs set')+stat(completedToday,'Jobs done','#16a34a')+
+      stat(stuck.length,'Stuck 48h+', stuck.length?'#ea580c':'#16a34a')+
+    '</div>';
+
+  // stuck list
+  if(stuck.length){
+    html+='<div style="margin-top:12px;background:#fff7ed;border-radius:10px;padding:12px 14px">'+
+      '<div style="font-size:12px;font-weight:800;color:#9a3412;margin-bottom:8px"><i class="fas fa-hourglass-half"></i> Vehicles stuck 48 hours+ in a stage</div>'+
+      '<div style="display:flex;flex-direction:column;gap:6px">'+
+      stuck.slice(0,8).map(function(v){ var d=getDaysInStage(v.stageStarted);
+        return '<a href="vehicle-overview.html?reg='+encodeURIComponent((v.registration||'').trim())+'" style="display:flex;align-items:center;gap:10px;text-decoration:none">'+
+          '<span style="font-family:\'IBM Plex Mono\',monospace;font-weight:700;background:#f5c518;color:#000;padding:2px 7px;border-radius:4px;font-size:12px">'+(v.registration||'')+'</span>'+
+          '<span style="flex:1;font-size:12px;color:#1e293b">'+(v.make||'')+' '+(v.model||'')+'</span>'+
+          '<span style="font-size:11px;color:#9a3412;font-weight:700">'+ceStageLabel(v.workflowStage)+' · '+d+'d</span></a>'; }).join('')+
+      (stuck.length>8?'<div style="font-size:11px;color:#9a3412;margin-top:4px">…and '+(stuck.length-8)+' more</div>':'')+
+      '</div></div>';
+  } else {
+    html+='<div style="margin-top:12px;background:#f0fdf4;border-radius:10px;padding:10px 14px;font-size:12px;color:#166534;font-weight:600"><i class="fas fa-circle-check"></i> Nothing stuck — every vehicle has moved within 48 hours.</div>';
+  }
+  html+='</div>';
+  host.innerHTML=html;
+}
+// Show every saved-but-not-completed draft across the team, so a check someone
+// started and parked doesn't get lost. Reads the shared staff_jobs (isDraft).
+function buildDraftsStrip() {
+  var strip = document.getElementById('drafts-strip');
+  var list  = document.getElementById('drafts-list');
+  if (!strip || !list || typeof CE_JOBS === 'undefined') return;
+  var drafts = (CE_JOBS.all() || []).filter(function (j) {
+    return j.isDraft === true && j.status !== 'done' && j.status !== 'Done';
+  });
+  if (!drafts.length) { strip.style.display = 'none'; list.innerHTML = ''; return; }
+  strip.style.display = 'block';
+  var cEl = document.getElementById('drafts-count'); if (cEl) cEl.textContent = drafts.length + (drafts.length === 1 ? ' vehicle' : ' vehicles');
+  list.innerHTML = drafts.map(function (j) {
+    var who = j.assignedTo || j.draftBy || '—';
+    var when = j.updatedAt || j.createdAt;
+    var ago = when ? _draftAgo(when) : '';
+    var reg = j.reg || (j.vehicle || '').split(' ')[0] || j.stockNo || '';
+    return '<a href="workflow.html?stock=' + encodeURIComponent(j.stockNo || '') + '" style="text-decoration:none">' +
+      '<div style="display:flex;flex-direction:column;background:#fff;border:1px solid #fde68a;border-radius:9px;padding:8px 11px;min-width:150px">' +
+        '<span style="font-family:\'IBM Plex Mono\',monospace;font-weight:700;font-size:12px;color:#000;background:#f5c518;border-radius:3px;padding:1px 6px;align-self:flex-start">' + reg + '</span>' +
+        '<span style="font-size:12px;color:#1e293b;font-weight:700;margin-top:4px">' + (j.stageName || 'Stage') + '</span>' +
+        '<span style="font-size:11px;color:#64748b;margin-top:1px">' + who + (ago ? ' · ' + ago : '') + '</span>' +
+      '</div></a>';
+  }).join('');
+}
+function _draftAgo(ms) {
+  var s = Math.floor((Date.now() - ms) / 1000);
+  if (s < 60) return 'just now';
+  var m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+  var h = Math.floor(m / 60); if (h < 24) return h + 'h ago';
+  return Math.floor(h / 24) + 'd ago';
+}
+
+// Live workflow listener — mirrors every stage change (from the app or desktop)
+// into the ac_wf_ cache so the dashboard's stage counts stay current.
+function _ceLoadLiveWorkflows(){
+  if (typeof FS==='undefined' || !FS) return;
+  FS.collection('workflows').onSnapshot(function(snap){
+    snap.forEach(function(d){
+      try {
+        var cur = JSON.parse(localStorage.getItem('ac_wf_'+d.id)||'{}');
+        localStorage.setItem('ac_wf_'+d.id, JSON.stringify(Object.assign(cur, d.data()||{})));
+      } catch(e){}
+    });
+    try { _ceRefreshDashboard(); } catch(e){}
+  }, function(e){ console.warn('[CapEye] workflows listener', e); });
+}
+
+// ── SALES TO CONFIRM (two-stage sale) ─────────────────────────────────
+// App submits sales/<reg> with status 'Sale Pending'. Keith/Ibrahim confirm here.
+var CE_PENDING_SALES = {};   // reg -> sale record
+function _ceCanConfirmSales(){
+  var u = getCurrentUser();
+  var id = (u.id||'').toLowerCase();
+  return ['keith','ibrahim','ajay','david'].indexOf(id) > -1 || !!u.admin || u.dept==='Management';
+}
+function buildSalesToConfirm(){
+  var card = document.getElementById('stc-card');
+  var el = document.getElementById('stc-list'); if (!el || !card) return;
+  // Only the confirming managers see this card.
+  if (!_ceCanConfirmSales()) { card.style.display='none'; return; }
+  card.style.display='';
+  var pend = Object.keys(CE_PENDING_SALES).map(function(k){ return CE_PENDING_SALES[k]; })
+    .filter(function(s){ return s && s.status==='Sale Pending' && !s.confirmed; })
+    .sort(function(a,b){ return (new Date(b.submittedAt||0)) - (new Date(a.submittedAt||0)); });
+  var cnt = document.getElementById('stc-count'); if (cnt) cnt.textContent = pend.length + ' to confirm';
+  if (!pend.length) { el.innerHTML='<div style="text-align:center;padding:30px 12px;color:#cbd5e1"><i class="fas fa-circle-check" style="font-size:28px;display:block;margin-bottom:8px;opacity:.5"></i><div style="font-size:12px;color:#94a3b8;font-weight:600">All sales confirmed</div></div>'; return; }
+  el.innerHTML = pend.map(function(s){
+    var dt = s.submittedAt ? new Date(s.submittedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--border)">'+
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;background:#f5c518;color:#000;padding:2px 8px;border-radius:4px">'+s.reg+'</span>'+
+      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">'+(s.make||'')+' '+(s.model||'')+'</div>'+
+      '<div style="font-size:11px;color:var(--ink3)">'+(s.customerName?('Customer: '+s.customerName+' · '):'')+(s.submittedBy||'')+(dt?(' · '+dt):'')+'</div></div>'+
+      '<button onclick="openConfirmSale(\''+s.reg+'\')" style="background:var(--red);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">Confirm</button></div>';
+  }).join('');
+}
+
+// Sold register — where a confirmed sale GOES. Visible to everyone so the whole
+// team can see what's been sold, who confirmed it and when.
+function buildSoldList(){
+  var card=document.getElementById('sold-card'); var el=document.getElementById('sold-list'); if(!card||!el) return;
+  var sold=Object.keys(CE_SOLD_SALES).map(function(k){return CE_SOLD_SALES[k];})
+    .sort(function(a,b){ return (new Date(b.confirmedAt||b.submittedAt||0)) - (new Date(a.confirmedAt||a.submittedAt||0)); });
+  var lbl=document.getElementById('sold-count-lbl'); if(lbl) lbl.textContent = sold.length + (sold.length===1?' sold':' sold');
+  card.style.display='';
+  if(!sold.length){ el.innerHTML='<div style="text-align:center;padding:30px 12px;color:#cbd5e1"><i class="fas fa-car" style="font-size:28px;display:block;margin-bottom:8px;opacity:.5"></i><div style="font-size:12px;color:#94a3b8;font-weight:600">No sales yet</div></div>'; return; }
+  el.innerHTML = sold.map(function(s){
+    var dt = s.confirmedAt ? new Date(s.confirmedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--border)">'+
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:4px">'+s.reg+'</span>'+
+      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">'+(s.make||'')+' '+(s.model||'')+(s.price?(' · '+formatGBP(s.price)):'')+'</div>'+
+      '<div style="font-size:11px;color:var(--ink3)">'+(s.customerName?('Customer: '+s.customerName+' · '):'')+'Confirmed by '+(s.confirmedBy||'—')+(dt?(' · '+dt):'')+'</div></div>'+
+      '<span style="font-size:10px;font-weight:700;color:#16a34a;text-transform:uppercase">Sold</span></div>';
+  }).join('');
+}
+function _ceLoadPendingSales(){
+  if (typeof FS==='undefined' || !FS) { buildSalesToConfirm(); return; }
+  FS.collection('sales').where('status','==','Sale Pending').onSnapshot(function(snap){
+    CE_PENDING_SALES = {};
+    snap.forEach(function(d){ var s=d.data()||{}; s.reg=s.reg||d.id; CE_PENDING_SALES[s.reg]=s; });
+    buildSalesToConfirm();
+  }, function(e){ console.warn('[CapEye] pending sales listener', e); });
+}
+
+function openConfirmSale(reg){
+  var s = CE_PENDING_SALES[reg];
+  // Fall back to a case/space-insensitive match so the Confirm button always opens.
+  if (!s){
+    var want=(reg||'').toUpperCase().replace(/\s+/g,'');
+    var k=Object.keys(CE_PENDING_SALES).find(function(key){ return key.toUpperCase().replace(/\s+/g,'')===want; });
+    if (k) { s=CE_PENDING_SALES[k]; reg=k; }
+  }
+  if(!s){ showToast && showToast('Could not open that sale — please refresh the dashboard','warning'); return; }
+  var m = document.getElementById('confirmSaleModal');
+  document.getElementById('cs-reg').textContent = reg;
+  document.getElementById('cs-veh').textContent = (s.make||'')+' '+(s.model||'')+(s.price?(' · '+formatGBP(s.price)):'');
+  document.getElementById('cs-cust').textContent = s.customerName || '(no name given)';
+  document.getElementById('cs-method').textContent = s.method + (s.deliveryAddress?(' — '+s.deliveryAddress):'');
+  ['cs-payment','cs-checks'].forEach(function(id){ var e=document.getElementById(id); if(e) e.checked=false; });
+  var rev=document.getElementById('cs-review'); if(rev) rev.checked=true;
+  // Build the handover-document view from what the staff completed in Prep for Sale.
+  try { document.getElementById('cs-handover').innerHTML = _buildHandoverDoc(s); } catch(e){ document.getElementById('cs-handover').textContent='Handover details unavailable.'; }
+  m.dataset.reg = reg;
+  m.classList.add('open');
+}
+
+// Render the completed handover document: the documents + advertising items the
+// staff ticked in Prep for Sale, who completed it and when. This is what the
+// manager reviews before confirming the sale.
+function _buildHandoverDoc(s){
+  var stock = s.stockNo;
+  if (!stock){ var v=_acBaseVehicles().find(function(x){ return (x.registration||'').toUpperCase()===(s.reg||'').toUpperCase(); }); if(v) stock=v.stockNo; }
+  var wf={}; try { wf=JSON.parse(localStorage.getItem('ac_wf_'+stock)||'{}'); } catch(e){}
+  var p=wf[7]||{};
+  var docs=[['doc_v5','V5 Logbook'],['doc_sh','Service History'],['doc_key','Spare Key'],['doc_mot','MOT Certificate'],['doc_hpi','HPI Clear']];
+  var adv=[['f_turntable','Turntable video'],['f_walkaround','Walk-around video'],['f_images','Images'],['f_touchups','Touch-ups']];
+  function row(k,l){ var on=p[k]===true||p[k]==='true'||p[k]==='on'; return '<div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="color:'+(on?'#16a34a':'#cbd5e1')+'">'+(on?'✓':'○')+'</span><span style="color:'+(on?'#0f172a':'#94a3b8')+'">'+l+'</span></div>'; }
+  var any = docs.concat(adv).some(function(x){ return p[x[0]]; });
+  if (!any && !p.completedBy) return '<div style="color:#94a3b8;font-style:italic">No handover document completed on the app yet for this vehicle. You can still confirm, but check the paperwork manually.</div>';
+  var html='<div style="font-weight:700;margin-bottom:4px">Documents</div>'+docs.map(function(x){return row(x[0],x[1]);}).join('')+
+    '<div style="font-weight:700;margin:8px 0 4px">Advertising / prep</div>'+adv.map(function(x){return row(x[0],x[1]);}).join('');
+  if (p.notes) html+='<div style="margin-top:8px;padding-top:8px;border-top:1px solid #e4e7ec"><b>Notes:</b> '+String(p.notes).replace(/</g,'&lt;')+'</div>';
+  if (p.completedBy) html+='<div style="margin-top:6px;font-size:11px;color:#64748b">Completed by '+p.completedBy+(p.completedAt?(' · '+new Date(p.completedAt).toLocaleDateString('en-GB')):'')+'</div>';
+  return html;
+}
+function closeConfirmSale(){ document.getElementById('confirmSaleModal').classList.remove('open'); }
+
+function submitConfirmSale(){
+  var m = document.getElementById('confirmSaleModal');
+  var reg = m.dataset.reg;
+  var s = CE_PENDING_SALES[reg]; if(!s) return;
+  if (!document.getElementById('cs-payment').checked) { alert('Please tick: Payment received.'); return; }
+  if (!document.getElementById('cs-checks').checked) { alert('Please tick: All checks OK.'); return; }
+  var sendReview = document.getElementById('cs-review').checked;
+  var by = getCurrentUser().name;
+  var when = new Date().toISOString();
+  // Mark Sold everywhere (keyed by registration).
+  if (typeof FS!=='undefined' && FS){
+    try{ FS.collection('sales').doc(reg).set({status:'Sold', confirmed:true, confirmedBy:by, confirmedAt:when, paymentReceived:true, checksOk:true, sendReview:sendReview}, {merge:true}); }catch(e){}
+    try{ FS.collection('vehicles').doc(reg).set({registration:reg, status:'Sold', workflowStage:'Sold', soldAt:when, soldBy:by}, {merge:true}); }catch(e){}
+    // Mark stage 8 complete in the workflow so it reads Sold across the app.
+    if (s.stockNo){ try{ FS.collection('workflows').doc(String(s.stockNo)).set({8:{completed:true, completedAt:when, completedBy:by}}, {merge:true}); }catch(e){} }
+  }
+  try { if (typeof writeAuditLog==='function') writeAuditLog('complete', reg, 'Sale confirmed — Sold', reg+' · confirmed by '+by, by, 'normal'); } catch(e){}
+  // Reflect it immediately in the local registers so the UI updates at once.
+  LIVE_STATUS_BY_REG[reg.toUpperCase()] = 'Sold';
+  CE_SOLD_SALES[reg.toUpperCase()] = Object.assign({}, s, {reg:reg.toUpperCase(), status:'Sold', confirmed:true, confirmedBy:by, confirmedAt:when});
+  delete CE_PENDING_SALES[reg];
+  closeConfirmSale();
+  try { _ceRefreshDashboard(); } catch(e){}
+  showToast && showToast('✓ '+reg+' marked Sold — it\'s now in the Sold Vehicles list','success');
+  // Generate the paste-ready thank-you email.
+  openSaleEmail(s, sendReview);
+}
+
+// Google review link — set this once (Firebase settings or here).
+var CE_GOOGLE_REVIEW_LINK = '[PASTE GOOGLE REVIEW LINK]';
+function openSaleEmail(s, sendReview){
+  var cust = s.customerName || 'there';
+  var veh = (s.make||'')+' '+(s.model||'')+(s.reg?(' ('+s.reg+')'):'');
+  var body =
+'Dear '+cust+',\n\n'+
+'Thank you for choosing Auto Capital for the purchase of your '+veh+'. It was a pleasure to help you, and we hope you enjoy your new vehicle.\n\n'+
+'A quick summary of your purchase:\n'+
+'  • Vehicle: '+veh+'\n'+
+(s.price?('  • Price: '+formatGBP(s.price)+'\n'):'')+
+'  • Collection / Delivery: '+(s.method||'Collection')+(s.deliveryAddress?(' — '+s.deliveryAddress):'')+'\n\n'+
+'If you have any questions at all about your vehicle, please don\'t hesitate to get in touch — we\'re always happy to help.\n\n'+
+(sendReview ? ('We\'d really appreciate it if you could share your experience with a quick Google review:\n'+CE_GOOGLE_REVIEW_LINK+'\n\n') : '')+
+'Thank you again, and welcome to the Auto Capital family.\n\n'+
+'Kind regards,\n'+
+getCurrentUser().name+'\nAuto Capital\nStanmore';
+  var ov = document.getElementById('saleEmailModal');
+  document.getElementById('se-body').value = body;
+  document.getElementById('se-sub').value = 'Thank you from Auto Capital — your '+veh;
+  ov.classList.add('open');
+}
+function copySaleEmail(){
+  var t = document.getElementById('se-body');
+  t.select(); t.setSelectionRange(0, 99999);
+  try { document.execCommand('copy'); } catch(e){}
+  try { navigator.clipboard.writeText(t.value); } catch(e){}
+  var b = document.getElementById('se-copybtn'); if(b){ var o=b.innerHTML; b.innerHTML='<i class="fas fa-check"></i> Copied'; setTimeout(function(){ b.innerHTML=o; },1800); }
+}
+function closeSaleEmail(){ document.getElementById('saleEmailModal').classList.remove('open'); }
+
+// Dashboard list of vehicles that have finished Prep for Sale.
+function buildReadyForSale() {
+  var el = document.getElementById('rfs-list'); if (!el) return;
+  var list = getLiveVehicles().filter(function(v){
+    try { var wf = JSON.parse(localStorage.getItem('ac_wf_'+v.stockNo)||'{}');
+      return !!(wf[7] && wf[7].completed) && !(wf[8] && wf[8].completed); } catch(e){ return false; }
+  });
+  var cnt = document.getElementById('rfs-count'); if (cnt) cnt.textContent = list.length + ' vehicle' + (list.length===1?'':'s');
+  if (!list.length) { el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--ink3);font-size:13px"><i class="fas fa-circle-check" style="font-size:22px;opacity:.2;display:block;margin-bottom:8px"></i>No vehicles ready for sale yet</div>'; return; }
+  el.innerHTML = list.map(function(v){
+    return '<div onclick="location.href=\'workflow.html?stock='+v.stockNo+'\'" style="display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--border);cursor:pointer">'+
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;background:#f5c518;color:#000;padding:2px 8px;border-radius:4px">'+v.registration+'</span>'+
+      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+v.make+' '+v.model+'</div>'+
+      '<div style="font-size:11px;color:var(--ink3)">'+(v.price?formatGBP(v.price):'No price')+'</div></div>'+
+      '<span style="font-size:10px;font-weight:700;color:#0891b2;background:rgba(8,145,178,.1);padding:3px 8px;border-radius:10px">READY</span></div>';
+  }).join('');
+}
+// Live data bootstrap — runs once the DOM is ready (see the init block at the
+// end of this script). Kept as a function so it isn't nested inside any other.
+function _ceBootstrapLive(){
+  if (window.CE_LIVE) {
+    var _wfList = _acBaseVehicles();
+    CE_LIVE.bootstrap(_wfList).then(function() {
+      _ceRefreshDashboard();
+      CE_LIVE.attachListeners(_wfList, _ceRefreshDashboard);
+    });
+  }
+  _ceLoadPendingSales();   // live list of app-submitted sales awaiting confirmation
+  _ceLoadLiveStatuses();   // live Sold / Ready-for-Sale status by registration
+  _ceLoadLiveWorkflows();  // live stage changes (from app or desktop) → dashboard counts
+  // Live staff-jobs → keeps the Pending Drafts strip current across the team.
+  if (typeof CE_JOBS!=='undefined' && CE_JOBS.subscribe){ try { CE_JOBS.subscribe(function(){ try { buildDraftsStrip(); } catch(e){} }); } catch(e){} }
+}
+
+// ── WELCOME BAR ──────────────────────────────────────────────────
+function buildWelcome() {
+  var user = getCurrentUser();
+  var firstName = user.name ? user.name.split(' ')[0] : 'there';
+  document.getElementById('welcomeName').innerHTML = 'Good ' + getGreeting() + ', <em style="color:#f5c518">' + firstName + '</em>';
+  document.getElementById('nav-user').textContent = user.name || 'CapEye';
+  document.getElementById('welcomeMeta').innerHTML =
+    '<span>' + (user.dept || 'Auto Capital') + '</span> &nbsp;·&nbsp; <span>' + (user.role || '') + '</span>';
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+function getGreeting() {
+  var h = new Date().getHours();
+  return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+}
+function updateClock() {
+  var now = new Date();
+  var t = now.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  var d = now.toLocaleDateString('en-GB', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('welcomeTime').textContent = t.slice(0,5);
+  document.getElementById('welcomeDate').textContent = d;
+}
+
+// ── KPIs ─────────────────────────────────────────────────────────
+function buildKPIs() {
+  var v = getLiveVehicles();
+  // Canonical buckets (same definition as analytics/workflow via ac-data.js).
+  var SC = (typeof ceStockCounts==='function') ? ceStockCounts(v) : null;
+  var inStock  = SC ? SC.inStock  : v.filter(function(x){ return x.status==='In Stock'; }).length;
+  var reserved = SC ? SC.reserved : v.filter(function(x){ return /reserved/i.test(x.status||''); }).length;
+  var offSite  = SC ? SC.offsite  : v.filter(function(x){ return /off.?site/i.test(x.status||''); }).length;
+  var sold     = SC ? SC.sold     : ceSoldCount();
+  function readyFlag(x){ try{ var wf=JSON.parse(localStorage.getItem('ac_wf_'+x.stockNo)||'{}'); return !!(wf[7]&&wf[7].completed)&&!(wf[8]&&wf[8].completed);}catch(e){return false;} }
+  var ready    = SC ? SC.ready : v.filter(readyFlag).length;
+  var prep     = SC ? SC.prep  : v.filter(function(x){ return x.workflowStage==='Prep for Sale'; }).length;
+  var overdue  = v.filter(function(x){ return isOverdue(x); }).length;
+  var urgent   = v.filter(function(x){ return x.urgent; }).length;
+  var noPrice  = v.filter(function(x){ return (!x.price||x.price===0) && x.status==='In Stock'; }).length;
+  var motAlert = v.filter(function(x){ var m=getMOTDaysLeft(x.mot); return m<=60&&m>0; }).length;
+
+  // Each KPI links to inventory pre-filtered. Use ?filter= values that the
+  // inventory page resolves with the SAME shared logic, so the list always
+  // matches the tile count.
+  var kpis = [
+    {v:inStock, l:'In Stock',       c:'#3b82f6', link:'inventory.html?filter=instock'},
+    {v:ready,   l:'Ready for Sale', c:'#10b981', link:'inventory.html?filter=ready'},
+    {v:prep,    l:'Prep for Sale',  c:'#8b5cf6', link:'inventory.html?filter=prep'},
+    {v:sold,    l:'Sold',           c:'#64748b', link:'inventory.html?filter=sold'},
+    {v:offSite, l:'Off-Site',       c:'#f97316', link:'inventory.html?filter=offsite'},
+    {v:reserved,l:'Reserved',       c:'#0ea5e9', link:'inventory.html?filter=reserved'},
+    {v:overdue, l:'Overdue',        c:'#ef4444', link:'inventory.html?filter=overdue'},
+    {v:urgent,  l:'Urgent',         c:'#C8102E', link:'inventory.html?filter=urgent'},
+    {v:noPrice, l:'No Price',       c:'#f59e0b', link:'inventory.html?noprice=1'},
+    {v:motAlert,l:'MOT Alert',      c:'#d97706', link:'inventory.html?filter=mot'},
+  ];
+  var row = document.getElementById('kpi-row');
+  row.innerHTML = kpis.map(function(k) {
+    return '<div class="kpi" style="border-top-color:'+k.c+';cursor:pointer" onclick="location.href=\''+k.link+'\'">' +
+      '<div class="kpi-v" style="color:'+k.c+'">'+k.v+'</div>' +
+      '<div class="kpi-l">'+k.l+'</div></div>';
+  }).join('');
+}
+
+// ── ACTIVE VEHICLES ───────────────────────────────────────────────
+function buildToday() {
+  var list = document.getElementById('today-list');
+  var active = getLiveVehicles().filter(function(v) {
+    return !['Sold','Aftersales'].includes(v.workflowStage) && v.status !== 'Sold';
+  }).sort(function(a,b) {
+    return (b.urgent?1:0)-(a.urgent?1:0) || getDaysInStage(b.stageStarted)-getDaysInStage(a.stageStarted);
+  });
+  var countEl = document.getElementById('active-count');
+  if (countEl) countEl.textContent = active.length + ' vehicles';
+  list.innerHTML = active.map(function(v) {
+    var days = getDaysInStage(v.stageStarted);
+    var cls = days<=1?'days-ok':days<=3?'days-warn':'days-over';
+    var stage = AC_WORKFLOW_STAGES.find(function(s){ return s.name===v.workflowStage; });
+    var color = stage ? stage.color : '#64748b';
+    return '<div class="today-item" onclick="location.href=\'workflow.html\'">' +
+      (v.urgent?'<span class="urgent-badge">!</span>':'') +
+      '<span class="today-reg">'+v.registration+'</span>' +
+      '<span class="today-stage" style="background:'+color+'">'+ceStageLabel(v.workflowStage)+'</span>' +
+      '<span class="today-who">'+(stage?stage.dept||stage.assignedTo:'—')+'</span>' +
+      '<span class="today-days '+cls+'">'+days+'d</span></div>';
+  }).join('') || '<div style="color:var(--ink3);font-size:12px;padding:16px 0">All vehicles up to date</div>';
+}
+
+// ── PIPELINE ──────────────────────────────────────────────────────
+// ── Reusable SVG donut chart. segs=[{label,value,color,link}]. ──────
+function _donut(segs, opts){
+  opts = opts || {};
+  var size = opts.size||150, stroke = opts.stroke||26;
+  var r = (size-stroke)/2, cx=size/2, cy=size/2, circ=2*Math.PI*r;
+  var total = segs.reduce(function(s,x){ return s+(x.value||0); },0) || 1;
+  var off = 0;
+  var centreVal = (opts.centreVal!=null)?opts.centreVal:total;
+  var centreLbl = opts.centreLbl||'total';
+  var arcs = segs.map(function(sg){
+    var frac=(sg.value||0)/total, len=frac*circ;
+    var dash=len+' '+(circ-len);
+    var a='<circle r="'+r+'" cx="'+cx+'" cy="'+cy+'" fill="none" stroke="'+sg.color+'" stroke-width="'+stroke+'"'+
+      ' stroke-dasharray="'+dash+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+cx+' '+cy+')"'+
+      (sg.link?(' style="cursor:pointer" onclick="location.href=\''+sg.link+'\'"'):'')+
+      '><title>'+sg.label+': '+sg.value+'</title></circle>';
+    off += len; return a;
+  }).join('');
+  return '<svg viewBox="0 0 '+size+' '+size+'" style="width:'+size+'px;height:'+size+'px;display:block">'+
+    '<circle r="'+r+'" cx="'+cx+'" cy="'+cy+'" fill="none" stroke="#eef1f6" stroke-width="'+stroke+'"></circle>'+
+    arcs+
+    '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" font-size="'+(size*0.26)+'" font-weight="800" fill="#0f172a" font-family="IBM Plex Sans,sans-serif">'+centreVal+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+size*0.14)+'" text-anchor="middle" font-size="'+(size*0.085)+'" font-weight="700" fill="#94a3b8" font-family="IBM Plex Sans,sans-serif" letter-spacing="1">'+centreLbl.toUpperCase()+'</text>'+
+  '</svg>';
+}
+function _donutLegend(segs){
+  return '<div style="display:flex;flex-direction:column;gap:7px;flex:1;min-width:0">'+segs.filter(function(s){return s.value>0;}).map(function(s){
+    return '<div onclick="'+(s.link?("location.href='"+s.link+"'"):'')+'" style="display:flex;align-items:center;gap:8px;'+(s.link?'cursor:pointer':'')+'">'+
+      '<span style="width:10px;height:10px;border-radius:3px;background:'+s.color+';flex:none"></span>'+
+      '<span style="font-size:12px;color:var(--ink2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+s.label+'</span>'+
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;color:'+s.color+'">'+s.value+'</span>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+
+function buildPipeline() {
+  var counts = {};
+  var reservedOffsite = 0;
+  getLiveVehicles().forEach(function(v){
+    // Reserved-from-supplier vans (not physically on site) sit outside the prep
+    // stages — count them in their own "Reserved" slice so every van is shown.
+    if ((v.status==='Reserved') && (!v.workflowStage || v.workflowStage==='Intake' || v.workflowStage==='Reserved')) { reservedOffsite++; return; }
+    counts[v.workflowStage]=(counts[v.workflowStage]||0)+1;
+  });
+  var el = document.getElementById('pipeline');
+  var segs = AC_WORKFLOW_STAGES.map(function(s){
+    // Sold is counted the SAME authoritative way as the KPI tile (status / sales
+    // register) so the two "Sold" figures on the dashboard always agree.
+    var val = (s.name==='Sold' && typeof ceSoldCount==='function') ? ceSoldCount() : (counts[s.name]||0);
+    return { label:ceStageLabel(s.name), value:val, color:s.color, link:'inventory.html?stage='+encodeURIComponent(s.name) };
+  });
+  // Add the Reserved (incoming / off-site) slice so the donut accounts for every vehicle.
+  if (reservedOffsite>0) segs.push({ label:'Reserved', value:reservedOffsite, color:'#eab308', link:'inventory.html?status=Reserved' });
+  var totalActive = segs.filter(function(s){return s.label!=='Sold';}).reduce(function(a,s){return a+s.value;},0);
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:16px;margin-top:6px">'+
+    '<div style="flex:none">'+_donut(segs,{centreVal:totalActive,centreLbl:'in prep'})+'</div>'+
+    _donutLegend(segs)+
+  '</div>';
+}
+
+// ── DEPT WORKLOAD ─────────────────────────────────────────────────
+function buildEmployeeChart() {
+  var jobs = {};
+  var deptColors = {
+    'Workshop':'#003DA5','Valeting':'#0891b2','Advertising':'#8b5cf6',
+    'Sales':'#10b981','Bodyshop':'#f97316','Management':'#C8102E',
+    'Checklist':'#f59e0b','Accounts':'#64748b'
+  };
+  getLiveVehicles().forEach(function(v) {
+    var stage = AC_WORKFLOW_STAGES.find(function(s){ return s.name===v.workflowStage; });
+    if (!stage || v.workflowStage==='Sold') return;
+    var key = stage.dept || stage.assignedTo;
+    jobs[key] = (jobs[key]||0)+1;
+  });
+  var sorted = Object.entries(jobs).sort(function(a,b){ return b[1]-a[1]; });
+  var max = sorted.length ? sorted[0][1] : 1;
+  var el = document.getElementById('emp-chart');
+  el.innerHTML = sorted.map(function(entry) {
+    var name = entry[0], count = entry[1];
+    var w = Math.max((count/max)*100,6);
+    var col = deptColors[name] || '#64748b';
+    return '<div style="background:#f8f9fc;border-radius:8px;padding:10px 12px">' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:5px">' +
+      '<span style="font-size:11px;font-weight:700;color:var(--ink2)">'+name+'</span>' +
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;color:'+col+'">'+count+'</span></div>' +
+      '<div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">' +
+      '<div style="width:'+w+'%;height:100%;background:'+col+';border-radius:3px;transition:width .5s"></div>' +
+      '</div></div>';
+  }).join('') || '<div style="color:var(--ink3);font-size:12px">No active jobs</div>';
+}
+
+// ── STOCK AGE ─────────────────────────────────────────────────────
+function buildAgeChart() {
+  var bands = [
+    {label:'0-14 days',  min:0,  max:14,  color:'#10b981'},
+    {label:'15-30 days', min:15, max:30,  color:'#3b82f6'},
+    {label:'31-60 days', min:31, max:60,  color:'#f59e0b'},
+    {label:'61-90 days', min:61, max:90,  color:'#f97316'},
+    {label:'90+ days',   min:91, max:9999,color:'#ef4444'},
+  ];
+  // Use the SAME live list as the KPI tiles so the In Stock figure agrees
+  // everywhere (getLiveVehicles overlays the live Firestore status/stage).
+  var inStock = getLiveVehicles().filter(function(v){ return v.status==='In Stock'; });
+  var el = document.getElementById('age-chart');
+  if (!el) return;
+  var segs = bands.map(function(b){
+    var count = inStock.filter(function(v){ var d=getDaysInStage(v.stageStarted); return d>=b.min && d<=b.max; }).length;
+    return { label:b.label, value:count, color:b.color, link:'inventory.html?filter=instock' };
+  });
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:16px;margin-top:6px">'+
+    '<div style="flex:none">'+_donut(segs,{centreVal:inStock.length,centreLbl:'in stock'})+'</div>'+
+    _donutLegend(segs)+
+  '</div>';
+}
+
+// ── VEHICLES BY LOCATION ──────────────────────────────────────────
+// Each location bucket carries a plain-English explanation shown on hover
+// (both on the pie slice and the legend row). "Reserved" is driven off status
+// rather than a physical location — a van due in stock but not here yet.
+var CE_LOCATION_BUCKETS = [
+  { key:'Reserved',        color:'#0ea5e9', match:null,
+    why:'Reserved — a vehicle due into stock but not physically here yet.' },
+  { key:'Stanmore Retail', color:'#003DA5', match:/stanmore retail|retail/i,
+    why:'Our main Stanmore retail site where ready vehicles are displayed.' },
+  { key:'Stanmore 2',      color:'#2563eb', match:/stanmore 2|stanmore two/i,
+    why:'The second Stanmore site — overflow and additional stock.' },
+  { key:'PDI / Prep',      color:'#f59e0b', match:/pdi|prep/i,
+    why:'Pre-delivery inspection & prep — being made ready for sale.' },
+  { key:'Workshop',        color:'#6d3cff', match:/workshop|bay/i,
+    why:'In the workshop for mechanical work, service or MOT.' },
+  { key:'Bodywork',        color:'#f97316', match:/bodywork|bodyshop|paint|dent/i,
+    why:'Having bodywork, paint or dent repairs done.' },
+  { key:'Valeting',        color:'#0d9488', match:/valet/i,
+    why:'Being cleaned and valeted before going on sale.' },
+  { key:'Main Yard',       color:'#64748b', match:/yard|main yard/i,
+    why:'Parked in the yard — on site but not yet allocated.' },
+  { key:'Showroom',        color:'#C8102E', match:/showroom/i,
+    why:'On display in the showroom.' },
+  { key:'External',        color:'#b45309', match:/external|off.?site|bps|garage/i,
+    why:'Off-site at an external supplier or garage for specialist work.' },
+  { key:'MOT Centre',      color:'#16a34a', match:/mot/i,
+    why:'At the MOT centre being tested.' },
+  { key:'Other',           color:'#94a3b8', match:/.*/,
+    why:'Location not recorded or not matching a known site.' }
+];
+function _ceLocBucket(v){
+  var status=(v.status||'')+'' , loc=(v.location||'')+'';
+  if (/reserved/i.test(status) || /reserved/i.test(loc)) return 'Reserved';
+  for (var i=1;i<CE_LOCATION_BUCKETS.length;i++){
+    var b=CE_LOCATION_BUCKETS[i];
+    if (b.match && b.match.source!=='.*' && b.match.test(loc)) return b.key;
+  }
+  return loc.trim()? 'Other' : 'Other';
+}
+function buildLocationChart(){
+  var el=document.getElementById('location-chart'); if(!el) return;
+  var vs = (typeof getLiveVehicles==='function'? getLiveVehicles() : _acBaseVehicles())
+    .filter(function(v){ return !/sold/i.test(v.status||''); });
+  var counts={}; vs.forEach(function(v){ var k=_ceLocBucket(v); counts[k]=(counts[k]||0)+1; });
+  var segs = CE_LOCATION_BUCKETS.map(function(b){
+    return { label:b.key, value:counts[b.key]||0, color:b.color, why:b.why,
+             link:'inventory.html?filter=instock' };
+  }).filter(function(s){ return s.value>0; });
+  var total = segs.reduce(function(a,s){ return a+s.value; },0);
+  // Donut with a per-slice hover title carrying the explanation.
+  var size=160, stroke=28, r=(size-stroke)/2, cx=size/2, cy=size/2, circ=2*Math.PI*r;
+  var off=0, t=total||1;
+  var arcs=segs.map(function(sg){
+    var len=((sg.value||0)/t)*circ, dash=len+' '+(circ-len);
+    var a='<circle r="'+r+'" cx="'+cx+'" cy="'+cy+'" fill="none" stroke="'+sg.color+'" stroke-width="'+stroke+'"'+
+      ' stroke-dasharray="'+dash+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+cx+' '+cy+')" style="cursor:help">'+
+      '<title>'+sg.label+' — '+sg.value+'\n'+sg.why+'</title></circle>';
+    off+=len; return a;
+  }).join('');
+  var donut='<svg viewBox="0 0 '+size+' '+size+'" style="width:'+size+'px;height:'+size+'px;display:block">'+
+    '<circle r="'+r+'" cx="'+cx+'" cy="'+cy+'" fill="none" stroke="#eef1f6" stroke-width="'+stroke+'"></circle>'+arcs+
+    '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" font-size="'+(size*0.26)+'" font-weight="800" fill="#0f172a" font-family="IBM Plex Sans,sans-serif">'+total+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+size*0.14)+'" text-anchor="middle" font-size="'+(size*0.08)+'" font-weight="700" fill="#94a3b8" font-family="IBM Plex Sans,sans-serif" letter-spacing="1">VEHICLES</text>'+
+  '</svg>';
+  // Legend — each row hoverable (title) AND tap-to-reveal the explanation.
+  var legend='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;flex:1">'+segs.map(function(s){
+    var safeWhy=(s.why||'').replace(/"/g,'&quot;');
+    return '<div title="'+safeWhy+'" onclick="_ceToggleLocWhy(this)" style="background:#f8f9fc;border:1px solid var(--border);border-radius:9px;padding:8px 10px;cursor:help">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<span style="width:10px;height:10px;border-radius:3px;background:'+s.color+';flex:none"></span>'+
+        '<span style="font-size:12px;font-weight:700;color:var(--ink2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+s.label+'</span>'+
+        '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;color:'+s.color+'">'+s.value+'</span>'+
+        '<i class="fas fa-circle-info" style="font-size:11px;color:#cbd5e1"></i>'+
+      '</div>'+
+      '<div class="loc-why" style="display:none;font-size:11px;color:var(--ink3);margin-top:5px;line-height:1.4">'+safeWhy+'</div>'+
+    '</div>';
+  }).join('')+'</div>';
+  el.innerHTML='<div style="display:flex;align-items:flex-start;gap:20px;margin-top:6px;flex-wrap:wrap">'+
+    '<div style="flex:none">'+donut+'</div>'+legend+'</div>';
+}
+function _ceToggleLocWhy(card){
+  var w=card.querySelector('.loc-why'); if(w) w.style.display=(w.style.display==='none'?'block':'none');
+}
+
+// ── STOCK SUMMARY ─────────────────────────────────────────────────
+function buildStockSummary() {
+  var v = _acBaseVehicles();
+  var inStock = v.filter(function(x){ return x.status==='In Stock'; });
+  var totalVal = inStock.filter(function(x){ return x.price>0; }).reduce(function(s,x){ return s+x.price; },0);
+  var avgDays = inStock.length ? Math.round(inStock.reduce(function(s,x){
+    return s+getDaysInStage(x.stageStarted);
+  },0)/inStock.length) : 0;
+  var noPrice = inStock.filter(function(x){ return !x.price||x.price===0; }).length;
+  var motAlert = v.filter(function(x){ var m=getMOTDaysLeft(x.mot); return m<=60&&m>0; }).length;
+  var el = document.getElementById('stock-summary');
+  if (!el) return;
+  var rows = [
+    ['Total in Stock', inStock.length, '#3b82f6'],
+    ['Stock Value', '\u00a3'+totalVal.toLocaleString('en-GB'), '#10b981'],
+    ['Avg Days in Stock', avgDays+'d', '#f59e0b'],
+    ['No Price Set', noPrice, noPrice>0?'#ef4444':'#10b981'],
+    ['MOT Due <60 days', motAlert, motAlert>0?'#f97316':'#10b981'],
+  ];
+  el.innerHTML = rows.map(function(r) {
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">' +
+      '<span style="font-size:11px;color:var(--ink3)">'+r[0]+'</span>' +
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;color:'+r[2]+'">'+r[1]+'</span></div>';
+  }).join('');
+}
+
+// ── ALERTS ────────────────────────────────────────────────────────
+function buildAlerts() {
+  var el = document.getElementById('alerts-mini');
+  var alerts = [];
+  _acBaseVehicles().forEach(function(v) {
+    var days = getDaysInStage(v.stageStarted);
+    if (isOverdue(v)) alerts.push({color:'#ef4444',text:v.registration+' — '+ceStageLabel(v.workflowStage)+' for '+days+' days',tag:'Overdue'});
+    if (v.urgent) alerts.push({color:'#C8102E',text:v.registration+' — Marked URGENT',tag:'Urgent'});
+    var mot = getMOTDaysLeft(v.mot);
+    if (mot<=180&&mot>0) alerts.push({color:'#f59e0b',text:v.registration+' — MOT expires in '+mot+' days',tag:'MOT'});
+    if ((!v.price||v.price===0)&&v.status==='In Stock') alerts.push({color:'#f97316',text:v.registration+' — No price set',tag:'No Price'});
+    if (v.workflowStage==='Ready for Sale'&&!v.advertised) alerts.push({color:'#8b5cf6',text:v.registration+' — Ready but not advertised',tag:'Not Advertised'});
+  });
+  var countEl = document.getElementById('alert-count');
+  if (countEl) countEl.textContent = '('+alerts.length+')';
+  if (!alerts.length) {
+    el.innerHTML = '<div style="color:var(--green);font-size:12px;font-weight:600;padding:8px 0">✓ No active alerts</div>';
+    return;
+  }
+  el.innerHTML = alerts.slice(0,12).map(function(a) {
+    return '<div class="alert-item"><div class="alert-dot" style="background:'+a.color+'"></div>' +
+      '<div><div class="alert-text">'+a.text+'</div><div class="alert-tag">'+a.tag+'</div></div></div>';
+  }).join('');
+}
+
+// ── OVERDUE ───────────────────────────────────────────────────────
+function buildOverdue() {
+  var el = document.getElementById('overdue-list');
+  if (!el) return;
+  var overdue = _acBaseVehicles().filter(function(v){ return isOverdue(v); })
+    .sort(function(a,b){ return getDaysInStage(b.stageStarted)-getDaysInStage(a.stageStarted); })
+    .slice(0,10);
+  if (!overdue.length) {
+    el.innerHTML = '<div style="color:var(--green);font-size:12px;font-weight:600;padding:8px 0">✓ No overdue vehicles</div>';
+    return;
+  }
+  el.innerHTML = overdue.map(function(v) {
+    var days = getDaysInStage(v.stageStarted);
+    return '<div onclick="location.href=\'workflow.html\'" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer">' +
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px">'+v.registration+'</span>' +
+      '<span style="font-size:11px;color:var(--ink2);flex:1">'+ceStageLabel(v.workflowStage)+'</span>' +
+      '<span style="font-size:10px;font-weight:700;color:#ef4444;background:#fff5f5;padding:2px 6px;border-radius:4px">'+days+'d</span></div>';
+  }).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  _ceBootstrapLive();
+  buildWelcome();
+  buildKPIs();
+  buildToday();
+  buildPipeline();
+  buildEmployeeChart();
+  buildAgeChart();
+  buildLocationChart();
+  buildAlerts();
+  buildStockSummary();
+  buildOverdue();
+  buildReadyForSale();
+  // Make every vehicle the back-office knows about scannable: push any that
+  // aren't yet in the Firestore 'vehicles' collection (the QR history page
+  // reads from there). Runs quietly in the background, once per load.
+  setTimeout(_ceSyncVehiclesToCloud, 2500);
+});
+
+// ── SYNC ALL VEHICLES TO FIRESTORE (so QR history finds every vehicle) ──
+function _ceSyncVehiclesToCloud(){
+  try {
+    if (typeof FS==='undefined' || !FS) return;
+    var list = _acBaseVehicles().filter(function(v){ return v && v.registration; });
+    if (!list.length) return;
+    // Read what's already in Firestore, then write only the missing ones.
+    FS.collection('vehicles').get().then(function(snap){
+      var have = {};
+      snap.forEach(function(d){ var r=((d.data()||{}).registration||d.id||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(r) have[r]=1; });
+      var missing = list.filter(function(v){ return !have[(v.registration||'').toUpperCase().replace(/[^A-Z0-9]/g,'')]; });
+      if (!missing.length) { console.log('[CapEye] All vehicles already in cloud.'); return; }
+      console.log('[CapEye] Syncing '+missing.length+' vehicle(s) to cloud so QR scans work…');
+      var i = 0;
+      (function writeNext(){
+        if (i >= missing.length) { console.log('[CapEye] Vehicle sync complete.'); return; }
+        var batch = missing.slice(i, i+50); i += 50;
+        batch.forEach(function(v){
+          try {
+            var doc = {
+              registration: v.registration,
+              stockNo: v.stockNo || '',
+              make: v.make || '', model: v.model || '', variant: v.variant || '',
+              colour: v.colour || '', mileage: v.mileage || '',
+              status: v.status || 'In Stock',
+              workflowStage: v.workflowStage || 'Intake',
+              price: v.price || 0,
+              location: v.location || '',
+              mot: v.mot || '',
+              syncedAt: Date.now()
+            };
+            FS.collection('vehicles').doc(String(v.registration)).set(doc, {merge:true}).catch(function(){});
+          } catch(e){}
+        });
+        setTimeout(writeNext, 400);   // gentle pacing between batches
+      })();
+    }).catch(function(e){ console.warn('[CapEye] vehicle sync read failed', e); });
+  } catch(e){ console.warn('[CapEye] vehicle sync error', e); }
+}
+
+// ── LAST IMPORT BADGE ─────────────────────────────────────────────
+(function(){
+  try {
+    var ts = Math.max(
+      parseInt(localStorage.getItem('ce_last_import_stock')||'0'),
+      parseInt(localStorage.getItem('ce_last_import_etrack')||'0')
+    );
+    var el = document.getElementById('lastImportBadge');
+    if (!el||!ts) return;
+    var ago = Math.floor((Date.now()-ts)/3600000);
+    el.textContent = ago < 24 ? 'Imported '+ago+'hr ago' : 'Imported '+Math.floor(ago/24)+'d ago';
+  } catch(e) {}
+})();
+
+// ── NOTIFICATION BELL ─────────────────────────────────────────────
+function updateBell() {
+  var count = getUnreadCount();
+  var badge = document.getElementById('bellBadge');
+  if (!badge) return;
+  if (count > 0) { badge.style.display='flex'; badge.textContent=count>9?'9+':count; }
+  else { badge.style.display='none'; }
+}
+function openNotifPanel() {
+  document.getElementById('notifPanel').classList.add('open');
+  document.getElementById('notifOverlay').classList.add('open');
+  renderNotifPanel(); markAllRead(); setTimeout(updateBell,300);
+}
+function closeNotifPanel() {
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('notifOverlay').classList.remove('open');
+}
+function renderNotifPanel() {
+  var notifs = getMyNotifications();
+  var list = document.getElementById('notifList');
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty"><i class="fas fa-bell-slash"></i>No notifications yet</div>';
+    return;
+  }
+  list.innerHTML = notifs.slice(0,30).map(function(n) {
+    var ago = timeAgo(n.ts);
+    var typeLabel = {handover:'Handover',urgent:'Urgent',skip:'Skipped',sendback:'Sent Back',fault:'Fault'}[n.type]||n.type;
+    return '<div class="notif-item'+(n.read?'':' unread')+'" onclick="window.location.href=\''+(n.link||'workflow.html')+'\'">' +
+      '<div class="notif-item-hdr"><span class="notif-reg">'+n.reg+'</span><span class="notif-type '+n.type+'">'+typeLabel+'</span></div>' +
+      '<div class="notif-body">'+n.vehicle+' — '+n.stage+(n.fromName?' · from '+n.fromName:'')+'</div>' +
+      (n.note?'<div class="notif-meta">"'+n.note.slice(0,60)+(n.note.length>60?'…':'')+'\"</div>':'') +
+      '<div class="notif-meta">'+ago+'</div></div>';
+  }).join('');
+}
+function timeAgo(ts) {
+  var diff = Math.floor((Date.now()-ts)/1000);
+  if (diff<60) return 'Just now';
+  if (diff<3600) return Math.floor(diff/60)+'m ago';
+  if (diff<86400) return Math.floor(diff/3600)+'hr ago';
+  return Math.floor(diff/86400)+'d ago';
+}
+setInterval(updateBell,60000);
+document.addEventListener('DOMContentLoaded',function(){ setTimeout(updateBell,1000); });
+</script>
+<script src="mobile-menu.js?v=Dec04y"></script>
+
+<!-- CONFIRM SALE MODAL -->
+<div id="confirmSaleModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:16px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="background:var(--navy,#001a4d);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800;font-size:17px">Confirm Sale</div>
+      <button onclick="closeConfirmSale()" style="background:none;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer">&times;</button>
+    </div>
+    <div style="padding:20px">
+      <div style="background:#f5c518;color:#000;display:inline-block;font-weight:800;padding:3px 12px;border-radius:6px;margin-bottom:6px" id="cs-reg"></div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:2px" id="cs-veh"></div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:2px">Customer: <span id="cs-cust"></span></div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:16px" id="cs-method"></div>
+
+      <!-- 1. HANDOVER CHECK — what the staff completed, to review before confirming -->
+      <div style="font-size:11px;font-weight:800;color:#001a4d;letter-spacing:.04em;margin-bottom:6px">1 · HANDOVER CHECK</div>
+      <div id="cs-handover" style="background:#f8fafc;border:1px solid #e4e7ec;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px"></div>
+
+      <!-- 2. DEALER CHECK -->
+      <div style="font-size:11px;font-weight:800;color:#001a4d;letter-spacing:.04em;margin-bottom:6px">2 · DEALER CHECK</div>
+      <label style="display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #e4e7ec;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14px;font-weight:600"><input type="checkbox" id="cs-payment" style="width:18px;height:18px"> Payment received</label>
+      <label style="display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #e4e7ec;border-radius:10px;margin-bottom:16px;cursor:pointer;font-size:14px;font-weight:600"><input type="checkbox" id="cs-checks" style="width:18px;height:18px"> Dealer checks OK</label>
+
+      <!-- 3. SEND REVIEW -->
+      <div style="font-size:11px;font-weight:800;color:#001a4d;letter-spacing:.04em;margin-bottom:6px">3 · SEND REVIEW</div>
+      <label style="display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #e4e7ec;border-radius:10px;margin-bottom:16px;cursor:pointer;font-size:14px;font-weight:600"><input type="checkbox" id="cs-review" checked style="width:18px;height:18px"> Send customer Google review link</label>
+
+      <div style="display:flex;gap:10px">
+        <button onclick="closeConfirmSale()" style="flex:1;background:#eef1f5;border:none;border-radius:10px;padding:13px;font-weight:700;cursor:pointer">Cancel</button>
+        <button onclick="submitConfirmSale()" style="flex:2;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:800;cursor:pointer"><i class="fas fa-check-circle"></i> Confirm & Mark Sold</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SALE EMAIL MODAL -->
+<div id="saleEmailModal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:16px;max-width:560px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="background:var(--navy,#001a4d);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800;font-size:17px"><i class="fas fa-envelope"></i> Thank-you email</div>
+      <button onclick="closeSaleEmail()" style="background:none;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer">&times;</button>
+    </div>
+    <div style="padding:20px">
+      <div style="font-size:12px;color:#16a34a;font-weight:700;margin-bottom:12px"><i class="fas fa-check-circle"></i> Sale confirmed and marked Sold.</div>
+      <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px">Subject</label>
+      <input id="se-sub" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;margin-bottom:12px">
+      <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px">Email (copy & paste into your email client)</label>
+      <textarea id="se-body" rows="14" style="width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px;font-family:inherit;line-height:1.5"></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button onclick="closeSaleEmail()" style="flex:1;background:#eef1f5;border:none;border-radius:10px;padding:13px;font-weight:700;cursor:pointer">Close</button>
+        <button id="se-copybtn" onclick="copySaleEmail()" style="flex:2;background:var(--navy,#001a4d);color:#fff;border:none;border-radius:10px;padding:13px;font-weight:800;cursor:pointer"><i class="fas fa-copy"></i> Copy email</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <script src="ace-widget.js?v=Dec04y"></script>
+</body>
+</html>

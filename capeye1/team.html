@@ -1,0 +1,781 @@
+<!-- 
+  CapEye Auto Capital | Version 1.2 | 24 August 2026 | Build v20260824
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="ce-maintenance.js"></script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapEye Dec04y — Team</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="./firebase-config.js"></script>
+<script src="./ac-data.js?v=Dec04y"></script>
+<script src="firebase-init.js?v=Dec04y"></script>
+<script src="live-sync.js?v=Dec04y"></script>
+<script src="jobs-sync.js?v=Dec04y"></script>
+<script>
+// ── SESSION CHECK ────────────────────────────────────────────
+(function() {
+  var ts = parseInt(localStorage.getItem('ce_auth_ts') || '0');
+  var TTL = 12 * 60 * 60 * 1000; // 12 hours
+  if (!ts || (Date.now() - ts) > TTL) {
+    // Clear session and redirect to login
+    ['ce_user_id','ce_user_name','ce_user_dept','ce_user_email',
+     'ce_user_admin','ce_user_price','ce_user_mgr','ce_auth_ts'].forEach(function(k){
+      localStorage.removeItem(k);
+    });
+    window.location.replace('login.html');
+  }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="notifications.js?v=Dec04y"></script>
+<script src="notifications-sync.js?v=Dec04y"></script>
+<style>
+/* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
+.shell,.main{
+  margin-top:54px;
+  height:calc(100vh - 54px);
+  overflow-y:auto;
+  padding:24px 28px;
+  max-width:1600px;
+  margin-left:auto;
+  margin-right:auto;
+  box-sizing:border-box;
+}
+@media(min-width:1800px){.shell,.main{max-width:1800px;padding:28px 40px}}
+@media(max-width:1200px){.shell,.main{padding:16px 20px}}
+
+.nav{position:fixed;top:0;left:0;right:0;height:54px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;z-index:100;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.nav-mark{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:2px;text-transform:uppercase}
+.nav-div{width:1px;height:20px;background:var(--border);flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-link{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink3);text-decoration:none;white-space:nowrap;transition:all .15s}
+.nav-link:hover{background:var(--bg);color:var(--ink)}
+.nav-link.active{background:var(--red);color:#fff}
+.nav-link i{font-size:11px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-bell{position:relative;cursor:pointer;padding:6px 8px;border-radius:6px;color:var(--ink3);font-size:14px;transition:all .15s;flex-shrink:0}
+.nav-bell:hover{background:#f0f2f6;color:var(--text)}
+.bell-badge{position:absolute;top:2px;right:2px;background:#C8102E;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;font-family:"IBM Plex Mono",monospace}
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+.notif-panel{position:fixed;top:52px;right:12px;width:340px;max-height:500px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;color:var(--text);flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#f0f4ff}
+.notif-item.unread:hover{background:#e8eeff}
+.notif-item-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-reg{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-.notif-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+:root{
+  --bg:#f4f6f9;--bg2:#fff;--bg3:#f0f2f6;--bg4:#eef0f5;
+  --border:#e2e6ed;--border2:#c8d0dc;
+  --red:#C8102E;--red2:#a00d24;--red-light:rgba(200,16,46,.07);
+  --blue:#003DA5;--blue2:#002d7a;--blue-light:rgba(0,61,165,.07);
+  --gold:#d4980a;--green:#1a7f37;--green-light:rgba(26,127,55,.07);
+  --orange:#d4600a;--purple:#6d28d9;
+  --text:#0f1923;--text2:#3d4d5c;--muted:#7a8fa6;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.1),0 12px 40px rgba(0,0,0,.07);
+  --card-radius:12px;
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:13px;padding-top:54px}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+.logo-area img{height:40px;width:auto}
+.logo-divider{width:1px;height:32px;background:var(--border)}
+
+.user-info{display:flex;align-items:center;gap:10px}
+
+.btn-sm{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Barlow',sans-serif}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}.btn-ghost:hover{color:var(--text)}
+
+.page-title{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-title h1{font-family:'Barlow Condensed',sans-serif;/* font-size normalised by global CSS */font-weight:800;letter-spacing:1px}
+.filters-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+.search-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-size:13px;font-family:'Barlow',sans-serif;outline:none;width:240px}
+.search-box::placeholder{color:var(--muted)}
+.filter-btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--bg2);color:var(--muted);transition:all .2s}
+.filter-btn.active{color:var(--text);background:var(--bg3);border-color:rgba(255,255,255,.2)}
+/* STAFF GRID */
+.team-grid{display:block}
+.team-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all .25s;cursor:pointer}
+.team-card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.card-banner{height:80px;position:relative}
+.card-avatar{width:72px;height:72px;border-radius:50%;border:3px solid var(--bg2);position:absolute;bottom:-36px;left:20px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.card-avatar img{width:100%;height:100%;object-fit:cover}
+.card-.card-name{font-size:18px;font-weight:800;margin-bottom:3px}
+.card-role{font-size:13px;color:var(--muted);margin-bottom:10px}
+.dept-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:14px}
+.contact-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.contact-row i{width:14px;text-align:center;flex-shrink:0}
+.contact-row a{color:var(--muted);text-decoration:none}.contact-row a:hover{color:var(--text)}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.stat-box{text-align:center}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800}
+.stat-label{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+/* PROFILE MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;backdrop-filter:blur(6px)}
+.modal{background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:20px;width:100%;max-width:680px;animation:popIn .25s ease}
+@keyframes popIn{from{transform:scale(.94) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal{max-height:92vh;overflow-y:auto}
+.modal-banner{height:130px;position:relative;border-radius:20px 20px 0 0;overflow:hidden}
+.modal-avatar{width:96px;height:96px;border-radius:50%;border:4px solid var(--bg2);position:absolute;bottom:-48px;left:32px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.modal-avatar img{width:100%;height:100%;object-fit:cover}
+.modal-body{padding:62px 32px 32px}
+.modal-name{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1.1}
+.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.4);color:#fff;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal-.modal-name{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;letter-spacing:.5px}
+.modal-role{font-size:14px;color:var(--muted);margin-top:4px;margin-bottom:14px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.info-field{background:var(--bg3);border-radius:10px;padding:14px 16px}
+@media(max-width:600px){.info-grid{grid-template-columns:1fr}.modal-body{padding:60px 20px 24px}}
+.info-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.info-val{font-size:14px;font-weight:600}
+.task-list-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.task-list-item:last-child{border-bottom:none}
+.task-done{color:var(--green)}.task-pending{color:var(--orange)}
+.loading{text-align:center;padding:60px;color:var(--muted)}
+
+/* ═══ 2-ROW HEADER ═══ */
+
+.logo-divider{width:1px;height:28px;background:var(--border);flex-shrink:0}
+
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+--navy:#003DA5;--purple:#7c3aed;--ink2:#3d4d5c;--ink3:#7a8fa6;
+
+/* ── NAV ── */
+
+
+
+
+
+
+
+
+
+
+
+
+.nav-tools{display:flex;align-items:center;gap:3px}
+.nav-tool{font-size:10px;font-weight:700;color:#003DA5;text-decoration:none;padding:3px 7px;border-radius:5px;border:1px solid rgba(0,61,165,.2);background:rgba(0,61,165,.05);white-space:nowrap;transition:all .15s}
+.nav-tool:hover{background:#003DA5;color:#fff}
+.nav-user{font-size:11px;font-weight:700;color:#fff;background:#003DA5;padding:4px 10px;border-radius:6px}
+.nav-import{font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;background:#f0f2f6;color:#7a8fa6;white-space:nowrap}
+.nav-import.fresh{background:#d1fae5;color:#065f46}
+.nav-import.stale{background:#fef3c7;color:#92400e}
+
+
+/* ── NOTIFICATION BELL ── */
+
+
+
+/* ── NOTIFICATION PANEL ── */
+.notif-overlay{display:none;position:fixed;inset:0;z-index:200}
+.notif-overlay.open{display:block}
+.notif-panel{position:fixed;top:52px;right:12px;width:340px;max-height:500px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .2s}
+.notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-hdr{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-title{font-size:13px;font-weight:800;color:var(--text);flex:1}
+.notif-list{overflow-y:auto;flex:1}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8f9fc}
+.notif-item.unread{background:#f0f4ff}
+.notif-item.unread:hover{background:#e8eeff}
+.notif-item-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-reg{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;background:#f5c518;color:#000;padding:1px 6px;border-radius:3px}
+.notif-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.notif-type.handover{background:#dbeafe;color:#1d4ed8}
+.notif-type.urgent{background:#fee2e2;color:#991b1b}
+.notif-type.skip{background:#fef9c3;color:#854d0e}
+.notif-type.sendback{background:#f3e8ff;color:#6b21a8}
+.notif-.notif-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+.notif-empty{padding:32px;text-align:center;color:var(--ink3);font-size:13px}
+.notif-empty i{display:block;font-size:24px;margin-bottom:8px;opacity:.3}
+
+
+/* ═══════════════════════════════════════════════════════════
+   CAPEYE — GLOBAL TYPOGRAPHY & SPACING SYSTEM
+   All pages must use these values. Do not override.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Page title — the big heading at top of each page */
+.page-title, h1.page-title, h1 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: #111827 !important;
+  letter-spacing: -0.3px !important;
+  line-height: 1.2 !important;
+  margin-bottom: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+/* Red accent word in titles (e.g. "Key Dashboard", "Stock Analytics") */
+h1 .r, h1 span.r, .page-title .r { color: #C8102E !important; font-weight: 800 !important; }
+
+/* Page subtitle */
+.page-sub, h1 + p, h1 + div.page-sub {
+  font-size: 12px !important;
+  color: #6B7280 !important;
+  font-weight: 400 !important;
+  margin-top: 2px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Section headings inside cards */
+h2, .section-title, .card-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+/* Card header labels (ALL CAPS small) */
+.card-h, .card-hdr, [class*="card-h"] {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  color: #6B7280 !important;
+}
+
+/* Body text */
+body {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #374151 !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Table headers */
+th, .ac-table th, thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+}
+
+/* Table body cells */
+td, .ac-table td {
+  font-size: 12px !important;
+  color: #374151 !important;
+}
+
+/* KPI values */
+.kpi-v, .kpi-value, [class*="kpi-v"] {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* KPI labels */
+.kpi-l, .kpi-label, [class*="kpi-l"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+  margin-top: 4px !important;
+}
+
+/* Buttons — consistent sizing */
+.btn, button[class*="btn"], .tb-btn {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Badges / tags */
+.badge, [class*="-badge"], [class*="-tag"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+
+/* Form labels */
+.form-label, label[class*="form-label"] {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #6B7280 !important;
+}
+
+/* Form inputs */
+input, select, textarea {
+  font-size: 13px !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* Nav links — keep compact */
+.nav-link {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+/* Registration plates — always mono */
+[class*="reg"], [class*="-plate"] {
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-weight: 700 !important;
+}
+
+</style>
+<link rel="stylesheet" href="mobile-responsive.css?v=Dec04y">
+<style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
+.nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
+.nav-link{color:#cfced1 !important}
+.nav-link:hover{background:rgba(255,255,255,.1) !important;color:#fff !important}
+.nav-link.active{background:#e2231a !important;color:#fff !important}
+.nav-div{background:rgba(255,255,255,.15) !important}
+.nav-user{color:#fff !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important}
+.nav-bell{color:#cfced1 !important}.nav-bell:hover{background:rgba(255,255,255,.12) !important;color:#fff !important}
+.nav-import{color:#a3a2a6 !important}
+.nav-mark{background:#e2231a !important}
+.nav-signout{background:rgba(226,35,26,.2) !important;border-color:rgba(226,35,26,.4) !important;color:#ff9a93 !important}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="index.html"><img src="auto-capital-logo.png" alt="AC" onerror="this.style.display='none'"><span class="nav-mark" style="margin-left:4px">CE</span></a>
+  <div class="nav-div"></div>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html"><i class="fas fa-gauge-high"></i> Dashboard</a>
+    <a class="nav-link" href="workflow.html"><i class="fas fa-arrows-rotate"></i> Workflow</a>
+    <a class="nav-link" href="inventory.html"><i class="fas fa-car"></i> Inventory</a>
+    <a class="nav-link" href="calendar.html"><i class="fas fa-calendar-days"></i> Calendar</a>
+    <a class="nav-link" href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
+    <a class="nav-link" href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a>
+    <a class="nav-link" href="auction.html"><i class="fas fa-gavel"></i> Auction</a>
+    <a class="nav-link" href="accessories.html"><i class="fas fa-wrench"></i> Accessories</a>
+    <a class="nav-link" href="aftersales.html"><i class="fas fa-headset"></i> Aftersales</a>
+    <a class="nav-link" href="staff-jobs.html"><i class="fas fa-clipboard-list"></i> Staff Jobs</a>
+    <a class="nav-link" href="import.html"><i class="fas fa-file-import"></i> Import</a>
+    <a class="nav-link" href="audit.html"><i class="fas fa-list-check"></i> Audit</a>
+    <a class="nav-link active" href="team.html"><i class="fas fa-users"></i> Team</a>
+    <a class="nav-link" href="admin.html"><i class="fas fa-cog"></i> Admin</a>
+  </div>
+  <div class="nav-bell" id="navBell" onclick="openNotifPanel()" title="Notifications">
+    <i class="fas fa-bell"></i>
+    <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-tools">
+      <a class="nav-tool" href="https://trade.hpi.co.uk/trade/preLogin.do" target="_blank">HPI</a>
+      <a class="nav-tool" href="https://www.autocapital.co.uk/" target="_blank">Website</a>
+      <a class="nav-tool" href="https://www.autocapital.co.uk/finance.php" target="_blank">Finance</a>
+      <a class="nav-tool" href="https://video.citnow.com/dashboard/overview/service" target="_blank">CitNow</a>
+    </div>
+    <span class="nav-import" id="lastImportBadge">—</span>
+    <button onclick="if(confirm('Sign out of CapEye?'))doLogout()" style="padding:5px 12px;background:rgba(200,16,46,.08);border:1px solid rgba(200,16,46,.2);border-radius:6px;color:#C8102E;font-size:11px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;white-space:nowrap"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    <span class="nav-user" id="nav-user">Keith Hardy</span>
+  </div>
+</nav>
+
+<div class="shell">
+  <div class="page-title">
+    <div>
+      <h1><i class="fas fa-users" style="color:var(--gold);margin-right:10px"></i>Our Team</h1>
+      <p style="color:var(--muted);font-size:14px;margin-top:4px">Staff directory — click any card for full profile</p>
+    </div>
+    <a href="./admin.html" style="padding:9px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px"><i class="fas fa-user-plus"></i> Manage Staff</a>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters-row">
+    <input class="search-box" id="teamSearch" placeholder="🔍 Search staff..." oninput="renderTeam()">
+    <div id="deptFilters" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <button id="addStaffBtn" onclick="openAddStaff()" style="display:none;margin-left:auto;background:#1a7f37;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;white-space:nowrap"><i class="fas fa-user-plus"></i> Add Staff</button>
+  </div>
+
+  <!-- TEAM GRID -->
+  <div class="team-grid" id="teamGrid">
+    <div class="loading"><i class="fas fa-spinner fa-spin" style="font-size:24px"></i><div style="margin-top:12px">Loading team...</div></div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" style="display:none" onclick="if(event.target===this)closeProfile()">
+  <div class="modal" id="profileContent"></div>
+</div>
+
+<script>
+/* ── TEAM PAGE ── */
+const DEPT_COLORS={Management:'#64748b',Sales:'#003DA5',Workshop:'#ef4444',Valeting:'#10b981',Marketing:'#8b5cf6',Finance:'#a855f7',Bodyshop:'#f97316',Intake:'#6366f1',Advertising:'#8b5cf6',Checklist:'#0891b2',Accounts:'#a855f7'};
+let activeDept='all';
+
+// Apply any saved staff edits (from the Edit button) onto AC_STAFF on load,
+// and merge in any staff ADDED from the Team page (not in the code list).
+(function(){
+  try {
+    var ov = JSON.parse(localStorage.getItem('ac_staff_overrides')||'{}');
+    Object.keys(ov).forEach(function(id){
+      var s = AC_STAFF.find(function(x){ return x.id===id; });
+      if (s) Object.assign(s, ov[id]);
+      else if (ov[id] && ov[id].name) AC_STAFF.push(ov[id]);   // added staff
+    });
+  } catch(e){}
+})();
+
+function initials(n){return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function avatarColor(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))&0xffffffff;const cols=['#003DA5','#C8102E','#1a7f37','#d4980a','#7c3aed','#0891b2','#be185d','#d4600a'];return cols[Math.abs(h)%cols.length];}
+
+function renderTeam(){
+  var asb=document.getElementById('addStaffBtn'); if(asb) asb.style.display=_amManagement()?'':'none';
+  const q=(document.getElementById('teamSearch').value||'').toLowerCase();
+  const list=AC_STAFF.filter(s=>{
+    if(s.role==='Test User'||s.id==='master'||s.archived)return false;   // hide test/master/archived
+    if(activeDept!=='all'&&s.dept!==activeDept)return false;
+    if(q&&!`${s.name} ${s.role} ${s.dept} ${s.email||''} ${s.phone||''}`.toLowerCase().includes(q))return false;
+    return true;
+  });
+  const grid=document.getElementById('teamGrid');
+  if(!list.length){grid.innerHTML='<div style="text-align:center;padding:60px;color:var(--muted)"><i class="fas fa-users" style="font-size:32px;opacity:.2;display:block;margin-bottom:12px"></i>No staff found</div>';return;}
+  const rows=list.map((s,i)=>{
+    const col=DEPT_COLORS[s.dept]||'#003DA5';
+    const deptData=(AC_DEPARTMENTS.find(d=>d.name===s.dept))||{icon:'👤'};
+    const tasks=typeof getTasksForStaff==='function'?getTasksForStaff(s.name):[];
+    const pending=tasks.filter(t=>!t.done).length;
+    const start = s.startDate || '—';
+    return `<tr onclick="openProfile('${s.name.replace(/'/g,"\\'")}')" style="cursor:pointer;border-bottom:1px solid var(--border);background:${i%2?'var(--bg2,#f9fafb)':'transparent'}">
+      <td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:10px">
+        <span style="width:30px;height:30px;border-radius:50%;background:${col};color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${initials(s.name)}</span>
+        <span style="font-weight:700">${s.name}</span></div></td>
+      <td style="padding:10px 12px">${s.role}</td>
+      <td style="padding:10px 12px"><span style="background:${col}18;color:${col};padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap">${deptData.icon} ${s.dept}</span></td>
+      <td style="padding:10px 12px;white-space:nowrap">${s.phone?`<a href="tel:${s.phone}" onclick="event.stopPropagation()" style="color:var(--blue,#003DA5);text-decoration:none;font-size:12px">${s.phone}</a>`:'<span style="color:var(--muted)">—</span>'}</td>
+      <td style="padding:10px 12px;font-size:12px">${s.email?`<a href="mailto:${s.email}" onclick="event.stopPropagation()" style="color:var(--blue,#003DA5);text-decoration:none">${s.email}</a>`:'<span style="color:var(--muted)">—</span>'}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--muted);white-space:nowrap">${start}</td>
+      <td style="padding:10px 12px;text-align:center"><span style="font-weight:800;color:${pending?col:'var(--muted)'}">${pending}</span></td>
+      ${canEditStaff()?`<td style="padding:10px 12px;text-align:center"><button onclick="event.stopPropagation();editRowWithPin('${s.name.replace(/'/g,"\\'")}')" style="background:var(--navy,#003DA5);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-weight:700;font-size:12px;cursor:pointer"><i class="fas fa-edit"></i> Edit</button></td>`:''}
+    </tr>`;
+  }).join('');
+  grid.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:720px">
+    <thead><tr style="border-bottom:2px solid var(--border);text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">
+      <th style="padding:10px 12px">Name</th>
+      <th style="padding:10px 12px">Position</th>
+      <th style="padding:10px 12px">Department</th>
+      <th style="padding:10px 12px">Phone</th>
+      <th style="padding:10px 12px">Email</th>
+      <th style="padding:10px 12px">Start Date</th>
+      <th style="padding:10px 12px;text-align:center">Tasks</th>
+      ${canEditStaff()?'<th style="padding:10px 12px;text-align:center">Edit</th>':''}
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+// Ask for the 3131 edit password EACH time, then open the edit form.
+function editRowWithPin(name){
+  var pw = prompt('Enter edit password:');
+  if (pw === null) return;
+  if (pw !== '3131'){ alert('Incorrect password'); return; }
+  editProfile(name, true);   // open the editor directly (we've just authorised)
+}
+
+function openProfile(name){
+  const s=AC_STAFF.find(x=>x.name===name);if(!s)return;
+  const col=DEPT_COLORS[s.dept]||'#003DA5';
+  const deptData=AC_DEPARTMENTS.find(d=>d.name===s.dept)||{icon:'👤'};
+  const tasks=typeof getTasksForStaff==='function'?getTasksForStaff(s.name):[];
+  document.getElementById('profileContent').innerHTML=`
+    <div class="modal-banner" style="background:linear-gradient(135deg,${col}33,${col}66)">
+      <div class="modal-avatar" style="background:${col}"><span style="color:#fff;font-size:34px;font-weight:800">${initials(s.name)}</span></div>
+      <button class="modal-close" onclick="closeProfile()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-name">${s.name}</div>
+      <div class="modal-role" style="color:var(--muted);margin-bottom:10px">${s.role}</div>
+      <div style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:${col}18;color:${col};margin-bottom:16px">${deptData.icon} ${s.dept}</div>
+      <div class="info-grid">
+        <div class="info-field"><div class="info-label">Department</div><div class="info-val">${s.dept}</div></div>
+        <div class="info-field"><div class="info-label">Role</div><div class="info-val">${s.role}</div></div>
+        <div class="info-field"><div class="info-label">Phone</div><div class="info-val">${s.phone||'Not set'}</div></div>
+        <div class="info-field"><div class="info-label">Email</div><div class="info-val">${s.email||'Not set'}</div></div>
+        <div class="info-field"><div class="info-label">Start Date</div><div class="info-val">${s.startDate||'—'}</div></div>
+        <div class="info-field"><div class="info-label">Date of Birth</div><div class="info-val">${s.dob||'—'}</div></div>
+        <div class="info-field" style="grid-column:1/-1"><div class="info-label">Home Address</div><div class="info-val">${s.address||'—'}</div></div>
+        <div class="info-field"><div class="info-label">Emergency Contact 1</div><div class="info-val">${s.ec1name?s.ec1name+(s.ec1phone?' · '+s.ec1phone:''):(s.emergency||'—')}</div></div>
+        <div class="info-field"><div class="info-label">Emergency Contact 2</div><div class="info-val">${s.ec2name?s.ec2name+(s.ec2phone?' · '+s.ec2phone:''):'—'}</div></div>
+      </div>
+      ${tasks.length?`<div style="margin-top:20px"><div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Tasks (${tasks.filter(t=>!t.done).length} pending)</div>
+      ${tasks.slice(0,8).map(t=>`<div class="task-list-item"><i class="fas ${t.done?'fa-check-circle task-done':'fa-clock task-pending'}"></i><span>${t.stageName||'Task'}${t.stockNo?' — '+t.stockNo:''}</span><span style="margin-left:auto;font-size:11px">${t.priority==='critical'?'🔴':t.priority==='urgent'?'🟡':''}</span></div>`).join('')}</div>`:
+      `<div style="margin-top:20px;padding:16px;background:var(--bg3);border-radius:10px;text-align:center;color:var(--muted);font-size:13px"><i class="fas fa-check-circle" style="color:var(--green);margin-right:8px"></i>No active tasks</div>`}
+    </div>`;
+  document.getElementById('profileModal').style.display='flex';
+}
+function closeProfile(){document.getElementById('profileModal').style.display='none';}
+
+// Only Keith, Ibrahim and Ajay can edit staff.
+function canEditStaff(){
+  try {
+    var u = (typeof getCurrentUser==='function')?getCurrentUser():null;
+    if(!u) return false;
+    var id=(u.id||'').toLowerCase(), nm=(u.name||'').toLowerCase(), em=(u.email||'').toLowerCase();
+    return u.admin || ['keith','ibrahim','ajay','master'].indexOf(id)>=0 ||
+           /keith|ibrahim|ajay/.test(nm) || /keith|ibrahim|ajay|hello@capeye/.test(em);
+  } catch(e){ return false; }
+}
+
+// Inline edit form inside the profile modal.
+function editProfile(name, authorised){
+  var s = AC_STAFF.find(x=>x.name===name); if(!s) return;
+  if(!canEditStaff()){ return; }
+  document.getElementById('profileModal').style.display='flex';   // ensure modal is open
+  var f=function(label,id,val,type){ return '<div style="margin-bottom:10px"><label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:3px">'+label+'</label><input id="ed_'+id+'" '+(type==='ta'?'':'')+' value="'+(val||'').replace(/"/g,'&quot;')+'" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:14px"></div>'; };
+  var html = '<div style="padding:20px;max-height:76vh;overflow-y:auto">'+
+    '<div style="font-size:18px;font-weight:800;color:var(--navy,#003DA5);margin-bottom:14px">Edit — '+s.name+'</div>'+
+    f('Role','role',s.role)+
+    f('Department','dept',s.dept)+
+    f('Phone','phone',s.phone)+
+    f('Email','email',s.email)+
+    f('Start Date','startDate',s.startDate)+
+    f('Date of Birth','dob',s.dob)+
+    f('Home Address','address',s.address)+
+    f('App PIN (4 digits)','pin',s.pin)+
+    f('Emergency Contact 1 name','ec1name',s.ec1name)+
+    f('Contact 1 phone','ec1phone',s.ec1phone)+
+    f('Emergency Contact 2 name','ec2name',s.ec2name)+
+    f('Contact 2 phone','ec2phone',s.ec2phone)+
+    '<div style="display:flex;gap:8px;margin-top:8px">'+
+      '<button onclick="saveProfile(\''+s.name.replace(/'/g,"\\'")+'\')" style="flex:1;background:var(--green,#1a7f37);color:#fff;border:none;border-radius:8px;padding:12px;font-weight:700;cursor:pointer"><i class="fas fa-save"></i> Save</button>'+
+      '<button onclick="openProfile(\''+s.name.replace(/'/g,"\\'")+'\')" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 16px;cursor:pointer">Cancel</button>'+
+    '</div>'+
+    (_amManagement()?'<button onclick="deleteStaff(\''+s.name.replace(/'/g,"\\'")+'\')" style="width:100%;margin-top:8px;background:#fff;color:#C8102E;border:1px solid #C8102E;border-radius:8px;padding:11px;font-weight:700;cursor:pointer"><i class="fas fa-user-minus"></i> Remove from team</button>':'')+
+    '</div>';
+  document.getElementById('profileContent').innerHTML = html;
+}
+
+function saveProfile(name){
+  var s = AC_STAFF.find(x=>x.name===name); if(!s) return;
+  var g=function(id){var el=document.getElementById('ed_'+id);return el?el.value.trim():'';};
+  s.role=g('role'); s.dept=g('dept'); s.phone=g('phone'); s.email=g('email');
+  s.startDate=g('startDate'); s.dob=g('dob'); s.address=g('address'); s.pin=g('pin');
+  s.ec1name=g('ec1name'); s.ec1phone=g('ec1phone'); s.ec2name=g('ec2name'); s.ec2phone=g('ec2phone');
+  _persistStaff(s);
+  renderTeam();
+  openProfile(name);   // reopen read-only profile showing the new values
+}
+
+// Save a staff object to Firestore (sync) + local override (loads next time).
+function _persistStaff(s){
+  if (typeof FS!=='undefined' && FS){ try{ FS.collection('staff_overrides').doc(s.id).set(s,{merge:true}); }catch(e){} }
+  try { var ov=JSON.parse(localStorage.getItem('ac_staff_overrides')||'{}'); ov[s.id]=s; localStorage.setItem('ac_staff_overrides',JSON.stringify(ov)); } catch(e){}
+}
+
+// Only management may add / remove staff.
+function _amManagement(){
+  try { var u=getCurrentUser(); return !!u.admin || u.dept==='Management' || (typeof ceIsFullAccess==='function' && ceIsFullAccess(u)); }
+  catch(e){ return false; }
+}
+
+// Soft-delete: archive the staff member (keeps their history, hides them).
+function deleteStaff(name){
+  if (!_amManagement()){ alert('Only management can remove staff.'); return; }
+  var s = AC_STAFF.find(x=>x.name===name); if(!s) return;
+  if (!confirm('Remove '+s.name+' from the team? They’ll be hidden from the staff list and app logins. This can be undone by re-adding them.')) return;
+  s.archived = true;
+  _persistStaff(s);
+  renderTeam();
+  var pc=document.getElementById('profileContent'); if(pc) pc.innerHTML='<div style="text-align:center;padding:60px;color:var(--muted)">'+s.name+' removed.</div>';
+}
+
+// Add a brand-new staff member.
+function openAddStaff(){
+  if (!_amManagement()){ alert('Only management can add staff.'); return; }
+  var depts=[...new Set(AC_STAFF.map(s=>s.dept))];
+  var f=function(id,label,ph){ return '<label style="display:block;font-size:12px;font-weight:700;color:var(--ink3,#475569);margin:8px 0 3px">'+label+'</label><input id="ns_'+id+'" placeholder="'+(ph||'')+'" style="width:100%;padding:11px;border:1px solid var(--border,#d0d5dd);border-radius:8px;font-size:14px">'; };
+  var html='<div style="font-size:18px;font-weight:800;color:var(--navy,#001a4d);margin-bottom:10px">Add staff member</div>'+
+    f('name','Full name','e.g. John Smith')+
+    '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin:8px 0 3px">Department</label>'+
+    '<select id="ns_dept" style="width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px">'+depts.map(function(d){return '<option>'+d+'</option>';}).join('')+'</select>'+
+    f('role','Role','e.g. Valeter')+
+    f('pin','4-digit app PIN','e.g. 4821')+
+    f('email','Email','name@autocapital.co.uk')+
+    f('phone','Phone','07…')+
+    '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px"><input type="checkbox" id="ns_desktop"> Desktop access</label>'+
+    '<div style="display:flex;gap:8px;margin-top:14px">'+
+      '<button onclick="submitAddStaff()" style="flex:1;background:var(--green,#1a7f37);color:#fff;border:none;border-radius:8px;padding:12px;font-weight:700;cursor:pointer">Add staff member</button>'+
+      '<button onclick="renderTeam();document.getElementById(\'profileContent\').innerHTML=\'\'" style="background:#eef1f5;border:1px solid var(--border);border-radius:8px;padding:12px 16px;cursor:pointer">Cancel</button>'+
+    '</div>';
+  var pc=document.getElementById('profileContent');
+  if (pc){ pc.innerHTML=html; pc.scrollIntoView({behavior:'smooth'}); }
+}
+function submitAddStaff(){
+  var g=function(id){var el=document.getElementById('ns_'+id);return el?el.value.trim():'';};
+  var name=g('name'); if(!name){ alert('Enter a name'); return; }
+  var dept=g('dept'); var pin=g('pin');
+  // Derive a unique id from the first name.
+  var base=name.toLowerCase().split(' ')[0].replace(/[^a-z0-9]/g,'');
+  var id=base; var n=2; while(AC_STAFF.find(function(x){return x.id===id;})){ id=base+n; n++; }
+  var s={ id:id, name:name, dept:dept, role:g('role')||dept, email:g('email'), phone:g('phone'),
+    pin:pin, admin:false, canSeePurchasePrice:false, canSkipStages:false, canSendBack:false,
+    desktopAccess: !!document.getElementById('ns_desktop') && document.getElementById('ns_desktop').checked,
+    sees: _defaultSeesForDept(dept), addedAt:new Date().toISOString() };
+  AC_STAFF.push(s);
+  _persistStaff(s);
+  renderTeam();
+  alert(name+' added.'+(pin?(' App PIN: '+pin):'')+'\n\nNote: for DESKTOP login they also need a Firebase account (email + password) set up in the Firebase console.');
+  openProfile(name);
+}
+// Which stages a new dept member should see by default.
+function _defaultSeesForDept(dept){
+  var map={Intake:['Intake','Bodywork','Dent Repair'],Bodyshop:['Bodywork','Dent Repair'],
+    Workshop:['Mechanical','External Work'],Valeting:['Valeting'],Advertising:['Prep for Sale'],
+    Sales:['Prep for Sale','Sold'],Management:'all'};
+  return map[dept] || ['Intake'];
+}
+
+function buildDeptFilters(){
+  const depts=[...new Set(AC_STAFF.map(s=>s.dept))];
+  document.getElementById('deptFilters').innerHTML=
+    ['all',...depts].map(d=>`<button class="filter-btn${d===activeDept?' active':''}" onclick="setDept('${d}')">${d==='all'?'All Staff':d} <span style="font-size:10px">${d==='all'?AC_STAFF.length:AC_STAFF.filter(s=>s.dept===d).length}</span></button>`).join('');
+}
+function setDept(d){activeDept=d;buildDeptFilters();renderTeam();}
+
+buildDeptFilters();
+renderTeam();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('userBadge');if(b)b.textContent='AUTO CAPITAL';});
+function doLogout(){window.location.href='./login.html';}
+</script>
+
+<script>
+(function(){
+  try{
+    var cd=localStorage.getItem('ac_import_clickdealer_ts');
+    var et=localStorage.getItem('ac_import_etrack_ts');
+    var ts=[cd,et].filter(Boolean).map(Number).sort(function(a,b){return b-a;})[0];
+    var badge=document.getElementById('lastImportBadge');
+    var span=document.getElementById('lastImportTime');
+    if(!ts||!badge||!span)return;
+    var age=(Date.now()-ts)/3600000;
+    var d=new Date(ts);
+    var label=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    span.textContent=label;
+    badge.className='last-import '+(age<24?'fresh':age>48?'stale':'');
+  }catch(e){}
+})();
+</script>
+<script>
+// Last import badge
+(function(){
+  try {
+    var ts = Math.max(
+      parseInt(localStorage.getItem('ce_last_import_stock')||'0'),
+      parseInt(localStorage.getItem('ce_last_import_etrack')||'0')
+    );
+    var el = document.getElementById('lastImportBadge');
+    if (!el) return;
+    if (!ts) { el.textContent = 'No import yet'; return; }
+    var d = new Date(ts);
+    var ago = Math.floor((Date.now()-ts)/3600000);
+    var label = ago < 1 ? 'Imported < 1hr ago' : ago < 24 ? 'Imported '+ago+'hr ago' : 'Imported '+Math.floor(ago/24)+'d ago';
+    el.textContent = label;
+    el.className = 'nav-import ' + (ago < 24 ? 'fresh' : 'stale');
+  } catch(e) {}
+})();
+</script>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-hdr">
+    <span class="notif-title"><i class="fas fa-bell"></i> Notifications</span>
+    <button onclick="markAllRead();renderNotifPanel()" style="background:none;border:none;font-size:11px;color:var(--ink3);cursor:pointer;font-family:inherit;font-weight:600">Mark all read</button>
+    <button onclick="closeNotifPanel()" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--ink3);padding:2px 6px">&times;</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+<script>
+// ── NAV BELL ──────────────────────────────────────────────────────
+function updateBell() {
+  var count = getUnreadCount();
+  var badge = document.getElementById('bellBadge');
+  if (!badge) return;
+  if (count > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = count > 9 ? '9+' : count;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function openNotifPanel() {
+  document.getElementById('notifPanel').classList.add('open');
+  document.getElementById('notifOverlay').classList.add('open');
+  renderNotifPanel();
+  markAllRead();
+  setTimeout(updateBell, 300);
+}
+
+function closeNotifPanel() {
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('notifOverlay').classList.remove('open');
+}
+
+function renderNotifPanel() {
+  var notifs = getMyNotifications();
+  var list = document.getElementById('notifList');
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty"><i class="fas fa-bell-slash"></i>No notifications yet</div>';
+    return;
+  }
+  list.innerHTML = notifs.slice(0, 30).map(function(n) {
+    var ago = timeAgo(n.ts);
+    var typeLabel = { handover:'Handover', urgent:'Urgent', skip:'Skipped', sendback:'Sent Back', fault:'Fault' }[n.type] || n.type;
+    return '<div class="notif-item' + (n.read ? '' : ' unread') + '" onclick="window.location.href=\'' + (n.link||'workflow.html') + '\'">' +
+      '<div class="notif-item-hdr">' +
+      '<span class="notif-reg">' + n.reg + '</span>' +
+      '<span class="notif-type ' + n.type + '">' + typeLabel + '</span>' +
+      '</div>' +
+      '<div class="notif-body">' + n.vehicle + ' — ' + n.stage + (n.fromName ? ' · from ' + n.fromName : '') + '</div>' +
+      (n.note ? '<div class="notif-meta">"' + n.note.slice(0,60) + (n.note.length>60?'…':'') + '"</div>' : '') +
+      '<div class="notif-meta">' + ago + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function timeAgo(ts) {
+  var diff = Math.floor((Date.now() - ts) / 1000);
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'hr ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+
+// Poll for new notifications every 60s
+setInterval(updateBell, 60000);
+document.addEventListener('DOMContentLoaded', function() { setTimeout(updateBell, 1000); });
+</script>
+<script src="mobile-menu.js?v=Dec04y"></script>
+</body>
+</html>

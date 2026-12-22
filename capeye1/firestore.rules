@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────────────────────────────────────────────────────────────────────
+    // CapEye — Auto Capital  ·  Firestore security rules
+    //
+    // Design:
+    //  • The three "display" collections (vehicles, workflows, staff_jobs) are
+    //    PUBLICLY READABLE so the vehicle QR code / public history page works
+    //    for anyone who scans a sheet in a vehicle window — no login needed.
+    //    They can only be WRITTEN by a signed-in app user.
+    //  • Everything else requires a signed-in user (the app signs in
+    //    anonymously, so every real app user qualifies).
+    //  • Public visitors can never write or delete the display collections.
+    // ───────────────────────────────────────────────────────────────────────
+
+    // Signed-in = any authenticated session (the app uses anonymous auth).
+    function signedIn() { return request.auth != null; }
+
+    // --- PUBLIC-READABLE display data (QR / history page) --------------------
+    // Read: anyone (so a window QR scan shows live status).
+    // Write: signed-in app users only. No public writes or deletes.
+    match /vehicles/{id} {
+      allow read: if true;
+      allow create, update: if signedIn();
+      allow delete: if signedIn();
+    }
+    match /workflows/{id} {
+      allow read: if true;
+      allow create, update: if signedIn();
+      allow delete: if signedIn();
+    }
+    match /staff_jobs/{id} {
+      allow read: if true;                 // work history on the scanned page
+      allow create, update, delete: if signedIn();
+    }
+
+    // --- STAFF SHIFTS (Sign On / Sign Off, rota) ----------------------------
+    // Signed-in users can add their shift records and read the rota.
+    match /staff_shifts/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update, delete: if signedIn();
+    }
+
+    // --- EVERYTHING ELSE: signed-in only ------------------------------------
+    // sales, staff_calendar, notifications, handovers, accessories, aftersales,
+    // auction, items, audit_log, access_requests, staff_overrides,
+    // push_subscriptions, and anything added later.
+    match /{document=**} {
+      allow read, write: if signedIn();
+    }
+  }
+}
