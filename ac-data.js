@@ -64,15 +64,16 @@ var CE_SEES_MAP = {
   sales:        ['Prep for Sale','Sold']
 };
 
+// V2: the 6 working departments (matching AC_DEPT_FLOW) plus Management.
+// Finance and Bodyshop removed; PDI added. Order follows the vehicle flow.
 const AC_DEPARTMENTS = [
   {name:"Management",  icon:"👔", color:"#64748b"},
-  {name:"Sales",       icon:"🤝", color:"#3b82f6"},
+  {name:"Intake",      icon:"📋", color:"#6366f1"},
+  {name:"PDI",         icon:"🔎", color:"#0ea5e9"},
   {name:"Workshop",    icon:"🔧", color:"#ef4444"},
   {name:"Valeting",    icon:"🧹", color:"#10b981"},
   {name:"Advertising", icon:"📢", color:"#8b5cf6"},
-  {name:"Finance",     icon:"💰", color:"#a855f7"},
-  {name:"Bodyshop",    icon:"🎨", color:"#f97316"},
-  {name:"Intake",      icon:"📋", color:"#6366f1"},
+  {name:"Sales",       icon:"🤝", color:"#003DA5"},
 ];
 
 const AC_WORKFLOW_STAGES = [
