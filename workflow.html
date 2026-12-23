@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CapEye GOLIVE-Dec23b — Workflow</title>
+<title>CapEye GOLIVE-Dec23c — Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -14,11 +14,11 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=GOLIVE-Dec23b"></script>
-<script src="ac-data.js?v=GOLIVE-Dec23b"></script>
-<script src="firebase-init.js?v=GOLIVE-Dec23b"></script>
-<script src="jobs-sync.js?v=GOLIVE-Dec23b"></script>
-<script src="live-sync.js?v=GOLIVE-Dec23b"></script>
+<script src="firebase-config.js?v=GOLIVE-Dec23c"></script>
+<script src="ac-data.js?v=GOLIVE-Dec23c"></script>
+<script src="firebase-init.js?v=GOLIVE-Dec23c"></script>
+<script src="jobs-sync.js?v=GOLIVE-Dec23c"></script>
+<script src="live-sync.js?v=GOLIVE-Dec23c"></script>
 <script>
 // ── SESSION CHECK ────────────────────────────────────────────
 (function() {
@@ -35,8 +35,8 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="notifications.js?v=GOLIVE-Dec23b"></script>
-<script src="notifications-sync.js?v=GOLIVE-Dec23b"></script>
+<script src="notifications.js?v=GOLIVE-Dec23c"></script>
+<script src="notifications-sync.js?v=GOLIVE-Dec23c"></script>
 <style>
 /* ── STANDARD LAYOUT — optimised for 19-24 inch screens ── */
 .shell,.main{
@@ -382,7 +382,7 @@ input, select, textarea {
 }
 
 </style>
-<link rel="stylesheet" href="mobile-responsive.css?v=GOLIVE-Dec23b">
+<link rel="stylesheet" href="mobile-responsive.css?v=GOLIVE-Dec23c">
 <style id="ce-dark-nav">/* CapEYE dark-grey top bar (CSS only, no function change) */
 .nav{background:#414042 !important;border-bottom:1px solid #2f2e30 !important;box-shadow:0 2px 8px rgba(0,0,0,.25) !important}
 .nav-link{color:#cfced1 !important}
@@ -1633,11 +1633,23 @@ function openHandoverModal() {
   // Bodyshop and no PDI, so Morteza had nowhere to sit).
   var V2_DEPTS = (typeof AC_DEPT_FLOW!=='undefined' ? AC_DEPT_FLOW.map(function(d){return d.key;}) : ['Intake','PDI','Workshop','Valeting','Advertising','Sales']);
   var ALL_GROUPS = ['Management'].concat(V2_DEPTS);   // Management can always be handed to
-  // Which department(s) a person belongs to — prefer the V2 resolver, fall back
-  // to their home dept.
+  // Which department(s) a person is shown under. IMPORTANT: this is their real
+  // working department(s) — NOT ceStaffDepts (which expands admins' sees:'all'
+  // to every department and caused every manager to be duplicated under every
+  // group). A person appears under: (a) each V2 department whose people[] list
+  // names them, and (b) their own home `dept` if it's one of our groups.
+  // Managers/admins therefore sit under Management only.
+  var _deptPeople = {};
+  (typeof AC_DEPT_FLOW!=='undefined' ? AC_DEPT_FLOW : []).forEach(function(d){
+    (d.people||[]).forEach(function(nm){ (_deptPeople[nm]=_deptPeople[nm]||[]).push(d.key); });
+  });
   function _personDepts(s){
-    try { if (typeof ceStaffDepts==='function'){ var r=ceStaffDepts(s); if(r&&r.length) return r; } } catch(e){}
-    return s.dept ? [s.dept] : [];
+    var out = [];
+    // department-flow membership (Morteza→PDI, mechanics→Workshop, etc.)
+    if (_deptPeople[s.name]) out = out.concat(_deptPeople[s.name]);
+    // their own home dept, if it's one of the groups we show
+    if (s.dept && ALL_GROUPS.indexOf(s.dept) > -1 && out.indexOf(s.dept) < 0) out.push(s.dept);
+    return out;
   }
   // 1) Departments group (hand a job to a whole team)
   const dgroup = document.createElement('optgroup');
@@ -2293,7 +2305,7 @@ function saveWfEdit(){
     </div>
   </div>
 </div>
-<script src="mobile-menu.js?v=GOLIVE-Dec23b"></script>
-  <script src="ace-widget.js?v=GOLIVE-Dec23b"></script>
+<script src="mobile-menu.js?v=GOLIVE-Dec23c"></script>
+  <script src="ace-widget.js?v=GOLIVE-Dec23c"></script>
 </body>
 </html>
